@@ -1,0 +1,127 @@
+/* flight_replay.css — Flight Replay dashboard styles */
+
+/* ── Upload area ── */
+.upload-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px dashed var(--border-glow);
+  border-radius: var(--r-lg);
+  background: rgba(13,25,42,.4);
+  transition: border-color .2s, background .2s;
+}
+.upload-area:hover { border-color: var(--blue); background: rgba(13,25,42,.65); }
+
+.upload-copy strong { display: block; font-size: 13px; color: var(--text); }
+.upload-copy p { margin: 5px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.6; max-width: 650px; }
+
+.upload-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.file-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.file-name {
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-deep);
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color .15s;
+}
+.select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(77,166,255,.12); }
+
+.episode-prompt {
+  margin: 12px 0 0;
+  color: var(--text-soft);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ── Replay summary badges ── */
+.replay-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+.replay-summary .badge { background: var(--bg-panel); font-size: 11px; }
+
+/* ── Playback controls ── */
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+}
+.replay-controls input[type="range"] {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+.replay-time {
+  min-width: 130px;
+  color: var(--text-soft);
+  font: 500 11px 'JetBrains Mono', monospace;
+  text-align: right;
+  letter-spacing: .03em;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  padding: 40px 30px;
+  text-align: center;
+}
+.empty-state-icon {
+  display: grid;
+  width: 52px; height: 52px;
+  margin: 0 auto 16px;
+  place-items: center;
+  border: 1px solid var(--border-glow);
+  border-radius: var(--r-lg);
+  background: var(--grad-blue);
+  color: var(--blue);
+  font-size: 24px;
+  box-shadow: var(--glow-blue);
+}
+.empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text); }
+.empty-state p  { max-width: 460px; margin: 8px auto 0; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .replay-controls { flex-wrap: wrap; }
+  .replay-time { margin-left: auto; }
+}

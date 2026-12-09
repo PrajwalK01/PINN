@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b14">
+  <meta name="description" content="Flight-log replay: PX4 ULog, Mission Planner TLOG, NPZ, and CSV.">
+  <title>FlightLab · Flight Replay</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/dashboards/flight_replay.css">
+</head>
+<body>
+<main class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FL</div>
+      <div class="brand-text">
+        <h1>FlightLab <span class="brand-secondary">/ Flight Replay</span></h1>
+        <p>Physics-informed wind estimation · software simulation</p>
+      </div>
+    </div>
+    <div class="top-status">
+      <span class="status-dot ok"></span>
+      <span>Local analysis · nothing uploaded externally</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Dashboard views">
+    <a href="/live">Live simulation</a>
+    <a href="/wind">Wind &amp; dynamics</a>
+    <a href="/px4">PX4 telemetry</a>
+    <a class="active" href="/replay">
+      <span class="nav-dot"></span>Flight replay
+    </a>
+  </nav>
+
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Local analysis</p>
+      <h2>Flight-log replay</h2>
+      <p>Inspect position, velocity, acceleration, and wind channels from recorded flight logs. Files are parsed in browser memory — nothing is sent to a third party.</p>
+    </div>
+    <span class="badge">ULog · TLOG · NPZ · CSV · max 100 MB</span>
+  </div>
+
+  <article class="panel" style="margin-bottom:var(--gap)">
+    <div class="panel-head">
+      <div>
+        <h3>Load flight log</h3>
+        <p>PX4 ULog, Mission Planner TLOG, ArduPilot NPZ, or CSV</p>
+      </div>
+    </div>
+    <div class="panel-body">
+      <form id="upload-form">
+        <div class="upload-area">
+          <div class="upload-copy">
+            <strong>Choose a flight log file to analyse</strong>
+            <p>
+              ULog and TLOG position/velocity are converted NED &rarr; north/east/up.
+              EKF wind and acceleration are shown when available.
+              Multi-episode CSVs let you pick one flight at a time.
+            </p>
+          </div>
+          <div class="upload-actions">
+            <span id="file-name" class="file-name">No file selected</span>
+            <label id="episode-selector-wrap" class="control-label hidden"
+              for="episode-select">
+              Episode
+              <select id="episode-select" class="select" name="episode" disabled></select>
+            </label>
+            <label class="button secondary" for="replay-file">Browse files</label>
+            <input id="replay-file" class="file-input" type="file" name="file"
+              accept=".ulg,.npz,.csv,.tlog" required>
+            <button id="upload-button" class="button" type="submit">Load flight</button>
+          </div>
+        </div>
+        <p id="episode-prompt" class="episode-prompt hidden"></p>
+        <div id="upload-error" class="error-message hidden" role="alert"></div>
+      </form>
+
+      <div id="replay-empty" class="empty-state">
+        <div>
+          <div class="empty-state-icon" aria-hidden="true">&#8679;</div>
+          <h3>No flight loaded</h3>
+          <p>
+            Upload a PX4 <code>.ulg</code>, Mission Planner <code>.tlog</code>,
+            ArduPilot <code>.npz</code>, or a CSV with time and
+            x/y/z position/velocity columns to begin analysis.
+          </p>
+        </div>
+      </div>
+
+      <div id="replay-content" class="hidden">
+        <div class="replay-summary" id="replay-summary"></div>
+
+        <div class="replay-controls panel">
+          <button id="replay-play" class="button" type="button">Play</button>
+          <input id="replay-seek" type="range" min="0" max="1" value="0"
+            aria-label="Seek through flight log">
+          <span id="replay-time" class="replay-time">0.00 / 0.00 s</span>
+        </div>
+
+        <article class="panel" style="margin-bottom:var(--gap)">
+          <div class="panel-head">
+            <div>
+              <h3>Recorded 3D flight path</h3>
+              <p>North / East / Up · playback marker follows seek position</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <canvas id="replay-scene" class="scene-canvas"
+              aria-label="3D flight path playback">
+            </canvas>
+          </div>
+        </article>
+
+        <div class="metrics"
+          style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--gap)"
+          aria-label="Current sample">
+          <article class="metric panel-accent-teal">
+            <div class="metric-label">Altitude</div>
+            <div class="metric-value" id="replay-altitude">—<span class="metric-unit">m</span></div>
+            <div class="metric-sub">position z</div>
+          </article>
+          <article class="metric panel-accent-blue">
+            <div class="metric-label">Speed</div>
+            <div class="metric-value blue" id="replay-speed">—<span class="metric-unit">m/s</span></div>
+            <div class="metric-sub">velocity magnitude</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">Wind reference</div>
+            <div class="metric-value teal" id="replay-wind">—</div>
+            <div class="metric-sub">x / y / z m/s</div>
+          </article>
+        </div>
+
+        <div class="chart-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Altitude profile</h3>
+                <p>Position z over recorded time</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <canvas id="replay-altitude-chart" class="chart-canvas"
+                aria-label="Altitude profile">
+              </canvas>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Velocity components</h3>
+                <p>x / y / z (m/s)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="legend" style="margin-bottom:8px">
+                <span class="legend-item"><i class="legend-line blue"></i>x</span>
+                <span class="legend-item"><i class="legend-line teal"></i>y</span>
+                <span class="legend-item"><i class="legend-line amber"></i>z</span>
+              </div>
+              <canvas id="replay-velocity-chart" class="chart-canvas"
+                aria-label="Velocity components">
+              </canvas>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Wind channels</h3>
+                <p>Reference and EKF estimate (m/s)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="legend" style="margin-bottom:8px">
+                <span class="legend-item"><i class="legend-line teal"></i>reference</span>
+                <span class="legend-item"><i class="legend-line dashed purple"></i>EKF</span>
+              </div>
+              <canvas id="replay-wind-chart" class="chart-canvas"
+                aria-label="Wind channels">
+              </canvas>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Acceleration components</h3>
+                <p>As supplied — no frame conversion</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="legend" style="margin-bottom:8px">
+                <span class="legend-item"><i class="legend-line blue"></i>x</span>
+                <span class="legend-item"><i class="legend-line teal"></i>y</span>
+                <span class="legend-item"><i class="legend-line amber"></i>z</span>
+              </div>
+              <canvas id="replay-accel-chart" class="chart-canvas"
+                aria-label="Acceleration components">
+              </canvas>
+            </div>
+          </article>
+        </div>
+      </div><!-- /replay-content -->
+
+    </div>
+  </article>
+
+  <footer class="footer">
+    <span>FlightLab · local software simulation</span>
+    <span>Files parsed in browser memory · nothing sent to a third party</span>
+  </footer>
+
+</main>
+<script src="/static/js/shared.js"></script>
+<script src="/static/js/dashboards/flight_replay.js"></script>
+</body>
+</html>

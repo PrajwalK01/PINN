@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block dashboards %}
+  {% include "dashboards/live_simulator.html" %}
+  {% include "dashboards/wind_dynamics.html" %}
+  {% include "dashboards/px4_telemetry.html" %}
+  {% include "dashboards/flight_replay.html" %}
+{% endblock %}

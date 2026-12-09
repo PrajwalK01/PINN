@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b14">
+  <meta name="description" content="Wind field and flight dynamics model transparency dashboard.">
+  <title>FlightLab · Wind &amp; Dynamics</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/dashboards/wind_dynamics.css">
+</head>
+<body>
+<main class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FL</div>
+      <div class="brand-text">
+        <h1>FlightLab <span class="brand-secondary">/ Wind &amp; Dynamics</span></h1>
+        <p>Physics-informed wind estimation · software simulation</p>
+      </div>
+    </div>
+    <div class="top-status" aria-live="polite">
+      <span id="connection-dot" class="status-dot"></span>
+      <span id="connection-status">Connecting to simulator</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Dashboard views">
+    <a href="/live">Live simulation</a>
+    <a class="active" href="/wind">
+      <span class="nav-dot"></span>Wind &amp; dynamics
+    </a>
+    <a href="/px4">PX4 telemetry</a>
+    <a href="/replay">Flight replay</a>
+  </nav>
+
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Model transparency</p>
+      <h2>Wind &amp; flight dynamics</h2>
+      <p>Force balance equations, wind observer derivation, and live 3D airflow around the simulated multirotor.</p>
+    </div>
+    <span class="badge">SI units · x/y/z world frame</span>
+  </div>
+
+  <div class="dynamics-grid">
+
+    <!-- Left column -->
+    <div class="dynamics-column">
+
+      <article class="panel panel-accent-teal">
+        <div class="panel-head">
+          <div>
+            <h3>Translational model</h3>
+            <p>Reduced-order point-mass demo — not the Gazebo X500</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="equation">
+            <span>a</span> = a<sub>cmd</sub> &minus; k<sub>d</sub>(m)(v &minus; w)<br>
+            <span>k<sub>d</sub></span>(m) = k<sub>d,0</sub> &middot; m<sub>0</sub> / m<br>
+            <span>w<sub>obs</sub></span> = v + (a<sub>meas</sub> &minus; a<sub>cmd</sub>) / k<sub>d</sub>(m)<br>
+            <span>w<sub>f</sub></span>[k] = 0.8 &middot; w<sub>f</sub>[k&minus;1] + 0.2 &middot; w<sub>obs</sub>[k]
+          </div>
+          <p class="equation-note">
+            Attitude is an instantaneous thrust-direction estimate.
+            This page does not run the trained PINN from
+            <code>pinn_quadrotor.py</code>.
+          </p>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Current state</h3>
+            <p>Live simulation values</p>
+          </div>
+        </div>
+        <div class="stat-list">
+          <div class="stat">
+            <span>Position (m)</span>
+            <strong id="dyn-position">—</strong>
+          </div>
+          <div class="stat">
+            <span>Velocity (m/s)</span>
+            <strong id="dyn-velocity">—</strong>
+          </div>
+          <div class="stat">
+            <span>Acceleration (m/s²)</span>
+            <strong id="dyn-acceleration">—</strong>
+          </div>
+          <div class="stat">
+            <span>Commanded accel (m/s²)</span>
+            <strong id="dyn-command">—</strong>
+          </div>
+          <div class="stat">
+            <span>Air-relative vel (m/s)</span>
+            <strong id="dyn-air-velocity">—</strong>
+          </div>
+          <div class="stat">
+            <span>Drag accel (m/s²)</span>
+            <strong id="dyn-drag-acceleration">—</strong>
+          </div>
+          <div class="stat">
+            <span>Drag coefficient k<sub>d</sub></span>
+            <strong id="dyn-drag-coefficient">0.50 s&minus;¹</strong>
+          </div>
+          <div class="stat">
+            <span>Mass · thrust limit</span>
+            <strong id="dyn-mass-limit">1.50 kg · 24.5 m/s²</strong>
+          </div>
+          <div class="stat">
+            <span>Wind compensation</span>
+            <strong id="dyn-compensation">Off</strong>
+          </div>
+        </div>
+      </article>
+
+      <div class="note warning">
+        <span aria-hidden="true">i</span>
+        <div>
+          <strong>Research note:</strong> wind reference is known only because this is a
+          simulator. Real flights require independent ground-truth wind to score estimation error.
+        </div>
+      </div>
+
+    </div><!-- /left column -->
+
+    <!-- Right column -->
+    <div class="dynamics-column">
+
+      <article class="panel wind-tunnel-panel">
+        <div class="panel-head">
+          <div>
+            <h3>3D wind field · winged multirotor</h3>
+            <p>Steady +X airflow · drag to orbit · scroll to zoom</p>
+          </div>
+          <span class="badge">
+            <span class="status-dot ok"></span>
+            <span id="wind-tunnel-speed">0.0 m/s</span>
+          </span>
+        </div>
+        <div class="panel-body">
+          <div class="wind-stage">
+            <canvas id="wind-tunnel-scene" class="wind-tunnel-canvas" tabindex="0"
+              aria-label="Interactive 3D wind field. Drag to orbit, scroll to zoom.">
+            </canvas>
+            <div class="wind-hud" aria-live="polite">
+              <span class="wind-hud-label">Live wind · world frame · m/s</span>
+              <strong id="wind-vector">x 0.00 · y 0.00 · z 0.00</strong>
+              <span id="wind-direction">Wind azimuth 0° · fixed +X direction</span>
+            </div>
+            <span id="wind-flow-label" class="wind-flow-label">
+              <span>FLOW</span>
+              <span id="wind-flow-arrow" aria-hidden="true">&#8594;</span>
+            </span>
+            <div class="wind-caption">Fixed +X flow · qualitative, not CFD</div>
+            <button id="wind-camera-reset" class="wind-camera-reset" type="button">
+              Reset view
+            </button>
+            <div id="wind-renderer-error" class="wind-renderer-error hidden" role="alert"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Wind components</h3>
+            <p>Reference (solid) · filtered observer (dashed), m/s</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="legend" style="margin-bottom:8px">
+            <span class="legend-item"><i class="legend-line blue"></i>x</span>
+            <span class="legend-item"><i class="legend-line teal"></i>y</span>
+            <span class="legend-item"><i class="legend-line amber"></i>z</span>
+          </div>
+          <canvas id="dynamics-wind-chart" class="chart-canvas"
+            aria-label="Wind components over time">
+          </canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Acceleration components</h3>
+            <p>Simulated world-frame (m/s²)</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="legend" style="margin-bottom:8px">
+            <span class="legend-item"><i class="legend-line blue"></i>x</span>
+            <span class="legend-item"><i class="legend-line teal"></i>y</span>
+            <span class="legend-item"><i class="legend-line amber"></i>z</span>
+          </div>
+          <canvas id="dynamics-accel-chart" class="chart-canvas"
+            aria-label="Acceleration components over time">
+          </canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Air-speed &rarr; drag response</h3>
+            <p>|a<sub>drag</sub>| vs |v &minus; w| live scatter</p>
+          </div>
+          <span class="panel-tag">linear drag</span>
+        </div>
+        <div class="panel-body">
+          <div class="legend" style="margin-bottom:8px">
+            <span class="legend-item"><i class="legend-line dashed amber"></i>model</span>
+            <span class="legend-item"><i class="legend-line blue"></i>samples</span>
+          </div>
+          <canvas id="drag-response-chart" class="chart-canvas"
+            aria-label="Drag response scatter plot">
+          </canvas>
+        </div>
+      </article>
+
+      <div class="note">
+        <span aria-hidden="true">i</span>
+        <div>
+          <strong>Scope:</strong> software-only point-mass demo —
+          not a flight-certified model or hardware interface.
+        </div>
+      </div>
+
+    </div><!-- /right column -->
+  </div><!-- /dynamics-grid -->
+
+  <footer class="footer">
+    <span>FlightLab · local software simulation</span>
+    <span>No MAVLink commands transmitted · no PINN inference in live demo</span>
+  </footer>
+
+</main>
+<script src="/static/js/wind3d.js" defer></script>
+<script src="/static/js/shared.js"></script>
+<script src="/static/js/dashboards/wind_dynamics.js"></script>
+</body>
+</html>

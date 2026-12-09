@@ -1,0 +1,105 @@
+/* live_simulator.css — Live simulation dashboard styles */
+
+/* ── Control panel ── */
+.control-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  padding: 16px 22px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, rgba(13,25,42,.85), rgba(8,16,28,.85));
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Attitude indicator ── */
+.attitude-canvas {
+  display: block;
+  width: 100%;
+  height: 155px;
+  border-radius: var(--r-sm);
+}
+
+.attitude-values {
+  margin: 8px 0 10px;
+  color: var(--text-soft);
+  font: 500 11px 'JetBrains Mono', monospace;
+  text-align: center;
+  letter-spacing: .04em;
+}
+
+/* ── Legend ── */
+.scene-legend,
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+
+/* ── Overview grid ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(300px,.75fr);
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+/* ── Inline stat row inside panel body ── */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-row strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ── Chart section heading ── */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 10px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+/* ── Attitude layout ── */
+.attitude-layout {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.attitude-left {}
+.attitude-right {}
+  .overview-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+  .overview-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .attitude-layout { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,181 @@
+/* px4_telemetry.css — PX4 Telemetry dashboard styles */
+
+/* ── Connect panel ── */
+.px4-connect-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-panel);
+}
+
+.px4-network-help {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 10px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: rgba(6,11,20,.4);
+}
+
+/* ── PX4 vector value ── */
+.px4-vector {
+  display: block;
+  min-height: 22px;
+  color: var(--text);
+  font: 600 13px 'JetBrains Mono', monospace;
+  letter-spacing: .02em;
+}
+
+/* ── 4-col grid for position/velocity cards ── */
+.px4-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+/* ── Track panel ── */
+.px4-track-head { align-items: flex-start; }
+
+.px4-track-motion {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border: 1px solid var(--border-glow);
+  border-radius: 999px;
+  background: rgba(13,25,42,.8);
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.px4-track-motion.armed {
+  border-color: rgba(255,90,114,.4);
+  background: rgba(255,90,114,.08);
+  color: var(--red);
+}
+.px4-track-motion.stale {
+  border-color: rgba(245,166,35,.3);
+  background: rgba(245,166,35,.07);
+  color: var(--amber);
+}
+
+.px4-track-summary {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) repeat(2, minmax(100px,.7fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.px4-track-stat {
+  padding: 11px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: rgba(6,11,20,.5);
+}
+.px4-track-stat span   { display: block; color: var(--text-muted); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.px4-track-stat strong { display: block; margin-top: 4px; overflow: hidden; color: var(--text); font: 600 12px 'JetBrains Mono', monospace; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 3-D scene stage ── */
+.px4-track-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 50% 52%, rgba(20,60,100,.14), transparent 60%), #080f1a;
+}
+
+.px4-track-canvas {
+  display: block;
+  width: 100%;
+  height: 420px;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+.px4-track-canvas:focus-visible { box-shadow: inset 0 0 0 2px rgba(61,214,176,.6); }
+.px4-track-canvas.is-dragging   { cursor: grabbing; }
+
+.px4-scene-hud {
+  position: absolute;
+  z-index: 2;
+  top: 14px; left: 16px;
+  display: grid;
+  gap: 3px;
+  padding: 9px 12px;
+  border: 1px solid rgba(77,166,255,.18);
+  border-radius: var(--r-md);
+  background: rgba(6,10,18,.82);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.px4-scene-hud span   { color: var(--text-muted); font-size: 8px; font-weight: 700; letter-spacing: .15em; }
+.px4-scene-hud strong { color: var(--text); font: 600 11px 'JetBrains Mono', monospace; }
+
+.px4-scene-controls {
+  position: absolute;
+  z-index: 2;
+  right: 12px; bottom: 10px; left: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.px4-track-axis-hint { color: var(--text-dim); font-size: 9px; text-shadow: 0 1px 6px #040810; }
+
+.px4-camera-reset {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid rgba(77,166,255,.22);
+  border-radius: var(--r-sm);
+  background: rgba(6,10,18,.88);
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 500;
+  pointer-events: auto;
+  transition: border-color .15s, color .15s;
+}
+.px4-camera-reset:hover { border-color: var(--teal); color: var(--text); }
+
+.px4-scene-error {
+  position: absolute;
+  z-index: 4;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(80%, 400px);
+  padding: 14px 18px;
+  border: 1px solid rgba(255,90,114,.3);
+  border-radius: var(--r-md);
+  background: rgba(20,8,14,.9);
+  color: #ffaab5;
+  font-size: 12px;
+  text-align: center;
+}
+
+.px4-telemetry-warning {
+  display: block;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(245,166,35,.28);
+  border-radius: var(--r-sm);
+  background: rgba(40,28,10,.4);
+  color: #f0c98e;
+  font-size: 11px;
+}
+
+.px4-note { margin-top: var(--gap); }
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .px4-grid         { grid-template-columns: 1fr; }
+  .px4-track-summary{ grid-template-columns: 1fr 1fr; }
+  .px4-track-stat:first-child { grid-column: 1 / -1; }
+  .px4-track-canvas { height: 300px; }
+}

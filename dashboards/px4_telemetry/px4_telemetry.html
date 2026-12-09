@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b14">
+  <meta name="description" content="Read-only PX4 SITL MAVLink telemetry dashboard.">
+  <title>FlightLab · PX4 Telemetry</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/dashboards/px4_telemetry.css">
+</head>
+<body>
+<main class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FL</div>
+      <div class="brand-text">
+        <h1>FlightLab <span class="brand-secondary">/ PX4 Telemetry</span></h1>
+        <p>Physics-informed wind estimation · software simulation</p>
+      </div>
+    </div>
+    <div class="top-status" aria-live="polite">
+      <span id="px4-status-dot" class="status-dot"></span>
+      <output id="px4-status" aria-live="polite">Disconnected</output>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Dashboard views">
+    <a href="/live">Live simulation</a>
+    <a href="/wind">Wind &amp; dynamics</a>
+    <a class="active" href="/px4">
+      <span class="nav-dot"></span>PX4 telemetry
+    </a>
+    <a href="/replay">Flight replay</a>
+  </nav>
+
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Optional read-only MAVLink source</p>
+      <h2>PX4 SITL telemetry</h2>
+      <p>Listen for local PX4 SITL telemetry over MAVLink UDP. This view does not send any commands to the vehicle.</p>
+    </div>
+    <span class="badge">Read-only · private interface only</span>
+  </div>
+
+  <div class="px4-connect-panel" aria-label="PX4 connection settings">
+    <label class="control-label" for="px4-udp-host">
+      Local bind IPv4
+      <input id="px4-udp-host" type="text" value="127.0.0.1"
+        autocomplete="off" spellcheck="false">
+    </label>
+    <label class="control-label" for="px4-udp-port">
+      UDP port
+      <input id="px4-udp-port" type="number" min="1024" max="65535" step="1" value="14540">
+    </label>
+    <button id="px4-connect" class="button" type="button">Listen for PX4</button>
+    <button id="px4-disconnect" class="button secondary" type="button" disabled>
+      Disconnect
+    </button>
+    <span id="px4-error" class="error-message hidden" role="alert"></span>
+  </div>
+
+  <p class="px4-network-help">
+    Keep <code>127.0.0.1</code> when PX4 and FlightLab run in the same WSL distro or
+    use mirrored networking. For WSL2 NAT, bind to the Windows gateway IP
+    (run <code>ip route show default</code> in WSL) and configure PX4 with
+    <code>mavlink start -u 14581 -o 14540 -t &lt;gateway-ip&gt; -m onboard</code>.
+    Never use <code>0.0.0.0</code>.
+  </p>
+
+  <div class="metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))"
+    aria-label="PX4 MAVLink state">
+    <article class="metric">
+      <div class="metric-label">Autopilot</div>
+      <div class="metric-value" id="px4-autopilot">—</div>
+      <div class="metric-sub">from heartbeat</div>
+    </article>
+    <article class="metric panel-accent-blue">
+      <div class="metric-label">Flight mode</div>
+      <div class="metric-value blue" id="px4-mode">—</div>
+      <div class="metric-sub">reported by autopilot</div>
+    </article>
+    <article class="metric panel-accent-teal">
+      <div class="metric-label">Arming state</div>
+      <div class="metric-value teal" id="px4-armed">—</div>
+      <div class="metric-sub">status only · no control</div>
+    </article>
+    <article class="metric">
+      <div class="metric-label">System ID</div>
+      <div class="metric-value" id="px4-system-id">—</div>
+      <div class="metric-sub">selected heartbeat source</div>
+    </article>
+  </div>
+
+  <div class="px4-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Local position</h3>
+          <p>North / East / Up (m) — LOCAL_POSITION_NED</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <strong id="px4-position" class="px4-vector">Not received</strong>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Local velocity</h3>
+          <p>North / East / Up (m/s) — LOCAL_POSITION_NED</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <strong id="px4-velocity" class="px4-vector">Not received</strong>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Attitude</h3>
+          <p>Roll / Pitch / Yaw (°) — ATTITUDE message</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <strong id="px4-attitude" class="px4-vector">Not received</strong>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Wind estimate</h3>
+          <p>North / East / Up (m/s) — WIND_COV only</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <strong id="px4-wind" class="px4-vector">Not reported</strong>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel" style="margin-bottom:var(--gap)">
+    <div class="panel-head px4-track-head">
+      <div>
+        <h3>PX4 position track</h3>
+        <p>North / East / Up history · model attitude from telemetry</p>
+      </div>
+      <span id="px4-track-motion" class="px4-track-motion">Waiting for position</span>
+    </div>
+    <div class="panel-body">
+      <div class="px4-track-summary" aria-label="Track summary">
+        <div class="px4-track-stat">
+          <span>Current N / E / U</span>
+          <strong id="px4-track-position">Waiting for PX4</strong>
+        </div>
+        <div class="px4-track-stat">
+          <span>Displacement</span>
+          <strong id="px4-track-displacement">—</strong>
+        </div>
+        <div class="px4-track-stat">
+          <span>Samples</span>
+          <strong id="px4-track-samples">0</strong>
+        </div>
+      </div>
+      <div class="px4-track-stage">
+        <div class="px4-scene-hud" aria-live="polite">
+          <span>PX4 TELEMETRY · READ ONLY</span>
+          <strong id="px4-scene-status">Waiting for telemetry</strong>
+        </div>
+        <canvas id="px4-flight-scene" class="px4-track-canvas" tabindex="0"
+          aria-label="Interactive 3D model following PX4 telemetry. Drag to orbit, scroll to zoom.">
+        </canvas>
+        <div class="px4-scene-controls">
+          <span class="px4-track-axis-hint">
+            North / east / up · drag to orbit · scroll to zoom
+          </span>
+          <button id="px4-camera-reset" class="px4-camera-reset" type="button">
+            Reset camera
+          </button>
+        </div>
+        <div id="px4-scene-error" class="px4-scene-error hidden" role="alert"></div>
+      </div>
+      <output id="px4-telemetry-warning" class="px4-telemetry-warning hidden"
+        aria-live="polite">
+      </output>
+    </div>
+  </article>
+
+  <div class="chart-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Altitude</h3>
+          <p>Local up (m) over receiver time</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <canvas id="px4-altitude-chart" class="chart-canvas"
+          aria-label="PX4 altitude over time">
+        </canvas>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Velocity components</h3>
+          <p>North / East / Up (m/s)</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="legend" style="margin-bottom:8px">
+          <span class="legend-item"><i class="legend-line blue"></i>north</span>
+          <span class="legend-item"><i class="legend-line teal"></i>east</span>
+          <span class="legend-item"><i class="legend-line amber"></i>up</span>
+        </div>
+        <canvas id="px4-velocity-chart" class="chart-canvas"
+          aria-label="PX4 velocity components">
+        </canvas>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Attitude</h3>
+          <p>Roll / Pitch / Yaw (°)</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="legend" style="margin-bottom:8px">
+          <span class="legend-item"><i class="legend-line blue"></i>roll</span>
+          <span class="legend-item"><i class="legend-line teal"></i>pitch</span>
+          <span class="legend-item"><i class="legend-line amber"></i>yaw</span>
+        </div>
+        <canvas id="px4-attitude-chart" class="chart-canvas"
+          aria-label="PX4 attitude over time">
+        </canvas>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Wind telemetry</h3>
+          <p>WIND_COV N / East / Up (m/s)</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="legend" style="margin-bottom:8px">
+          <span class="legend-item"><i class="legend-line blue"></i>north</span>
+          <span class="legend-item"><i class="legend-line teal"></i>east</span>
+          <span class="legend-item"><i class="legend-line amber"></i>up</span>
+        </div>
+        <canvas id="px4-wind-chart" class="chart-canvas"
+          aria-label="PX4 wind telemetry">
+        </canvas>
+      </div>
+    </article>
+  </div>
+
+  <div class="note warning px4-note">
+    <span aria-hidden="true">i</span>
+    <div>
+      <strong>Separate data paths:</strong> PX4 charts use received telemetry only and
+      are read-only. Live wind appears only if the autopilot sends
+      <code>WIND_COV</code>. PX4 ULog files can be analyzed in the Flight replay tab.
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>FlightLab · local software simulation</span>
+    <span>No MAVLink commands transmitted · read-only telemetry</span>
+  </footer>
+
+</main>
+<script src="/static/js/wind3d.js" defer></script>
+<script src="/static/js/shared.js"></script>
+<script src="/static/js/dashboards/px4_telemetry.js"></script>
+</body>
+</html>

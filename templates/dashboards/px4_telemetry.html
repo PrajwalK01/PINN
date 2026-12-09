@@ -1,0 +1,71 @@
+<section id="px4-view" class="view" aria-labelledby="px4-title">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Optional read-only MAVLink source</p>
+          <h2 id="px4-title">PX4 SITL telemetry</h2>
+          <p>Listen for local PX4 SITL telemetry over MAVLink UDP. This view does not send commands to the vehicle.</p>
+        </div>
+        <span class="badge">Read-only · private interface only</span>
+      </div>
+
+      <div class="panel px4-connect-panel" aria-label="PX4 telemetry connection">
+        <label class="control-label" for="px4-udp-host">Local bind IPv4
+          <input id="px4-udp-host" type="text" value="127.0.0.1" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="control-label" for="px4-udp-port">Local UDP port
+          <input id="px4-udp-port" type="number" min="1024" max="65535" step="1" value="14540">
+        </label>
+        <button id="px4-connect" class="button" type="button">Listen for PX4</button>
+        <button id="px4-disconnect" class="button secondary" type="button" disabled>Disconnect</button>
+        <span id="px4-status-dot" class="status-dot"></span>
+        <output id="px4-status" aria-live="polite">Disconnected</output>
+        <span id="px4-error" class="error-message hidden" role="alert"></span>
+      </div>
+      <p class="px4-network-help">Keep 127.0.0.1 when PX4 and FlightLab run in the same WSL distro or use mirrored networking. For default WSL2 NAT, bind to the Windows WSL adapter's private IP and configure PX4 to send MAVLink to that IP and port. Never use 0.0.0.0.</p>
+
+      <div class="metrics" aria-label="PX4 MAVLink state">
+        <article class="metric"><div class="metric-label">Autopilot</div><div class="metric-value" id="px4-autopilot">—</div><div class="metric-sub">from MAVLink heartbeat</div></article>
+        <article class="metric"><div class="metric-label">Flight mode</div><div class="metric-value blue" id="px4-mode">—</div><div class="metric-sub">reported by autopilot</div></article>
+        <article class="metric"><div class="metric-label">Arming state</div><div class="metric-value teal" id="px4-armed">—</div><div class="metric-sub">status only · no control</div></article>
+        <article class="metric"><div class="metric-label">System ID</div><div class="metric-value" id="px4-system-id">—</div><div class="metric-sub">selected heartbeat source</div></article>
+      </div>
+
+      <div class="overview-grid px4-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Local position · north/east/up</h3><p>Converted from PX4 LOCAL_POSITION_NED (m)</p></div></div><div class="panel-body"><strong id="px4-position" class="px4-vector">Not received</strong></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Local velocity · north/east/up</h3><p>Converted from PX4 LOCAL_POSITION_NED (m/s)</p></div></div><div class="panel-body"><strong id="px4-velocity" class="px4-vector">Not received</strong></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Attitude · roll/pitch/yaw</h3><p>MAVLink ATTITUDE (degrees)</p></div></div><div class="panel-body"><strong id="px4-attitude" class="px4-vector">Not received</strong></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Wind estimate · north/east/up</h3><p>MAVLink WIND_COV only; no estimate is fabricated</p></div></div><div class="panel-body"><strong id="px4-wind" class="px4-vector">Not reported</strong></div></article>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head px4-track-head"><div><h3>PX4 position track</h3><p>North/east/up position history · model attitude from PX4 telemetry</p></div><span id="px4-track-motion" class="px4-track-motion">Waiting for position</span></div>
+        <div class="panel-body">
+          <div class="px4-track-summary" aria-label="PX4 position track summary">
+            <div class="px4-track-stat"><span>Current N / E / U</span><strong id="px4-track-position">Waiting for PX4</strong></div>
+            <div class="px4-track-stat"><span>Recent displacement</span><strong id="px4-track-displacement">—</strong></div>
+            <div class="px4-track-stat"><span>Samples shown</span><strong id="px4-track-samples">0</strong></div>
+          </div>
+          <div class="px4-track-stage">
+            <div class="px4-scene-hud" aria-live="polite">
+              <span>PX4 TELEMETRY · READ ONLY</span>
+              <strong id="px4-scene-status">Waiting for telemetry</strong>
+            </div>
+            <canvas id="px4-flight-scene" class="px4-track-canvas" tabindex="0" aria-label="Interactive three-dimensional quadrotor model following PX4 position and attitude telemetry">Interactive three-dimensional PX4 position and attitude visualization.</canvas>
+            <div class="px4-scene-controls">
+              <span class="px4-track-axis-hint">North / east / up · relative trail · drag to orbit · scroll to zoom</span>
+              <button id="px4-camera-reset" class="px4-camera-reset" type="button">Reset camera</button>
+            </div>
+            <div id="px4-scene-error" class="px4-scene-error hidden" role="alert"></div>
+          </div>
+          <output id="px4-telemetry-warning" class="px4-telemetry-warning hidden" aria-live="polite"></output>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <article class="panel"><div class="panel-head"><div><h3>PX4 altitude</h3><p>Local up position from LOCAL_POSITION_NED (m)</p></div></div><div class="panel-body"><canvas id="px4-altitude-chart" class="chart-canvas" aria-label="Live PX4 altitude over receiver time">PX4 altitude over receiver time.</canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>PX4 velocity components</h3><p>North/east/up velocity from LOCAL_POSITION_NED (m/s)</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>north</span><span class="legend-item"><i class="legend-line teal"></i>east</span><span class="legend-item"><i class="legend-line amber"></i>up</span></div><canvas id="px4-velocity-chart" class="chart-canvas" aria-label="Live PX4 velocity components over receiver time">PX4 velocity components over receiver time.</canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>PX4 attitude</h3><p>Roll, pitch, and yaw from ATTITUDE (degrees)</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>roll</span><span class="legend-item"><i class="legend-line teal"></i>pitch</span><span class="legend-item"><i class="legend-line amber"></i>yaw</span></div><canvas id="px4-attitude-chart" class="chart-canvas" aria-label="Live PX4 attitude components over receiver time">PX4 attitude components over receiver time.</canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>PX4 wind telemetry</h3><p>North/east/up from WIND_COV only (m/s)</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>north</span><span class="legend-item"><i class="legend-line teal"></i>east</span><span class="legend-item"><i class="legend-line amber"></i>up</span></div><canvas id="px4-wind-chart" class="chart-canvas" aria-label="Live PX4 wind telemetry over receiver time">PX4 wind telemetry over receiver time.</canvas></div></article>
+      </div>
+
+      <div class="note warning px4-note"><span aria-hidden="true">ⓘ</span><div><strong>Separate data paths:</strong> these new PX4 plots use received telemetry and remain read-only. They do not replace the synthetic simulator or its qualitative 3D wind scene, which is not driven by PX4. Live wind appears only if the autopilot sends WIND_COV. PX4 ULog files can be analyzed separately in Flight replay.</div></div>
+    </section>

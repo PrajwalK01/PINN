@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f18">
+  <meta name="description" content="Software-only quadrotor simulation, wind estimation, and flight-log replay dashboard.">
+  <title>FlightLab | Quadrotor Dynamics</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/dashboards/live_simulator.css">
+  <link rel="stylesheet" href="/static/css/dashboards/wind_dynamics.css">
+  <link rel="stylesheet" href="/static/css/dashboards/px4_telemetry.css">
+  <link rel="stylesheet" href="/static/css/dashboards/flight_replay.css">
+  <script src="/static/js/wind3d.js" defer></script>
+  <script src="/static/js/dashboards/wind_dynamics.js" defer></script>
+  <script src="/static/js/dashboards/live_simulator.js" defer></script>
+  <script src="/static/js/dashboards/px4_telemetry.js" defer></script>
+  <script src="/static/js/dashboards/flight_replay.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⌁</div>
+        <div>
+          <h1>FlightLab <span class="brand-secondary">/ Quadrotor Dynamics</span></h1>
+          <p>Wind-aware simulation and flight-data analysis</p>
+        </div>
+      </div>
+      <div class="top-status" aria-live="polite">
+        <span id="connection-dot" class="status-dot"></span>
+        <span id="connection-status">Connecting to local simulator</span>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="Dashboard views">
+      <button class="active" type="button" data-view-target="live-view" aria-current="page">Live simulation</button>
+      <button type="button" data-view-target="dynamics-view">Wind &amp; dynamics</button>
+      <button type="button" data-view-target="px4-view">PX4 telemetry</button>
+      <button type="button" data-view-target="replay-view">Flight replay</button>
+    </nav>
+
+        {% block dashboards %}{% endblock %}
+
+    <footer class="footer">
+      <span>FlightLab · local software simulation</span>
+      <span>No MAVLink commands transmitted · no claim of PINN inference in the live demo</span>
+    </footer>
+  </main>
+</body>
+</html>

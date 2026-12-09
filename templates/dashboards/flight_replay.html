@@ -1,0 +1,64 @@
+<section id="replay-view" class="view" aria-labelledby="replay-title">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Local analysis</p>
+          <h2 id="replay-title">Flight-log replay</h2>
+          <p>Load one flight at a time to inspect position, velocity, acceleration, and wind channels. PX4 ULog and Mission Planner TLOG files are parsed locally; nothing is sent to a third party.</p>
+        </div>
+        <span class="badge">ULog + TLOG + NPZ + CSV · max 16 MB</span>
+      </div>
+
+      <article class="panel">
+        <div class="panel-body">
+          <form id="upload-form">
+            <div class="upload-area">
+              <div class="upload-copy">
+                <strong>Choose a PX4 ULog, Mission Planner TLOG, ArduPilot NPZ, or project CSV log</strong>
+                <p>PX4 ULog and TLOG position/velocity are converted from NED to north/east/up. Logged PX4 horizontal EKF wind and acceleration are shown when available. Multi-episode CSVs let you choose one flight at a time.</p>
+              </div>
+              <div class="upload-actions">
+                <span id="file-name" class="file-name">No file selected</span>
+                <label id="episode-selector-wrap" class="control-label hidden" for="episode-select">Episode
+                  <select id="episode-select" class="select" name="episode" disabled></select>
+                </label>
+                <label class="button secondary" for="replay-file">Browse files</label>
+                <input id="replay-file" class="file-input" type="file" name="file" accept=".ulg,.npz,.csv,.tlog" required>
+                <button id="upload-button" class="button" type="submit">Load flight</button>
+              </div>
+            </div>
+            <p id="episode-prompt" class="episode-prompt hidden"></p>
+            <div id="upload-error" class="error-message hidden" role="alert"></div>
+          </form>
+          <div id="replay-empty" class="empty-state">
+            <div>
+              <div class="empty-state-icon" aria-hidden="true">↥</div>
+              <h3>No flight loaded</h3>
+              <p>Upload a PX4 <code>.ulg</code>, Mission Planner <code>.tlog</code>, single-flight NPZ, or CSV with time and position/velocity x/y/z columns.</p>
+            </div>
+          </div>
+          <div id="replay-content" class="hidden">
+            <div class="replay-summary" id="replay-summary"></div>
+            <div class="panel replay-controls">
+              <button id="replay-play" class="button" type="button">▶ Play</button>
+              <input id="replay-seek" type="range" min="0" max="1" value="0" aria-label="Seek through flight log">
+              <span id="replay-time" class="replay-time">0.00 / 0.00 s</span>
+            </div>
+            <article class="panel">
+              <div class="panel-head"><div><h3>Recorded 3D flight path</h3><p>North/east/up for ULog and TLOG; supplied coordinates for CSV and NPZ</p></div></div>
+              <div class="panel-body"><canvas id="replay-scene" class="scene-canvas" aria-label="Three-dimensional flight path with the playback position">Three-dimensional flight path with the playback position.</canvas></div>
+            </article>
+            <div class="metrics" aria-label="Selected flight sample">
+              <article class="metric"><div class="metric-label">Altitude</div><div class="metric-value" id="replay-altitude">—<span class="metric-unit">m</span></div><div class="metric-sub">position z</div></article>
+              <article class="metric"><div class="metric-label">Speed</div><div class="metric-value blue" id="replay-speed">—<span class="metric-unit">m/s</span></div><div class="metric-sub">velocity magnitude</div></article>
+              <article class="metric"><div class="metric-label">Wind reference</div><div class="metric-value teal" id="replay-wind">—</div><div class="metric-sub">x / y / z m/s</div></article>
+            </div>
+            <div class="chart-grid">
+              <article class="panel"><div class="panel-head"><div><h3>Altitude profile</h3><p>Flight position z over recorded time</p></div></div><div class="panel-body"><canvas id="replay-altitude-chart" class="chart-canvas" aria-label="Flight log altitude profile">Flight log altitude profile.</canvas></div></article>
+              <article class="panel"><div class="panel-head"><div><h3>Velocity components</h3><p>TLOG: local north/east/up; CSV/NPZ: supplied frame (m/s)</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>x</span><span class="legend-item"><i class="legend-line teal"></i>y</span><span class="legend-item"><i class="legend-line amber"></i>z</span></div><canvas id="replay-velocity-chart" class="chart-canvas" aria-label="Flight log velocity components">Flight log velocity components.</canvas></div></article>
+              <article class="panel"><div class="panel-head"><div><h3>Wind channels</h3><p>Recorded reference and EKF components, as supplied</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line teal"></i>reference</span><span class="legend-item"><i class="legend-line dashed purple"></i>EKF</span></div><canvas id="replay-wind-chart" class="chart-canvas" aria-label="Recorded wind channels">Recorded wind channels.</canvas></div></article>
+              <article class="panel"><div class="panel-head"><div><h3>Acceleration components</h3><p>Recorded channels as supplied; no frame or unit conversion</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>x</span><span class="legend-item"><i class="legend-line teal"></i>y</span><span class="legend-item"><i class="legend-line amber"></i>z</span></div><canvas id="replay-accel-chart" class="chart-canvas" aria-label="Flight log acceleration components in source frame and units">Flight log acceleration components in source frame and units.</canvas></div></article>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>

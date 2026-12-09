@@ -1,0 +1,15 @@
+diff --git a/Tools/simulation/gz/worlds/windy.sdf b/Tools/simulation/gz/worlds/windy.sdf
+--- a/Tools/simulation/gz/worlds/windy.sdf
++++ b/Tools/simulation/gz/worlds/windy.sdf
+@@ -85,3 +85,3 @@
+     <wind>
+-      <linear_velocity>5 2 0</linear_velocity>
++      <linear_velocity>1.5 0 0</linear_velocity>
+     </wind>
+diff --git a/Tools/simulation/gz/models/x500_base/model.sdf b/Tools/simulation/gz/models/x500_base/model.sdf
+--- a/Tools/simulation/gz/models/x500_base/model.sdf
++++ b/Tools/simulation/gz/models/x500_base/model.sdf
+@@ -7,2 +7,3 @@
+     <link name="base_link">
++      <enable_wind>true</enable_wind>
+       <inertial>

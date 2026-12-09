@@ -1,0 +1,72 @@
+<section id="dynamics-view" class="view" aria-labelledby="dynamics-title">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Model transparency</p>
+          <h2 id="dynamics-title">Wind &amp; flight dynamics</h2>
+          <p>See how the simulation's translational force balance and acceleration-based wind observer are calculated.</p>
+        </div>
+        <span class="badge">SI units · x/y/z world frame</span>
+      </div>
+
+      <div class="dynamics-grid">
+        <div class="dynamics-column">
+          <article class="panel">
+            <div class="panel-head"><div><h3>Translational model</h3><p>Reduced-order point-mass demo; not the Gazebo X500 mass model</p></div></div>
+            <div class="panel-body">
+              <div class="equation"><span>a</span> = a<sub>cmd</sub> − k<sub>d</sub>(m)(v − w)<br><span>k</span><sub>d</sub>(m) = k<sub>d,0</sub>m<sub>0</sub> / m<br><span>w</span><sub>obs</sub> = v + (a<sub>meas</sub> − a<sub>cmd</sub>) / k<sub>d</sub>(m)<br><span>w</span><sub>f</sub>[k] = 0.8w<sub>f</sub>[k−1] + 0.2w<sub>obs</sub>[k]</div>
+              <p class="equation-note">Attitude is an instantaneous thrust-direction estimate. Mass changes point-mass drag and the demo thrust cap; it does not change the Gazebo X500. This page does not run the trained PINN from <code>pinn_quadrotor.py</code>.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><h3>Current state</h3><p>Values from the live simulation step</p></div></div>
+            <div class="stat-list">
+              <div class="stat"><span>Position (m)</span><strong id="dyn-position">—</strong></div>
+              <div class="stat"><span>Velocity (m/s)</span><strong id="dyn-velocity">—</strong></div>
+              <div class="stat"><span>Acceleration (m/s²)</span><strong id="dyn-acceleration">—</strong></div>
+              <div class="stat"><span>Commanded acceleration (m/s²)</span><strong id="dyn-command">—</strong></div>
+              <div class="stat"><span>Air-relative velocity (m/s)</span><strong id="dyn-air-velocity">—</strong></div>
+              <div class="stat"><span>Drag acceleration (m/s²)</span><strong id="dyn-drag-acceleration">—</strong></div>
+              <div class="stat"><span>Demo drag coefficient k<sub>d</sub></span><strong id="dyn-drag-coefficient">0.50 s⁻¹</strong></div>
+              <div class="stat"><span>Demo mass · thrust acceleration limit</span><strong id="dyn-mass-limit">1.50 kg · 24.5 m/s²</strong></div>
+              <div class="stat"><span>Controller correction</span><strong id="dyn-compensation">Off</strong></div>
+            </div>
+          </article>
+          <div class="note warning"><span aria-hidden="true">ⓘ</span><div><strong>Research clarity:</strong> wind reference is known only because this is a simulator. Real flight logs need independent wind ground truth to score estimation error.</div></div>
+        </div>
+        <div class="dynamics-column">
+          <article class="panel wind-tunnel-panel">
+            <div class="panel-head">
+              <div><h3>3D wind field · winged multirotor</h3><p>Steady +X airflow; the aircraft tilts with its simulated control response</p></div>
+              <span class="badge"><span class="status-dot ok"></span> <span id="wind-tunnel-speed">0.0 m/s</span></span>
+            </div>
+            <div class="panel-body">
+              <div class="wind-stage">
+                <canvas id="wind-tunnel-scene" class="wind-tunnel-canvas" tabindex="0" aria-label="Interactive three-dimensional fixed-direction wind field around a winged multirotor that tilts in response to simulated control demand. Drag to orbit, scroll to zoom, and use arrow keys to rotate.">Interactive three-dimensional wind field visualization.</canvas>
+                <div class="wind-hud" aria-live="polite">
+                  <span class="wind-hud-label">LIVE WIND · WORLD FRAME · m/s</span>
+                  <strong id="wind-vector">x 0.00 · y 0.00 · z 0.00</strong>
+                  <span id="wind-direction">Wind azimuth 0° · fixed +X direction</span>
+                </div>
+                <span id="wind-flow-label" class="wind-flow-label"><span>FLOW</span><span id="wind-flow-arrow" aria-hidden="true">→</span></span>
+                <div class="wind-caption">Fixed +X flow · drag to orbit · qualitative, not CFD</div>
+                <button id="wind-camera-reset" class="wind-camera-reset" type="button">Reset 3D view</button>
+                <div id="wind-renderer-error" class="wind-renderer-error hidden" role="alert"></div>
+              </div>
+            </div>
+          </article>
+          <article class="panel"><div class="panel-head"><div><h3>Wind components</h3><p>Reference (solid) and filtered observer (dashed), m/s</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>x</span><span class="legend-item"><i class="legend-line teal"></i>y</span><span class="legend-item"><i class="legend-line amber"></i>z</span></div><canvas id="dynamics-wind-chart" class="chart-canvas" aria-label="Reference and estimated wind components over time">Reference and estimated wind components over time.</canvas></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Acceleration components</h3><p>Simulated world-frame acceleration (m/s²)</p></div></div><div class="panel-body"><div class="legend"><span class="legend-item"><i class="legend-line blue"></i>x</span><span class="legend-item"><i class="legend-line teal"></i>y</span><span class="legend-item"><i class="legend-line amber"></i>z</span></div><canvas id="dynamics-accel-chart" class="chart-canvas" aria-label="Simulated world-frame acceleration components over time">Simulated world-frame acceleration components over time.</canvas></div></article>
+          <article class="panel">
+            <div class="panel-head">
+              <div><h3>Air-relative speed → drag response</h3><p>Live |a<sub>drag</sub>| versus |v − w| · the distinctive line is the model prediction</p></div>
+              <span class="panel-tag">linear drag</span>
+            </div>
+            <div class="panel-body">
+              <div class="legend"><span class="legend-item"><i class="legend-line dashed amber"></i>model · current mass</span><span class="legend-item"><i class="legend-line blue"></i>recent samples</span></div>
+              <canvas id="drag-response-chart" class="chart-canvas" aria-label="Live drag acceleration plotted against air-relative speed, with the linear drag model">Live drag acceleration plotted against air-relative speed.</canvas>
+            </div>
+          </article>
+          <div class="note"><span aria-hidden="true">ⓘ</span><div><strong>Scope:</strong> this is a software-only point-mass demo, not a flight-certified dynamics model or hardware interface.</div></div>
+        </div>
+      </div>
+    </section>
