@@ -764,14 +764,37 @@ code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .9em; 
 ════════════════════════════════════════════════════ */
 .footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  align-items: center;
   gap: 12px;
   margin-top: 40px;
-  padding-top: 20px;
+  padding: 24px 20px;
   border-top: 1px solid var(--border-soft);
-  color: var(--text-dim);
+  background: linear-gradient(135deg, rgba(13,25,42,.5), rgba(8,16,28,.5));
+  border-radius: var(--r-md);
+}
+
+.footer-content {
+  text-align: center;
+}
+
+.footer-brand {
+  margin-bottom: 6px;
+  color: var(--text-soft);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.footer-brand strong {
+  color: #51ddbd;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.footer-tech {
+  color: var(--text-muted);
   font-size: 10px;
-  letter-spacing: .02em;
+  letter-spacing: 0.03em;
 }
 
 /* ════════════════════════════════════════════════════
