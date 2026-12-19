@@ -17,6 +17,7 @@ from dashboards.live_simulator.live_simulator import live_bp
 from dashboards.wind_dynamics.wind_dynamics   import wind_bp
 from dashboards.px4_telemetry.px4_telemetry   import px4_bp
 from dashboards.flight_replay.flight_replay   import replay_bp
+from dashboards.px4_validation.px4_validation import px4_validation_bp
 
 # ── Flask app ────────────────────────────────────────────────
 ROOT   = Path(__file__).resolve().parent
@@ -30,6 +31,7 @@ app.register_blueprint(live_bp)
 app.register_blueprint(wind_bp)
 app.register_blueprint(px4_bp)
 app.register_blueprint(replay_bp)
+app.register_blueprint(px4_validation_bp, url_prefix="/px4-validation")
 
 # ── Page routes ──────────────────────────────────────────────
 DASHBOARD_DIR = ROOT / "dashboards"
@@ -59,6 +61,11 @@ def px4_page():
 @app.get("/replay")
 def replay_page():
     return send_from_directory(str(DASHBOARD_DIR / "flight_replay"), "flight_replay.html")
+
+
+@app.get("/px4-validation")
+def px4_validation_page():
+    return send_from_directory(str(DASHBOARD_DIR / "px4_validation"), "px4_validation.html")
 
 
 # ── Error handlers ───────────────────────────────────────────

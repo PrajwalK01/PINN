@@ -58,10 +58,36 @@ function renderLive(state) {
   $("metric-observer-rmse").textContent = `${fixed(state.metrics.obs_rmse)} m/s`;
   $("metric-distance").innerHTML = `${fixed(state.metrics.dist)}<span class="metric-unit">m</span>`;
   $("metric-altitude").innerHTML = `${fixed(state.position[2])}<span class="metric-unit">m</span>`;
+  
+  // Update Estimator Mode metric
+  const modeEl = $("metric-mode");
+  if (modeEl) {
+    modeEl.textContent = state.use_pinn ? "PINN" : "Classical";
+    modeEl.style.color = state.use_pinn ? "#8BC34A" : "var(--text-muted)";  // Green
+  }
+  
   $("metric-speed").textContent  = `${fixed(state.metrics.speed)} m/s`;
   $("metric-position").textContent = `${fixed(state.position[0])} / ${fixed(state.position[1])} m`;
   $("metric-controller").textContent = state.compensation_enabled ? "Wind compensated" : "Nominal";
+  
+  // Update latency metric
+  const latencyEl = $("metric-latency");
+  if (latencyEl && state.metrics.pinn_latency_ms !== undefined) {
+    const latency = state.metrics.pinn_latency_ms;
+    const latencyColor = latency < 10 ? "#8BC34A" : "#FFC107";  // Green or Yellow
+    latencyEl.innerHTML = `<span style="color: ${latencyColor}">${fixed(latency, 2)} ms</span>`;
+  } else if (latencyEl) {
+    latencyEl.textContent = "—";
+  }
+  
   $("wind-compensation").checked = state.compensation_enabled;
+  
+  // Update PINN toggle if available
+  const pinnToggle = $("use-pinn");
+  if (pinnToggle) {
+    pinnToggle.checked = state.use_pinn || false;
+    pinnToggle.disabled = !state.pinn_available;
+  }
 
   if (document.activeElement !== $("drone-mass")) {
     $("drone-mass").value = String(state.mass_kg);
@@ -74,31 +100,35 @@ function renderLive(state) {
   const histCount   = state.wt.length;
   const windStart   = Math.max(0, histCount - 150);
 
+  // Update wind chart with blue-green-yellow colors
   drawChart($("live-wind-chart"), [
-    { data: state.wt.slice(windStart).map((r) => r[0]),  color: COLORS.white, width: 1.7 },
-    { data: state.wo.slice(windStart).map((r) => r[0]),  color: COLORS.blue,  width: 1.3 },
-    { data: state.wn.slice(windStart).map((r) => r[0]),  color: COLORS.teal,  width: 2,
-      area: "rgba(81,221,189,.13)", glow: 5, markEnd: true },
+    { data: state.wt.slice(windStart).map((r) => r[0]),  color: "white", width: 1.7 },
+    { data: state.wo.slice(windStart).map((r) => r[0]),  color: "#00BCD4",  width: 1.3 },  // Blue
+    { data: state.wn.slice(windStart).map((r) => r[0]),  color: "#8BC34A",  width: 2,      // Green
+      area: "rgba(139,195,74,.13)", glow: 5, markEnd: true },
   ], { xValues: simTimes.slice(windStart), timeAxis: true,
        ...historyLabels(state.wt.slice(windStart).length, state.sim_t) });
 
   drawScene(state);
 
+  // Update altitude chart with green
   drawChart($("live-altitude-chart"), [
-    { data: state.altitudes, color: COLORS.teal, width: 2, area: "rgba(81,221,189,.12)", glow: 4 },
-    { data: state.altitudes.map(() => 5), color: COLORS.amber, dash: [4, 4], width: 1.2 },
+    { data: state.altitudes, color: "#8BC34A", width: 2, area: "rgba(139,195,74,.12)", glow: 4 },
+    { data: state.altitudes.map(() => 5), color: "#FFC107", dash: [4, 4], width: 1.2 },  // Yellow
   ], { low: 0, high: 7, xValues: simTimes, timeAxis: true,
        ...historyLabels(state.altitudes.length, state.sim_t) });
 
+  // Update tracking chart with yellow-green
   drawChart($("live-tracking-chart"), [
-    { data: state.tracking.map((r) => r[1]), color: COLORS.amber, width: 1.8, glow: 3, markEnd: true },
-    { data: state.tracking.map((r) => r[2]), color: COLORS.teal,  width: 1.5 },
+    { data: state.tracking.map((r) => r[1]), color: "#FFC107", width: 1.8, glow: 3, markEnd: true },
+    { data: state.tracking.map((r) => r[2]), color: "#8BC34A",  width: 1.5 },
   ], { low: 0, xValues: simTimes, timeAxis: true,
        ...historyLabels(state.tracking.length, state.sim_t) });
 
+  // Update attitude chart with blue and lime
   drawChart($("attitude-chart"), [
-    { data: state.attitudes.map((r) => r[0]), color: COLORS.blue, width: 1.8 },
-    { data: state.attitudes.map((r) => r[1]), color: COLORS.teal, width: 1.8 },
+    { data: state.attitudes.map((r) => r[0]), color: "#00BCD4", width: 1.8 },
+    { data: state.attitudes.map((r) => r[1]), color: "#CDDC39", width: 1.8 },
   ], { xValues: simTimes, timeAxis: true,
        ...historyLabels(state.attitudes.length, state.sim_t) });
 }
@@ -151,8 +181,38 @@ $("drone-mass").addEventListener("input",  (e) => {
 $("drone-mass").addEventListener("change", (e) => sendControl({ mass_kg: Number(e.target.value) }));
 
 $("wind-compensation").addEventListener("change", (e) => sendControl({ comp: e.target.checked }));
+
+// PINN toggle handler
+const pinnToggle = $("use-pinn");
+if (pinnToggle) {
+  pinnToggle.addEventListener("change", (e) => sendControl({ use_pinn: e.target.checked }));
+}
+
 $("gust-button").addEventListener("click",  () => sendControl({ gust: true }));
 $("reset-button").addEventListener("click", () => sendControl({ reset: true }));
+
+// CSV export handler
+const exportBtn = $("export-errors-btn");
+if (exportBtn) {
+  exportBtn.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/api/errors/export");
+      if (!response.ok) throw new Error("No error data available");
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `wind_errors_${new Date().toISOString().slice(0,19).replace(/:/g,"-")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      alert(`Export failed: ${error.message}`);
+    }
+  });
+}
 
 window.addEventListener("resize", () => { if (latestState) renderLive(latestState); });
 
