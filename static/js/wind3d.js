@@ -130,24 +130,63 @@
 
   function buildAirframe() {
     const mesh = [];
+    // Larger motor positions for bigger drone
     const motors = [
-      [0.65, -2.55, 0.24], [0.65, 2.55, 0.24],
-      [-1.0, -2.45, 0.24], [-1.0, 2.45, 0.24]
+      [0.95, -3.4, 0.32], [0.95, 3.4, 0.32],
+      [-1.35, -3.3, 0.32], [-1.35, 3.3, 0.32]
     ];
-    addWing(mesh, -1, 4.0, [0.045, 0.27, 0.36, 1]);
-    addWing(mesh, 1, 4.0, [0.055, 0.32, 0.41, 1]);
-    addWing(mesh, -1, 1.15, [0.07, 0.25, 0.34, 1], -1.85, 0.48);
-    addWing(mesh, 1, 1.15, [0.07, 0.25, 0.34, 1], -1.85, 0.48);
-    addEllipsoid(mesh, [-0.05, 0, 0.3], [1.95, 0.32, 0.27], [0.62, 0.77, 0.82, 1]);
-    addEllipsoid(mesh, [0.53, 0, 0.52], [0.68, 0.25, 0.22], [0.19, 0.7, 0.82, 1]);
-    addEllipsoid(mesh, [1.58, 0, 0.31], [0.47, 0.19, 0.14], [1.0, 0.66, 0.25, 1]);
-    addBox(mesh, [-1.95, -0.075, 0.32], [-1.72, 0.075, 1.1], [0.08, 0.24, 0.34, 1]);
-    addBox(mesh, [-1.65, -0.2, 0.25], [-1.5, 0.2, 0.42], [0.35, 0.78, 0.85, 1]);
+    
+    // Main wings - larger and more pronounced
+    addWing(mesh, -1, 5.2, [0.055, 0.32, 0.42, 1]);
+    addWing(mesh, 1, 5.2, [0.065, 0.37, 0.47, 1]);
+    
+    // Tail wings - larger
+    addWing(mesh, -1, 1.5, [0.08, 0.28, 0.38, 1], -2.4, 0.6);
+    addWing(mesh, 1, 1.5, [0.08, 0.28, 0.38, 1], -2.4, 0.6);
+    
+    // Main fuselage - larger and more robust
+    addEllipsoid(mesh, [-0.1, 0, 0.38], [2.6, 0.45, 0.36], [0.68, 0.82, 0.88, 1], 24, 12);
+    
+    // Cockpit/sensor dome - larger
+    addEllipsoid(mesh, [0.7, 0, 0.68], [0.9, 0.35, 0.3], [0.22, 0.75, 0.88, 1], 20, 10);
+    
+    // Nose cone - larger
+    addEllipsoid(mesh, [2.1, 0, 0.4], [0.65, 0.26, 0.2], [1.0, 0.7, 0.28, 1], 18, 10);
+    
+    // Vertical stabilizer - taller and stronger
+    addBox(mesh, [-2.6, -0.1, 0.42], [-2.3, 0.1, 1.5], [0.1, 0.28, 0.4, 1]);
+    
+    // Tail section - more robust
+    addBox(mesh, [-2.2, -0.28, 0.32], [-2.0, 0.28, 0.56], [0.4, 0.82, 0.9, 1]);
+    
+    // Central structural beam - stronger carbon fiber look
+    addBox(mesh, [-0.8, -0.15, 0.3], [0.8, 0.15, 0.46], [0.15, 0.18, 0.22, 1]);
+    
+    // Motor arms - thicker and more structural
     for (const motor of motors) {
-      addCylinder(mesh, [motor[0] * 0.25, motor[1] * 0.18, 0.2], motor, 0.075, [0.34, 0.48, 0.58, 1]);
-      addCylinder(mesh, [motor[0], motor[1], 0.12], [motor[0], motor[1], 0.48], 0.19, [0.15, 0.22, 0.29, 1]);
-      addEllipsoid(mesh, [motor[0], motor[1], 0.51], [0.13, 0.13, 0.1], [0.3, 0.85, 0.95, 1], 10, 6);
+      // Structural arm from center to motor
+      addCylinder(mesh, [motor[0] * 0.3, motor[1] * 0.22, 0.26], motor, 0.11, [0.38, 0.52, 0.62, 1], 8);
+      
+      // Motor housing - larger
+      addCylinder(mesh, [motor[0], motor[1], 0.16], [motor[0], motor[1], 0.62], 0.26, [0.18, 0.26, 0.34, 1], 12);
+      
+      // Motor cap - larger
+      addEllipsoid(mesh, [motor[0], motor[1], 0.68], [0.18, 0.18, 0.14], [0.32, 0.88, 0.98, 1], 12, 8);
+      
+      // Motor joint/hub at center
+      addEllipsoid(mesh, [motor[0] * 0.3, motor[1] * 0.22, 0.26], [0.14, 0.14, 0.12], [0.42, 0.56, 0.65, 1], 10, 6);
     }
+    
+    // Landing gear struts - stronger
+    addCylinder(mesh, [-0.4, -0.65, -0.08], [-0.4, -0.65, 0.3], 0.038, [0.42, 0.6, 0.7, 1], 8);
+    addCylinder(mesh, [-0.4, 0.65, -0.08], [-0.4, 0.65, 0.3], 0.038, [0.42, 0.6, 0.7, 1], 8);
+    addCylinder(mesh, [0.3, -0.65, -0.08], [0.3, -0.65, 0.3], 0.038, [0.42, 0.6, 0.7, 1], 8);
+    addCylinder(mesh, [0.3, 0.65, -0.08], [0.3, 0.65, 0.3], 0.038, [0.42, 0.6, 0.7, 1], 8);
+    
+    // Landing skids - wider and more robust
+    addCylinder(mesh, [-0.4, -0.75, -0.08], [0.3, -0.75, -0.08], 0.045, [0.45, 0.62, 0.72, 1], 6);
+    addCylinder(mesh, [-0.4, 0.75, -0.08], [0.3, 0.75, -0.08], 0.045, [0.45, 0.62, 0.72, 1], 6);
+    
     return { mesh, motors };
   }
 
@@ -555,25 +594,30 @@
       const lines = [];
       for (let index = 0; index < this.motors.length; index += 1) {
         const [x, y, z] = this.motors[index];
-        const color = [0.32, 0.82, 0.94, 0.35];
-        const segments = 28;
+        const color = [0.32, 0.82, 0.94, 0.38];
+        const segments = 32;
+        const propRadius = 1.1; // Larger propellers
+        
+        // Propeller blur disc
         for (let segment = 0; segment < segments; segment += 1) {
           const a0 = Math.PI * 2 * segment / segments;
           const a1 = Math.PI * 2 * (segment + 1) / segments;
           addLine(lines,
-            [x + Math.cos(a0) * 0.82, y + Math.sin(a0) * 0.82, z + 0.12],
-            [x + Math.cos(a1) * 0.82, y + Math.sin(a1) * 0.82, z + 0.12],
+            [x + Math.cos(a0) * propRadius, y + Math.sin(a0) * propRadius, z + 0.16],
+            [x + Math.cos(a1) * propRadius, y + Math.sin(a1) * propRadius, z + 0.16],
             color
           );
         }
+        
+        // Spinning blades
         const spin = timestamp * (index % 2 ? -0.018 : 0.018);
         for (let blade = 0; blade < 2; blade += 1) {
           const angle = spin + blade * Math.PI;
           addLine(lines,
-            [x - Math.cos(angle) * 0.7, y - Math.sin(angle) * 0.7, z + 0.13],
-            [x + Math.cos(angle) * 0.7, y + Math.sin(angle) * 0.7, z + 0.13],
-            [0.77, 0.94, 1, 0.92],
-            1.5
+            [x - Math.cos(angle) * 0.95, y - Math.sin(angle) * 0.95, z + 0.18],
+            [x + Math.cos(angle) * 0.95, y + Math.sin(angle) * 0.95, z + 0.18],
+            [0.8, 0.95, 1, 0.94],
+            2.0
           );
         }
       }
