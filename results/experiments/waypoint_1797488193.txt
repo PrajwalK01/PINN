@@ -1,0 +1,17 @@
+Experiment: waypoint
+Name: Waypoint Mission
+Duration: 131.8s
+
+Statistics:
+  RMSE: None
+  MAE: None
+  Max Error: None
+  R²: None
+
+Log:
+[11:44:21] Started experiment: Waypoint Mission
+[11:44:21] Description: Square pattern with 4 waypoints
+[11:44:21] Expected duration: 120s
+[11:46:33] Stopped experiment: waypoint
+[11:46:33] Actual duration: 131.8s
+[11:46:33] Total samples: 0

@@ -1,0 +1,38 @@
+{
+  "PINN direct  \u03bb_s=5.0 (original)": {
+    "strong_avg": 0.8870923633066315,
+    "strong_avg_std": 0.016999445704362463,
+    "strong_wind": 3.0944408575693765,
+    "strong_wind_std": 0.00921456425543523
+  },
+  "PINN direct  \u03bb_s=0.5 (fixed)": {
+    "strong_avg": 0.8632186702763041,
+    "strong_avg_std": 0.02384483733210719,
+    "strong_wind": 3.075597604115804,
+    "strong_wind_std": 0.01077282372450853
+  },
+  "PINN direct  \u03bb_s=0.5 + kq": {
+    "strong_avg": 0.8632186702763041,
+    "strong_avg_std": 0.02384483733210719,
+    "strong_wind": 3.075597604115804,
+    "strong_wind_std": 0.01077282372450853
+  },
+  "PINN residual (proposed)": {
+    "strong_avg": 0.8031407261267304,
+    "strong_avg_std": 0.006762877936251378,
+    "strong_wind": 1.0993208487828572,
+    "strong_wind_std": 0.007025164332795694
+  },
+  "No physics loss": {
+    "strong_avg": 0.9080171735646824,
+    "strong_avg_std": 0.013455972176568395,
+    "strong_wind": 2.4918557008107505,
+    "strong_wind_std": 0.02033434928043084
+  },
+  "No residual correction (pinn=direct)": {
+    "strong_avg": 0.8632186702763041,
+    "strong_avg_std": 0.02384483733210719,
+    "strong_wind": 3.075597604115804,
+    "strong_wind_std": 0.01077282372450853
+  }
+}

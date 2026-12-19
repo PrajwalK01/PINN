@@ -1,0 +1,17 @@
+Experiment: hover
+Name: Hover Stability Test
+Duration: 28.3s
+
+Statistics:
+  RMSE: None
+  MAE: None
+  Max Error: None
+  R²: None
+
+Log:
+[11:33:01] Started experiment: Hover Stability Test
+[11:33:01] Description: 60s hover in steady wind
+[11:33:01] Expected duration: 60s
+[11:33:29] Stopped experiment: hover
+[11:33:29] Actual duration: 28.3s
+[11:33:29] Total samples: 0
