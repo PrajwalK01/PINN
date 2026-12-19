@@ -1,5 +1,71 @@
 /* live_simulator.css — Live simulation dashboard styles */
 
+/* ── Dashboard Title ── */
+.page-heading-simple {
+  margin-bottom: 24px;
+}
+
+.dashboard-title {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Orbitron', 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(32px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #51ddbd 0%, #3ba891 50%, #2d8575 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-transform: uppercase;
+  position: relative;
+  display: inline-block;
+}
+
+.dashboard-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(90deg, #51ddbd 0%, transparent 100%);
+  border-radius: 2px;
+}
+
+/* ── Metric Mode Styling ── */
+.metric-mode {
+  color: #8BC34A;
+}
+
+/* ── Right Panels Scroll (Wind Estimate + All Graphs Below) ── */
+.right-panels-scroll {
+  max-height: 650px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 8px;
+}
+
+/* Custom scrollbar styling */
+.right-panels-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.right-panels-scroll::-webkit-scrollbar-track {
+  background: rgba(17, 26, 39, 0.5);
+  border-radius: 5px;
+  margin: 4px;
+}
+
+.right-panels-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #51ddbd 0%, #3ba891 100%);
+  border-radius: 5px;
+  border: 2px solid rgba(17, 26, 39, 0.5);
+}
+
+.right-panels-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5fe9cb 0%, #45bda1 100%);
+  border: 2px solid rgba(17, 26, 39, 0.3);
+}
+
 /* ── Control panel ── */
 .control-panel {
   display: flex;

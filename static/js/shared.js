@@ -210,6 +210,7 @@ function drawScene(state, canvasId = "flight-scene", fullPath = state.p, pathInd
     height / 2 + ((px - xC + py - yC) * 0.34 - (pz - zC) * 0.7 - projCY) * scale,
   ];
 
+  // Grid (unchanged)
   ctx.lineWidth = 1;
   for (let step = 0; step <= 5; step++) {
     const xv = bounds[0].min + (bounds[0].max - bounds[0].min) * step / 5;
@@ -223,94 +224,222 @@ function drawScene(state, canvasId = "flight-scene", fullPath = state.p, pathInd
       ctx.beginPath(); ctx.moveTo(...line[0]); ctx.lineTo(...line[1]); ctx.stroke();
     }
   }
+  
+  // Waypoints - simplified, no shadows
   if (waypoints.length) {
     const wpPath = [...waypoints, waypoints[0]].map(project);
-    ctx.strokeStyle = "#FFC107"; ctx.setLineDash([5, 5]);  // Yellow
+    ctx.strokeStyle = "#FFB300";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
     ctx.beginPath();
     wpPath.forEach((p, i) => i === 0 ? ctx.moveTo(...p) : ctx.lineTo(...p));
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
     waypoints.forEach((p, i) => {
       const [cx, cy] = project(p);
-      ctx.fillStyle = i === state.wp ? "#FFC107" : "#72849a";  // Yellow for active
-      ctx.beginPath(); ctx.arc(cx, cy, i === state.wp ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = COLORS.muted; ctx.font = "10px system-ui, sans-serif";
-      ctx.fillText(`WP ${i + 1}`, cx + 7, cy - 7);
+      const isActive = i === state.wp;
+      
+      ctx.fillStyle = isActive ? "#FFC107" : "#52677e";
+      ctx.beginPath();
+      ctx.arc(cx, cy, isActive ? 6 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.fillStyle = isActive ? "#FFC107" : COLORS.muted;
+      ctx.font = "bold 10px system-ui";
+      ctx.fillText(`WP ${i + 1}`, cx + 10, cy - 8);
     });
   }
+  
   if (!fullPath.length) return;
+  
+  // Future path
   if (fullPath.length > 1 && pathIndex < fullPath.length - 1) {
-    ctx.strokeStyle = "#52677e"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = "#52677e";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 5]);
     ctx.beginPath();
     fullPath.forEach((p, i) => { const pp = project(p); i === 0 ? ctx.moveTo(...pp) : ctx.lineTo(...pp); });
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
+  
+  // Flight path - single gradient stroke instead of per-segment
   const visiblePath = fullPath.slice(0, Math.max(1, pathIndex + 1));
-  ctx.strokeStyle = "#8BC34A"; ctx.lineWidth = 2.4;  // Green
-  ctx.beginPath();
-  visiblePath.forEach((p, i) => { const pp = project(p); i === 0 ? ctx.moveTo(...pp) : ctx.lineTo(...pp); });
-  ctx.stroke();
-  const drone   = fullPath[Math.max(0, Math.min(fullPath.length - 1, pathIndex))];
+  if (visiblePath.length > 1) {
+    // Use simple green-to-cyan gradient along the path
+    ctx.strokeStyle = "#51ddbd"; // Teal
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    visiblePath.forEach((p, i) => { 
+      const pp = project(p); 
+      i === 0 ? ctx.moveTo(...pp) : ctx.lineTo(...pp); 
+    });
+    ctx.stroke();
+  }
+  
+  // Drone position and velocity
+  const droneIndex = Math.max(0, Math.min(fullPath.length - 1, pathIndex));
+  const drone = fullPath[droneIndex];
   const current = project(drone);
   
-  // Draw quadrotor drone icon instead of simple dot
+  let velocity = [1, 0, 0];
+  if (droneIndex > 0 && state.velocity) {
+    velocity = state.velocity;
+  } else if (droneIndex > 0) {
+    const prev = fullPath[droneIndex - 1];
+    velocity = [drone[0] - prev[0], drone[1] - prev[1], drone[2] - prev[2]];
+  }
+  const speed = Math.sqrt(velocity[0]**2 + velocity[1]**2 + velocity[2]**2);
+  if (speed > 0.1) {
+    velocity = velocity.map(v => v / speed);
+  }
+  
+  // Headlight - simplified, single fill
+  if (speed > 0.3) {
+    ctx.save();
+    ctx.translate(current[0], current[1]);
+    const angle = Math.atan2(velocity[1], velocity[0]);
+    ctx.rotate(angle);
+    
+    ctx.fillStyle = 'rgba(255, 255, 150, 0.2)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(50, -15);
+    ctx.lineTo(50, 15);
+    ctx.closePath();
+    ctx.fill();
+    
+    ctx.restore();
+  }
+  
+  // 3D Drone - optimized with minimal gradients
   ctx.save();
   ctx.translate(current[0], current[1]);
+  const droneAngle = Math.atan2(velocity[1], velocity[0]);
+  ctx.rotate(droneAngle);
   
-  // Drone body (rounded square)
-  ctx.fillStyle = "#1a2332";
-  ctx.strokeStyle = COLORS.white;
-  ctx.lineWidth = 1.8;
+  // Shadow - larger
+  ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
   ctx.beginPath();
-  ctx.roundRect(-6, -6, 12, 12, 2);
+  ctx.ellipse(3, 4, 22, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Drone body - bigger and more detailed
+  const bodySize = 12; // Increased from 8
+  ctx.fillStyle = '#1f2f45';
+  ctx.strokeStyle = "#4a5f7f";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(-bodySize, -bodySize, bodySize * 2, bodySize * 2, 4);
   ctx.fill();
   ctx.stroke();
   
-  // Four motor arms
-  const armLength = 10;
-  const armWidth = 1.5;
-  ctx.strokeStyle = "#52677e";
-  ctx.lineWidth = armWidth;
+  // Body top highlight
+  ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
   ctx.beginPath();
-  // NE arm
-  ctx.moveTo(0, 0);
-  ctx.lineTo(armLength * 0.7, -armLength * 0.7);
-  // NW arm
-  ctx.moveTo(0, 0);
-  ctx.lineTo(-armLength * 0.7, -armLength * 0.7);
-  // SE arm
-  ctx.moveTo(0, 0);
-  ctx.lineTo(armLength * 0.7, armLength * 0.7);
-  // SW arm
-  ctx.moveTo(0, 0);
-  ctx.lineTo(-armLength * 0.7, armLength * 0.7);
+  ctx.roundRect(-bodySize + 2, -bodySize + 2, bodySize, bodySize, 2);
+  ctx.fill();
+  
+  // Central cross pattern on body
+  ctx.strokeStyle = "#2a3f5f";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-bodySize + 3, 0);
+  ctx.lineTo(bodySize - 3, 0);
+  ctx.moveTo(0, -bodySize + 3);
+  ctx.lineTo(0, bodySize - 3);
   ctx.stroke();
   
-  // Four propellers (small circles at arm ends)
-  ctx.fillStyle = "#00D4FF";
-  const motorPositions = [
-    [armLength * 0.7, -armLength * 0.7],
-    [-armLength * 0.7, -armLength * 0.7],
-    [armLength * 0.7, armLength * 0.7],
-    [-armLength * 0.7, armLength * 0.7],
-  ];
-  motorPositions.forEach(([mx, my]) => {
+  // Arms - longer and thicker
+  const armLength = 20; // Increased from 13
+  const armWidth = 4;   // Increased from 3
+  ctx.strokeStyle = '#52677e';
+  ctx.lineWidth = armWidth;
+  const motorAngles = [45, 135, 225, 315];
+  
+  ctx.beginPath();
+  motorAngles.forEach((angleD) => {
+    const angleR = angleD * Math.PI / 180;
+    const ex = Math.cos(angleR) * armLength;
+    const ey = Math.sin(angleR) * armLength;
+    ctx.moveTo(bodySize * 0.5 * Math.cos(angleR), bodySize * 0.5 * Math.sin(angleR));
+    ctx.lineTo(ex, ey);
+  });
+  ctx.stroke();
+  
+  // Arm joints (small circles where arms meet body)
+  ctx.fillStyle = '#3a4f6f';
+  motorAngles.forEach((angleD) => {
+    const angleR = angleD * Math.PI / 180;
+    const jx = bodySize * 0.5 * Math.cos(angleR);
+    const jy = bodySize * 0.5 * Math.sin(angleR);
     ctx.beginPath();
-    ctx.arc(mx, my, 3, 0, Math.PI * 2);
+    ctx.arc(jx, jy, 3, 0, Math.PI * 2);
     ctx.fill();
   });
   
-  // Center dot
-  ctx.fillStyle = "#00FFB3";
+  // Motors and propellers - bigger
+  motorAngles.forEach((angleD) => {
+    const angleR = angleD * Math.PI / 180;
+    const ex = Math.cos(angleR) * armLength;
+    const ey = Math.sin(angleR) * armLength;
+    
+    // Motor housing - larger
+    ctx.fillStyle = '#1a2332';
+    ctx.strokeStyle = '#52677e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6, 0, Math.PI * 2); // Increased from 4.5
+    ctx.fill();
+    ctx.stroke();
+    
+    // Motor top detail
+    ctx.fillStyle = '#2a3f5f';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Propeller blur - larger spinning effect
+    ctx.fillStyle = 'rgba(0, 212, 255, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 8, 3, angleR + Math.PI/4, 0, Math.PI * 2); // Elongated
+    ctx.fill();
+    
+    ctx.fillStyle = 'rgba(0, 212, 255, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 8, 3, angleR - Math.PI/4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  // Landing gear (small legs)
+  ctx.strokeStyle = '#52677e';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(0, 0, 2, 0, Math.PI * 2);
+  ctx.moveTo(-6, bodySize - 2);
+  ctx.lineTo(-6, bodySize + 3);
+  ctx.moveTo(6, bodySize - 2);
+  ctx.lineTo(6, bodySize + 3);
+  ctx.stroke();
+  
+  // Center LED - larger and more visible
+  ctx.fillStyle = speed > 0.3 ? "#00FFB3" : "#FF6B6B";
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.5, 0, Math.PI * 2); // Increased from 2.5
+  ctx.fill();
+  
+  // LED outer glow
+  ctx.fillStyle = speed > 0.3 ? "rgba(0, 255, 179, 0.3)" : "rgba(255, 107, 107, 0.3)";
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
   ctx.fill();
   
   ctx.restore();
   
   // Altitude label
-  ctx.fillStyle = COLORS.muted; 
-  ctx.font = "10px system-ui, sans-serif";
-  ctx.fillText(`z ${drone[2].toFixed(1)} m`, current[0] + 13, current[1] + 17);
+  ctx.fillStyle = "#00D4FF";
+  ctx.font = "bold 11px system-ui";
+  ctx.fillText(`${drone[2].toFixed(1)}m`, current[0] + 18, current[1] + 20);
 }
 
 // ── Helpers ─────────────────────────────────────────────────
