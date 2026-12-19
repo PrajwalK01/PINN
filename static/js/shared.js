@@ -225,13 +225,13 @@ function drawScene(state, canvasId = "flight-scene", fullPath = state.p, pathInd
   }
   if (waypoints.length) {
     const wpPath = [...waypoints, waypoints[0]].map(project);
-    ctx.strokeStyle = COLORS.amber; ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "#FFC107"; ctx.setLineDash([5, 5]);  // Yellow
     ctx.beginPath();
     wpPath.forEach((p, i) => i === 0 ? ctx.moveTo(...p) : ctx.lineTo(...p));
     ctx.stroke(); ctx.setLineDash([]);
     waypoints.forEach((p, i) => {
       const [cx, cy] = project(p);
-      ctx.fillStyle = i === state.wp ? COLORS.amber : "#72849a";
+      ctx.fillStyle = i === state.wp ? "#FFC107" : "#72849a";  // Yellow for active
       ctx.beginPath(); ctx.arc(cx, cy, i === state.wp ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = COLORS.muted; ctx.font = "10px system-ui, sans-serif";
       ctx.fillText(`WP ${i + 1}`, cx + 7, cy - 7);
@@ -245,19 +245,71 @@ function drawScene(state, canvasId = "flight-scene", fullPath = state.p, pathInd
     ctx.stroke(); ctx.setLineDash([]);
   }
   const visiblePath = fullPath.slice(0, Math.max(1, pathIndex + 1));
-  ctx.strokeStyle = COLORS.teal; ctx.lineWidth = 2.4;
+  ctx.strokeStyle = "#8BC34A"; ctx.lineWidth = 2.4;  // Green
   ctx.beginPath();
   visiblePath.forEach((p, i) => { const pp = project(p); i === 0 ? ctx.moveTo(...pp) : ctx.lineTo(...pp); });
   ctx.stroke();
   const drone   = fullPath[Math.max(0, Math.min(fullPath.length - 1, pathIndex))];
   const current = project(drone);
-  ctx.strokeStyle = COLORS.white; ctx.fillStyle = "#182a3d"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(current[0], current[1], 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  
+  // Draw quadrotor drone icon instead of simple dot
+  ctx.save();
+  ctx.translate(current[0], current[1]);
+  
+  // Drone body (rounded square)
+  ctx.fillStyle = "#1a2332";
+  ctx.strokeStyle = COLORS.white;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(current[0] - 13, current[1] - 5); ctx.lineTo(current[0] + 13, current[1] + 5);
-  ctx.moveTo(current[0] - 13, current[1] + 5); ctx.lineTo(current[0] + 13, current[1] - 5);
+  ctx.roundRect(-6, -6, 12, 12, 2);
+  ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = COLORS.muted; ctx.font = "10px system-ui, sans-serif";
+  
+  // Four motor arms
+  const armLength = 10;
+  const armWidth = 1.5;
+  ctx.strokeStyle = "#52677e";
+  ctx.lineWidth = armWidth;
+  ctx.beginPath();
+  // NE arm
+  ctx.moveTo(0, 0);
+  ctx.lineTo(armLength * 0.7, -armLength * 0.7);
+  // NW arm
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-armLength * 0.7, -armLength * 0.7);
+  // SE arm
+  ctx.moveTo(0, 0);
+  ctx.lineTo(armLength * 0.7, armLength * 0.7);
+  // SW arm
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-armLength * 0.7, armLength * 0.7);
+  ctx.stroke();
+  
+  // Four propellers (small circles at arm ends)
+  ctx.fillStyle = "#00D4FF";
+  const motorPositions = [
+    [armLength * 0.7, -armLength * 0.7],
+    [-armLength * 0.7, -armLength * 0.7],
+    [armLength * 0.7, armLength * 0.7],
+    [-armLength * 0.7, armLength * 0.7],
+  ];
+  motorPositions.forEach(([mx, my]) => {
+    ctx.beginPath();
+    ctx.arc(mx, my, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  // Center dot
+  ctx.fillStyle = "#00FFB3";
+  ctx.beginPath();
+  ctx.arc(0, 0, 2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.restore();
+  
+  // Altitude label
+  ctx.fillStyle = COLORS.muted; 
+  ctx.font = "10px system-ui, sans-serif";
   ctx.fillText(`z ${drone[2].toFixed(1)} m`, current[0] + 13, current[1] + 17);
 }
 

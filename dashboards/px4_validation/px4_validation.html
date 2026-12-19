@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b14">
+  <meta name="description" content="PX4 Validation Dashboard - Compare PINN estimates vs real PX4 telemetry.">
+  <title>FlightLab · PX4 Validation</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/dashboards/px4_validation.css">
+</head>
+<body>
+<main class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FL</div>
+      <div class="brand-text">
+        <h1>FlightLab <span class="brand-secondary">/ PX4 Validation</span></h1>
+        <p>Physics-informed wind estimation · MAVLink validation</p>
+      </div>
+    </div>
+    <div class="top-status" aria-live="polite">
+      <span id="connection-dot" class="status-dot"></span>
+      <span id="connection-status">Waiting for PX4</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Dashboard views">
+    <a href="/live">Live Simulation</a>
+    <a href="/wind">Wind &amp; Dynamics</a>
+    <a href="/px4">PX4 Telemetry</a>
+    <a href="/replay">Flight Replay</a>
+    <a class="active" href="/px4-validation">PX4 Validation</a>
+  </nav>
+
+<div class="validation-container">
+        <h1>PX4 Validation Dashboard</h1>
+        <div class="status-badges">
+            <!-- PX4 Connection Status -->
+            <div class="status-badge" id="px4-status-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">PX4: Disconnected</span>
+            </div>
+            
+            <!-- PINN Status -->
+            <div class="status-badge" id="pinn-status-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">PINN: Loading...</span>
+            </div>
+            
+            <!-- Recording Status -->
+            <div class="status-badge" id="recording-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">Recording: Off</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <div class="control-group">
+            <label class="toggle-switch">
+                <input type="checkbox" id="use-pinn-toggle" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Use PINN Estimator</span>
+            </label>
+        </div>
+        
+        <div class="control-group">
+            <label class="toggle-switch">
+                <input type="checkbox" id="recording-toggle">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Record Data</span>
+            </label>
+        </div>
+        
+        <div class="control-group">
+            <button id="reset-btn" class="btn btn-warning">
+                <span>Reset Session</span>
+            </button>
+        </div>
+        
+        <div class="control-group">
+            <button id="export-btn" class="btn btn-primary">
+                <span>Export CSV</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Real-time Comparison Metrics -->
+    <div class="metrics-grid">
+        <!-- PX4 Ground Truth -->
+        <div class="metric-card ground-truth">
+            <div class="metric-header">
+                <h3>PX4 Ground Truth</h3>
+                <span class="metric-badge">Reference</span>
+            </div>
+            <div class="wind-vector">
+                <div class="wind-component">
+                    <span class="component-label">W<sub>x</sub></span>
+                    <span class="component-value" id="px4-wx">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+                <div class="wind-component">
+                    <span class="component-label">W<sub>y</sub></span>
+                    <span class="component-value" id="px4-wy">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+                <div class="wind-component">
+                    <span class="component-label">W<sub>z</sub></span>
+                    <span class="component-value" id="px4-wz">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+            </div>
+            <div class="metric-info">
+                Source: Gazebo Wind Model
+            </div>
+        </div>
+
+        <!-- PINN Estimate -->
+        <div class="metric-card pinn-estimate">
+            <div class="metric-header">
+                <h3>PINN Estimate</h3>
+                <span class="metric-badge" id="pinn-active-badge">Active</span>
+            </div>
+            <div class="wind-vector">
+                <div class="wind-component">
+                    <span class="component-label">W<sub>x</sub></span>
+                    <span class="component-value" id="pinn-wx">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+                <div class="wind-component">
+                    <span class="component-label">W<sub>y</sub></span>
+                    <span class="component-value" id="pinn-wy">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+                <div class="wind-component">
+                    <span class="component-label">W<sub>z</sub></span>
+                    <span class="component-value" id="pinn-wz">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+            </div>
+            <div class="metric-info">
+                <span>Inference: <strong id="inference-time">--</strong> ms</span>
+            </div>
+        </div>
+
+        <!-- Classical Observer -->
+        <div class="metric-card classical-estimate">
+            <div class="metric-header">
+                <h3>Classical Observer</h3>
+                <span class="metric-badge">Baseline</span>
+            </div>
+            <div class="wind-vector">
+                <div class="wind-component">
+                    <span class="component-label">W<sub>x</sub></span>
+                    <span class="component-value" id="classical-wx">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+                <div class="wind-component">
+                    <span class="component-label">W<sub>y</sub></span>
+                    <span class="component-value" id="classical-wy">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+                <div class="wind-component">
+                    <span class="component-label">W<sub>z</sub></span>
+                    <span class="component-value" id="classical-wz">--</span>
+                    <span class="component-unit">m/s</span>
+                </div>
+            </div>
+            <div class="metric-info">
+                Source: Drag Model
+            </div>
+        </div>
+
+        <!-- Error Metrics -->
+        <div class="metric-card error-metrics">
+            <div class="metric-header">
+                <h3>Error Statistics</h3>
+                <span class="metric-badge" id="samples-badge">0 samples</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-label">RMSE</span>
+                    <span class="stat-value" id="stat-rmse">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">MAE</span>
+                    <span class="stat-value" id="stat-mae">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Max Error</span>
+                    <span class="stat-value" id="stat-max">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">R² Score</span>
+                    <span class="stat-value" id="stat-r2">--</span>
+                </div>
+            </div>
+            <div class="metric-info">
+                Time: <strong id="elapsed-time">0s</strong>
+            </div>
+            <button id="show-detailed-stats-btn" class="btn-link">View Detailed Statistics</button>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics Panel (collapsible) -->
+    <div id="detailed-stats-panel" class="detailed-stats-panel" style="display: none;">
+        <div class="panel-header">
+            <h3>Detailed Statistical Analysis</h3>
+            <button id="close-detailed-stats-btn" class="btn-close">✕</button>
+        </div>
+        
+        <div class="stats-sections">
+            <!-- Per-Component Analysis -->
+            <div class="stats-section">
+                <h4>Per-Component Analysis</h4>
+                <table class="stats-table" id="per-component-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>RMSE</th>
+                            <th>MAE</th>
+                            <th>Max Error</th>
+                            <th>Bias</th>
+                            <th>Std Dev</th>
+                            <th>R²</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="7">No data available</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Error Percentiles -->
+            <div class="stats-section">
+                <h4>Error Percentiles</h4>
+                <div class="percentiles-grid" id="percentiles-grid">
+                    <div class="percentile-item">
+                        <span class="percentile-label">50th (Median)</span>
+                        <span class="percentile-value">--</span>
+                    </div>
+                    <div class="percentile-item">
+                        <span class="percentile-label">75th</span>
+                        <span class="percentile-value">--</span>
+                    </div>
+                    <div class="percentile-item">
+                        <span class="percentile-label">90th</span>
+                        <span class="percentile-value">--</span>
+                    </div>
+                    <div class="percentile-item">
+                        <span class="percentile-label">95th</span>
+                        <span class="percentile-value">--</span>
+                    </div>
+                    <div class="percentile-item">
+                        <span class="percentile-label">99th</span>
+                        <span class="percentile-value">--</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistical Tests -->
+            <div class="stats-section">
+                <h4>PINN vs Classical Observer</h4>
+                <div id="statistical-tests-content">
+                    <p class="text-muted">Need at least 30 samples for statistical tests</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-container">
+        <!-- Wind Comparison Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Wind Components Over Time</h3>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-color" style="background: #22c55e;"></span> PX4 Truth</span>
+                    <span class="legend-item"><span class="legend-color" style="background: #3b82f6;"></span> PINN</span>
+                    <span class="legend-item"><span class="legend-color" style="background: #f59e0b;"></span> Classical</span>
+                </div>
+            </div>
+            <canvas id="wind-chart"></canvas>
+        </div>
+
+        <!-- Error Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>PINN Estimation Error (RMSE)</h3>
+            </div>
+            <canvas id="error-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- Instructions Panel -->
+    <div class="instructions-panel">
+        <h3>Quick Start</h3>
+        <ol>
+            <li><strong>Connect PX4:</strong> Go to <a href="/px4">PX4 Telemetry</a> tab and connect to MAVLink (default: port 14540)</li>
+            <li><strong>Launch Gazebo:</strong> Start PX4 SITL with wind: <code>make px4_sitl gazebo-classic_iris_windy</code></li>
+            <li><strong>Enable Recording:</strong> Toggle "Record Data" to start collecting validation samples</li>
+            <li><strong>Compare Estimates:</strong> Watch real-time comparison between PINN, Classical, and PX4 ground truth</li>
+            <li><strong>Export Results:</strong> Click "Export CSV" to save data for analysis</li>
+        </ol>
+        
+        <div class="alert-box" id="alert-box" style="display: none;">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-message" id="alert-message"></span>
+        </div>
+    </div>
+
+    <!-- Automated Experiments Panel -->
+    <div class="experiments-panel">
+        <h3>Automated Experiments</h3>
+        <p class="panel-description">Run predefined validation scenarios for repeatable research results</p>
+        
+        <div id="experiment-controls">
+            <div class="experiments-grid" id="experiments-grid">
+                <!-- Experiments will be loaded here -->
+                <div class="experiment-card-loading">Loading experiments...</div>
+            </div>
+            
+            <div id="experiment-runner" style="display: none;">
+                <div class="experiment-status">
+                    <div class="status-header">
+                        <h4 id="running-experiment-name">Experiment Running</h4>
+                        <button id="stop-experiment-btn" class="btn btn-warning">Stop Experiment</button>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="experiment-progress"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span id="experiment-elapsed">0s</span> / <span id="experiment-duration">0s</span>
+                            <span id="experiment-progress-percent">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="current-command" id="current-command">
+                        Initializing...
+                    </div>
+                    
+                    <div class="experiment-log">
+                        <h5>Experiment Log</h5>
+                        <div class="log-container" id="experiment-log">
+                            <!-- Log entries will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboards/px4_validation.js"></script>
+
+</body>
+</html>
