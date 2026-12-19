@@ -63,7 +63,7 @@ function renderLive(state) {
   const modeEl = $("metric-mode");
   if (modeEl) {
     modeEl.textContent = state.use_pinn ? "PINN" : "Classical";
-    modeEl.style.color = state.use_pinn ? "#8BC34A" : "var(--text-muted)";  // Green
+    modeEl.style.color = state.use_pinn ? "#8BC34A" : "var(--text-muted)";
   }
   
   $("metric-speed").textContent  = `${fixed(state.metrics.speed)} m/s`;
@@ -100,35 +100,35 @@ function renderLive(state) {
   const histCount   = state.wt.length;
   const windStart   = Math.max(0, histCount - 150);
 
-  // Update wind chart with blue-green-yellow colors
+  // Update wind chart with correct colors
   drawChart($("live-wind-chart"), [
-    { data: state.wt.slice(windStart).map((r) => r[0]),  color: "white", width: 1.7 },
-    { data: state.wo.slice(windStart).map((r) => r[0]),  color: "#00BCD4",  width: 1.3 },  // Blue
-    { data: state.wn.slice(windStart).map((r) => r[0]),  color: "#8BC34A",  width: 2,      // Green
+    { data: state.wt.slice(windStart).map((r) => r[0]),  color: "white", width: 1.7 },  // true wind
+    { data: state.wo.slice(windStart).map((r) => r[0]),  color: "#69aefc",  width: 1.3 },  // PINN estimate (blue)
+    { data: state.wn.slice(windStart).map((r) => r[0]),  color: "#8BC34A",  width: 2,      // filtered (green)
       area: "rgba(139,195,74,.13)", glow: 5, markEnd: true },
   ], { xValues: simTimes.slice(windStart), timeAxis: true,
        ...historyLabels(state.wt.slice(windStart).length, state.sim_t) });
 
   drawScene(state);
 
-  // Update altitude chart with green
+  // Update altitude chart with purple
   drawChart($("live-altitude-chart"), [
-    { data: state.altitudes, color: "#8BC34A", width: 2, area: "rgba(139,195,74,.12)", glow: 4 },
-    { data: state.altitudes.map(() => 5), color: "#FFC107", dash: [4, 4], width: 1.2 },  // Yellow
+    { data: state.altitudes, color: "#b69aff", width: 2, area: "rgba(182,154,255,.12)", glow: 4 },  // altitude (purple)
+    { data: state.altitudes.map(() => 5), color: "#ffbf69", dash: [4, 4], width: 1.2 },  // target (amber)
   ], { low: 0, high: 7, xValues: simTimes, timeAxis: true,
        ...historyLabels(state.altitudes.length, state.sim_t) });
 
-  // Update tracking chart with yellow-green
+  // Update tracking chart with amber and green
   drawChart($("live-tracking-chart"), [
-    { data: state.tracking.map((r) => r[1]), color: "#FFC107", width: 1.8, glow: 3, markEnd: true },
-    { data: state.tracking.map((r) => r[2]), color: "#8BC34A",  width: 1.5 },
+    { data: state.tracking.map((r) => r[1]), color: "#ffbf69", width: 1.8, glow: 3, markEnd: true },  // distance (amber)
+    { data: state.tracking.map((r) => r[2]), color: "#8BC34A",  width: 1.5 },  // vertical error (green)
   ], { low: 0, xValues: simTimes, timeAxis: true,
        ...historyLabels(state.tracking.length, state.sim_t) });
 
-  // Update attitude chart with blue and lime
+  // Update attitude chart with blue and green
   drawChart($("attitude-chart"), [
-    { data: state.attitudes.map((r) => r[0]), color: "#00BCD4", width: 1.8 },
-    { data: state.attitudes.map((r) => r[1]), color: "#CDDC39", width: 1.8 },
+    { data: state.attitudes.map((r) => r[0]), color: "#69aefc", width: 1.8 },  // roll (blue)
+    { data: state.attitudes.map((r) => r[1]), color: "#8BC34A", width: 1.8 },  // pitch (green)
   ], { xValues: simTimes, timeAxis: true,
        ...historyLabels(state.attitudes.length, state.sim_t) });
 }
