@@ -33,6 +33,7 @@
     <a href="/wind">Wind &amp; dynamics</a>
     <a href="/px4">PX4 telemetry</a>
     <a href="/replay">Flight replay</a>
+    <a href="/px4-validation">PX4 validation</a>
   </nav>
 
   <div class="page-heading">
@@ -62,36 +63,45 @@
       <input id="wind-compensation" class="toggle" type="checkbox">
       Wind compensation
     </label>
+    <label class="control-label" for="use-pinn" style="border-left: 1px solid var(--border); padding-left: 20px; margin-left: 10px;">
+      <input id="use-pinn" class="toggle" type="checkbox" checked>
+      PINN Estimator
+    </label>
     <button id="gust-button" class="button" type="button">Add gust</button>
     <button id="reset-button" class="button secondary" type="button">Reset</button>
     <span id="control-error" class="error-message hidden" role="alert"></span>
   </div>
 
   <div class="metrics" aria-label="Live flight metrics">
-    <article class="metric panel-accent-teal">
+    <article class="metric">
       <div class="metric-label">Flight time</div>
-      <div class="metric-value" id="metric-time">—<span class="metric-unit">s</span></div>
+      <div class="metric-value sky" id="metric-time">—<span class="metric-unit">s</span></div>
       <div class="metric-sub">simulation clock</div>
     </article>
-    <article class="metric panel-accent-blue">
+    <article class="metric">
       <div class="metric-label">Wind magnitude</div>
-      <div class="metric-value blue" id="metric-wind">—<span class="metric-unit">m/s</span></div>
+      <div class="metric-value sky" id="metric-wind">—<span class="metric-unit">m/s</span></div>
       <div class="metric-sub">simulated ground truth</div>
     </article>
-    <article class="metric panel-accent-teal">
-      <div class="metric-label">Wind estimate RMSE</div>
-      <div class="metric-value teal" id="metric-rmse">—<span class="metric-unit">m/s</span></div>
-      <div class="metric-sub">filtered observer window</div>
+    <article class="metric">
+      <div class="metric-label">Estimation Error</div>
+      <div class="metric-value parrot" id="metric-rmse">—<span class="metric-unit">m/s</span></div>
+      <div class="metric-sub">wind RMSE (100 steps)</div>
     </article>
-    <article class="metric panel-accent-amber">
+    <article class="metric">
       <div class="metric-label">Waypoint distance</div>
-      <div class="metric-value amber" id="metric-distance">—<span class="metric-unit">m</span></div>
+      <div class="metric-value warning" id="metric-distance">—<span class="metric-unit">m</span></div>
       <div class="metric-sub">to active target</div>
     </article>
     <article class="metric">
       <div class="metric-label">Altitude</div>
       <div class="metric-value" id="metric-altitude">—<span class="metric-unit">m</span></div>
       <div class="metric-sub">world z-axis</div>
+    </article>
+    <article class="metric">
+      <div class="metric-label">Estimator Mode</div>
+      <div class="metric-value" id="metric-mode" style="font-size: 20px; color: #8BC34A;">PINN</div>
+      <div class="metric-sub">real-time inference</div>
     </article>
   </div>
 
@@ -103,8 +113,8 @@
           <p>Isometric view · relative world coordinates</p>
         </div>
         <div class="scene-legend">
-          <span class="legend-item"><i class="legend-line teal"></i>path</span>
-          <span class="legend-item"><i class="legend-line dashed amber"></i>waypoints</span>
+          <span class="legend-item"><i class="legend-line parrot"></i>path</span>
+          <span class="legend-item"><i class="legend-line dashed warning"></i>waypoints</span>
         </div>
       </div>
       <div class="panel-body">
@@ -123,9 +133,9 @@
       </div>
       <div class="panel-body">
         <div class="legend" style="margin-bottom:10px">
-          <span class="legend-item"><i class="legend-line white"></i>reference</span>
-          <span class="legend-item"><i class="legend-line blue"></i>raw observer</span>
-          <span class="legend-item"><i class="legend-line teal"></i>filtered</span>
+          <span class="legend-item"><i class="legend-line white"></i>true wind</span>
+          <span class="legend-item"><i class="legend-line sky"></i>PINN estimate</span>
+          <span class="legend-item"><i class="legend-line parrot"></i>filtered</span>
         </div>
         <canvas id="live-wind-chart" class="chart-canvas"
           aria-label="Wind estimates over time">
@@ -147,6 +157,15 @@
             <span>Controller</span>
             <strong id="metric-controller">Nominal</strong>
           </div>
+          <div class="stat">
+            <span>PINN Latency</span>
+            <strong id="metric-latency">—</strong>
+          </div>
+        </div>
+        <div style="padding: 0 20px 16px;">
+          <button id="export-errors-btn" class="button secondary" type="button" style="width: 100%; font-size: 11px;">
+             Export Error Log (CSV)
+          </button>
         </div>
       </div>
     </article>
@@ -178,8 +197,8 @@
       </div>
       <div class="panel-body">
         <div class="legend" style="margin-bottom:8px">
-          <span class="legend-item"><i class="legend-line amber"></i>distance</span>
-          <span class="legend-item"><i class="legend-line teal"></i>vertical error</span>
+          <span class="legend-item"><i class="legend-line warning"></i>distance</span>
+          <span class="legend-item"><i class="legend-line parrot"></i>vertical error</span>
         </div>
         <canvas id="live-tracking-chart" class="chart-canvas"
           aria-label="Tracking error over time">
@@ -205,8 +224,8 @@
         </div>
         <div class="attitude-right">
           <div class="legend" style="margin-bottom:8px">
-            <span class="legend-item"><i class="legend-line blue"></i>roll</span>
-            <span class="legend-item"><i class="legend-line teal"></i>pitch</span>
+            <span class="legend-item"><i class="legend-line sky"></i>roll</span>
+            <span class="legend-item"><i class="legend-line parrot"></i>pitch</span>
           </div>
           <canvas id="attitude-chart" class="chart-canvas"
             aria-label="Roll and pitch over time">
