@@ -12,6 +12,53 @@ PX4_HISTORY_LIMIT = 600
 
 class LiveMavlinkTelemetry:
     HEARTBEAT_TIMEOUT = 3.0
+    
+    # PX4 flight mode mapping (custom_mode field)
+    PX4_CUSTOM_MAIN_MODE_MANUAL = 1
+    PX4_CUSTOM_MAIN_MODE_ALTCTL = 2
+    PX4_CUSTOM_MAIN_MODE_POSCTL = 3
+    PX4_CUSTOM_MAIN_MODE_AUTO = 4
+    PX4_CUSTOM_MAIN_MODE_ACRO = 5
+    PX4_CUSTOM_MAIN_MODE_OFFBOARD = 6
+    PX4_CUSTOM_MAIN_MODE_STABILIZED = 7
+    PX4_CUSTOM_MAIN_MODE_RATTITUDE = 8
+    
+    PX4_CUSTOM_SUB_MODE_AUTO_READY = 1
+    PX4_CUSTOM_SUB_MODE_AUTO_TAKEOFF = 2
+    PX4_CUSTOM_SUB_MODE_AUTO_LOITER = 3
+    PX4_CUSTOM_SUB_MODE_AUTO_MISSION = 4
+    PX4_CUSTOM_SUB_MODE_AUTO_RTL = 5
+    PX4_CUSTOM_SUB_MODE_AUTO_LAND = 6
+    
+    @staticmethod
+    def _decode_px4_mode(custom_mode):
+        """Decode PX4 custom_mode to human-readable flight mode."""
+        main_mode = (custom_mode >> 16) & 0xFF
+        sub_mode = (custom_mode >> 24) & 0xFF
+        
+        mode_map = {
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_MANUAL: "Manual",
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_ALTCTL: "Altitude",
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_POSCTL: "Position",
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_ACRO: "Acro",
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_OFFBOARD: "Offboard",
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_STABILIZED: "Stabilized",
+            LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_RATTITUDE: "Rattitude",
+        }
+        
+        if main_mode == LiveMavlinkTelemetry.PX4_CUSTOM_MAIN_MODE_AUTO:
+            auto_sub_modes = {
+                0: "Auto: Ready",  # Default when sub_mode is 0
+                LiveMavlinkTelemetry.PX4_CUSTOM_SUB_MODE_AUTO_READY: "Auto: Ready",
+                LiveMavlinkTelemetry.PX4_CUSTOM_SUB_MODE_AUTO_TAKEOFF: "Auto: Takeoff",
+                LiveMavlinkTelemetry.PX4_CUSTOM_SUB_MODE_AUTO_LOITER: "Auto: Hold",
+                LiveMavlinkTelemetry.PX4_CUSTOM_SUB_MODE_AUTO_MISSION: "Auto: Mission",
+                LiveMavlinkTelemetry.PX4_CUSTOM_SUB_MODE_AUTO_RTL: "Auto: RTL",
+                LiveMavlinkTelemetry.PX4_CUSTOM_SUB_MODE_AUTO_LAND: "Auto: Land",
+            }
+            return auto_sub_modes.get(sub_mode, f"Auto: {sub_mode}")
+        
+        return mode_map.get(main_mode, f"Unknown ({main_mode})")
 
     def __init__(self):
         self.lock               = threading.RLock()
@@ -178,15 +225,19 @@ class LiveMavlinkTelemetry:
                     return
                 if message.autopilot == mavutil.mavlink.MAV_AUTOPILOT_PX4:
                     autopilot = "PX4"
+                    # Decode PX4-specific flight mode
+                    flight_mode = self._decode_px4_mode(message.custom_mode)
                 elif message.autopilot == mavutil.mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA:
                     autopilot = "ArduPilot"
+                    flight_mode = mavutil.mode_string_v10(message)
                 else:
                     autopilot = f"MAVLink autopilot {message.autopilot}"
+                    flight_mode = mavutil.mode_string_v10(message)
                 self._heartbeat_at = time.monotonic()
                 self._state.update({
                     "autopilot": autopilot,
                     "armed":     bool(message.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED),
-                    "mode":      mavutil.mode_string_v10(message),
+                    "mode":      flight_mode,
                 })
                 return
             if system_id != self._state["system_id"]:
