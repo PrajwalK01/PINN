@@ -56,7 +56,17 @@
       <input id="wind-compensation" class="toggle" type="checkbox">
       Wind compensation
     </label>
-    <label class="control-label" for="use-pinn" style="border-left: 1px solid var(--border); padding-left: 20px; margin-left: 10px;">
+    <label class="control-label" for="use-turbulence" style="border-left: 1px solid var(--border); padding-left: 20px; margin-left: 10px;">
+      <input id="use-turbulence" class="toggle" type="checkbox">
+      Turbulence Model
+    </label>
+    <label class="control-label" for="turbulence-type">
+      <select id="turbulence-type" class="control-select">
+        <option value="dryden">Dryden</option>
+        <option value="vonkarman">Von Kármán</option>
+      </select>
+    </label>
+    <label class="control-label" for="use-pinn">
       <input id="use-pinn" class="toggle" type="checkbox" checked>
       PINN Estimator
     </label>

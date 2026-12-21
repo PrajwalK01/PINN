@@ -82,6 +82,10 @@ function renderLive(state) {
   
   $("wind-compensation").checked = state.compensation_enabled;
   
+  // Update turbulence controls
+  $("use-turbulence").checked = state.turbulence_enabled || false;
+  $("turbulence-type").value = state.turbulence_type || "dryden";
+  
   // Update PINN toggle if available
   const pinnToggle = $("use-pinn");
   if (pinnToggle) {
@@ -181,6 +185,10 @@ $("drone-mass").addEventListener("input",  (e) => {
 $("drone-mass").addEventListener("change", (e) => sendControl({ mass_kg: Number(e.target.value) }));
 
 $("wind-compensation").addEventListener("change", (e) => sendControl({ comp: e.target.checked }));
+
+// Turbulence controls
+$("use-turbulence").addEventListener("change", (e) => sendControl({ use_turbulence: e.target.checked }));
+$("turbulence-type").addEventListener("change", (e) => sendControl({ turbulence_type: e.target.value }));
 
 // PINN toggle handler
 const pinnToggle = $("use-pinn");
