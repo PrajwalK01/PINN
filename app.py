@@ -86,4 +86,4 @@ if __name__ == "__main__":
                         help="Local web-server port (default: 5000)")
     args = parser.parse_args()
     print(f"\n  FlightLab running at  http://127.0.0.1:{args.port}\n")
-    app.run(host="127.0.0.1", port=args.port, threaded=True)
+    app.run(host="127.0.0.1", port=args.port, threaded=True, debug=True)
