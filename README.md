@@ -2,6 +2,19 @@
 
 A professional research dashboard for physics-informed neural network (PINN) wind estimation on quadrotors. Features real-time PINN inference, interactive 3D visualization, error tracking, and optional PX4 MAVLink telemetry integration.
 
+## 🚀 Quick Start
+
+**→ See [RUN.md](RUN.md) for simple run commands**
+
+## 🎉 Recent Updates (Dec 2026)
+
+- ✅ **Fixed PX4 Flight Mode Display** - Now shows proper mode names (Manual, Position, Auto: Takeoff) instead of "UNKNOWN"
+- ✅ **Fixed Turbulence Reset Error** - Eliminated startup warning, clean console output
+- ✅ **Improved PX4 Validation UI** - Removed Quick Start clutter, cleaner professional layout
+- ✅ **Debug Mode Enabled** - Auto-reload on file changes for faster development
+- ✅ **Advanced Turbulence Models** - Dryden & Von Kármán turbulence with gust injection
+- ✅ **JSON Serialization Fixed** - All numpy types properly converted for API responses
+
 ## ✨ Key Features
 
 - **Real-Time PINN Inference**: Trained neural network estimates wind in <10ms per timestep
@@ -11,6 +24,7 @@ A professional research dashboard for physics-informed neural network (PINN) win
 - **Live 3D Visualization**: WebGL flight path with wind field rendering
 - **Multi-Format Replay**: ULog, TLOG, NPZ, and CSV flight log support
 - **Performance Monitoring**: Latency tracking and inference benchmarks
+- **PX4 Integration**: Real-time validation against PX4 SITL ground truth
 
 ## 🚀 Quick Start
 
