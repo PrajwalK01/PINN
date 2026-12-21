@@ -215,12 +215,12 @@ class ValidationSession:
             
             # Convert deques to lists
             return {
-                "recording": self.recording,
-                "use_pinn": self.use_pinn,
-                "pinn_available": self.pinn_model is not None,
-                "total_samples": self.total_samples,
-                "elapsed_time": time.time() - self.start_time,
-                "pinn_inference_ms": round(self.pinn_inference_time_ms, 2),
+                "recording": bool(self.recording),
+                "use_pinn": bool(self.use_pinn),
+                "pinn_available": bool(self.pinn_model is not None),
+                "total_samples": int(self.total_samples),
+                "elapsed_time": float(time.time() - self.start_time),
+                "pinn_inference_ms": round(float(self.pinn_inference_time_ms), 2),
                 
                 # Latest values
                 "latest": {
@@ -324,8 +324,8 @@ class ValidationSession:
                     "t_statistic": float(t_stat),
                     "p_value": float(p_value),
                     "cohens_d": float(cohens_d),
-                    "significant": p_value < 0.05,
-                    "pinn_better": np.mean(pinn_errors) < np.mean(classical_errors),
+                    "significant": bool(p_value < 0.05),
+                    "pinn_better": bool(np.mean(pinn_errors) < np.mean(classical_errors)),
                 }
             except ImportError:
                 # scipy not available
@@ -334,7 +334,7 @@ class ValidationSession:
                 statistical_tests = {
                     "pinn_mean_error": pinn_mean,
                     "classical_mean_error": classical_mean,
-                    "pinn_better": pinn_mean < classical_mean,
+                    "pinn_better": bool(pinn_mean < classical_mean),
                     "note": "Install scipy for statistical tests",
                 }
         
