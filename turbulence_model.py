@@ -274,6 +274,20 @@ class TurbulenceSimulator:
     def set_mean_wind(self, wind: np.ndarray):
         """Set mean wind vector"""
         self.mean_wind = np.array(wind)
+    
+    def reset(self):
+        """Reset turbulence simulator state"""
+        # Reset gust state
+        self.gust_enabled = False
+        self.gust_start_time = None
+        self.gust_time_elapsed = 0.0
+        
+        # Reinitialize the turbulence model to reset filters
+        model_type = 'dryden' if isinstance(self.model, DrydenTurbulenceModel) else 'vonkarman'
+        if model_type == 'dryden':
+            self.model = DrydenTurbulenceModel(self.params, self.dt)
+        else:
+            self.model = VonKarmanTurbulenceModel(self.params, self.dt)
         
     def inject_gust(self, amplitude: float = 2.0, duration: float = 2.0):
         """
