@@ -1,0 +1,18 @@
+Experiment: figure8
+Name: Figure-8 Pattern
+Duration: 10.7s
+
+Statistics:
+  RMSE: 1.6988
+  MAE: 1.6988
+  Max Error: 1.7026
+  R²: [-13840333573.686, -2607155787.7952, -1380767.5005]
+
+Log:
+[20:54:37] Started experiment: Figure-8 Pattern
+[20:54:37] Description: Continuous direction changes
+[20:54:37] Expected duration: 150s
+[20:54:48] Stopped experiment: figure8
+[20:54:48] Actual duration: 10.7s
+[20:54:48] Total samples: 19
+[20:54:48] Final RMSE: 1.6988 m/s
