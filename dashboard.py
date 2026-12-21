@@ -17,6 +17,9 @@ from pymavlink import mavutil
 from pyulog import ULog
 from pyulog.exceptions import ULogException
 
+# Advanced turbulence modeling
+from turbulence_model import TurbulenceSimulator, TurbulenceParams
+
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -74,11 +77,28 @@ class FlightDemo:
             self.drag_magnitude_history = []
             self.altitudes = []
             self.tracking = []
+            
+            # Turbulence model initialization
+            self.use_turbulence = getattr(self, "use_turbulence", False)
+            self.turbulence_type = getattr(self, "turbulence_type", "dryden")
+            turb_params = TurbulenceParams(
+                wind_speed_20ft=15.0,  # 15 knots wind (light turbulence)
+                altitude_ft=50.0,
+                wingspan_m=0.65
+            )
+            try:
+                self.turbulence_sim = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
+                self.turbulence_sim.set_mean_wind(self.wind)
+            except Exception as e:
+                print(f"Warning: Failed to initialize turbulence model: {e}")
+                self.use_turbulence = False
+                self.turbulence_sim = TurbulenceSimulator("dryden", turb_params, dt=DT)
+                self.turbulence_sim.set_mean_wind(self.wind)
 
     def set_controls(self, controls):
         if not isinstance(controls, dict):
             raise ValueError("Request body must be a JSON object")
-        unknown = set(controls) - {"reset", "wind_speed", "mass_kg", "comp", "gust"}
+        unknown = set(controls) - {"reset", "wind_speed", "mass_kg", "comp", "gust", "use_turbulence", "turbulence_type", "use_pinn"}
         if unknown:
             raise ValueError(f"Unknown control field(s): {', '.join(sorted(unknown))}")
         if "reset" in controls and not isinstance(controls["reset"], bool):
@@ -95,6 +115,9 @@ class FlightDemo:
                     raise ValueError("wind_speed must be a number from 0 to 4")
                 self.wind_speed = value
                 self.wind = np.array([value, 0.0, 0.0])
+                # Update turbulence mean wind
+                if hasattr(self, 'turbulence_sim'):
+                    self.turbulence_sim.set_mean_wind(self.wind)
             if "mass_kg" in controls:
                 try:
                     value = float(controls["mass_kg"])
@@ -114,17 +137,51 @@ class FlightDemo:
             if "gust" in controls and not isinstance(controls["gust"], bool):
                 raise ValueError("gust must be a boolean")
             if controls.get("gust"):
-                self.gust_vector = np.array([1.5 * max(self.wind_speed, 0.5), 0.0, 0.0])
-                self.gust_elapsed = 0.0
+                if self.use_turbulence:
+                    # Inject gust through turbulence model
+                    self.turbulence_sim.inject_gust(amplitude=3.0, duration=2.0)
+                else:
+                    # Traditional gust
+                    self.gust_vector = np.array([1.5 * max(self.wind_speed, 0.5), 0.0, 0.0])
+                    self.gust_elapsed = 0.0
+            # Turbulence controls
+            if "use_turbulence" in controls:
+                if not isinstance(controls["use_turbulence"], bool):
+                    raise ValueError("use_turbulence must be a boolean")
+                self.use_turbulence = controls["use_turbulence"]
+            if "turbulence_type" in controls:
+                if controls["turbulence_type"] not in ["dryden", "vonkarman"]:
+                    raise ValueError("turbulence_type must be 'dryden' or 'vonkarman'")
+                self.turbulence_type = controls["turbulence_type"]
+                # Reinitialize turbulence model with new type
+                turb_params = TurbulenceParams(
+                    wind_speed_20ft=15.0,
+                    altitude_ft=50.0,
+                    wingspan_m=0.65
+                )
+                try:
+                    self.turbulence_sim = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
+                    self.turbulence_sim.set_mean_wind(self.wind)
+                except Exception as e:
+                    print(f"Warning: Failed to switch turbulence model: {e}")
+                    # Keep existing model
 
     def advance(self):
         self.sim_t += DT
-        gust = np.zeros(3)
-        if self.gust_elapsed < 1.5:
-            phase = self.gust_elapsed / 1.5
-            gust = self.gust_vector * math.sin(math.pi * phase)
-            self.gust_elapsed += DT
-        true_wind = self.wind + gust
+        
+        # Wind model - traditional or turbulence
+        if self.use_turbulence:
+            # Use advanced turbulence model
+            true_wind = self.turbulence_sim.step()
+        else:
+            # Traditional gust model
+            gust = np.zeros(3)
+            if self.gust_elapsed < 1.5:
+                phase = self.gust_elapsed / 1.5
+                gust = self.gust_vector * math.sin(math.pi * phase)
+                self.gust_elapsed += DT
+            true_wind = self.wind + gust
+        
         drag_coefficient = KD * REFERENCE_MASS_KG / self.mass_kg
 
         target = np.asarray(WAYPOINTS[self.waypoint_index])
@@ -215,6 +272,13 @@ class FlightDemo:
                     MAX_THRUST_TO_WEIGHT * REFERENCE_MASS_KG / self.mass_kg * GRAVITY
                 ),
                 "compensation_enabled": self.comp,
+                "turbulence_enabled": self.use_turbulence,
+                "turbulence_type": self.turbulence_type,
+                "turbulence_intensity": {
+                    "sigma_u": float(self.turbulence_sim.params.sigma_u) if self.use_turbulence else 0.0,
+                    "sigma_v": float(self.turbulence_sim.params.sigma_v) if self.use_turbulence else 0.0,
+                    "sigma_w": float(self.turbulence_sim.params.sigma_w) if self.use_turbulence else 0.0,
+                },
                 "metrics": {
                     "wind_mag": float(np.linalg.norm(true[-1])),
                     "filtered_rmse": float(np.sqrt(np.mean((filtered[-window:] - true[-window:]) ** 2))),
