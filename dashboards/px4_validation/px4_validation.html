@@ -85,6 +85,12 @@
                 <span>Export CSV</span>
             </button>
         </div>
+        
+        <!-- Alert Box -->
+        <div class="alert-box" id="alert-box" style="display: none;">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-message" id="alert-message"></span>
+        </div>
     </div>
 
     <!-- Real-time Comparison Metrics -->
@@ -291,23 +297,6 @@
                 <h3>PINN Estimation Error (RMSE)</h3>
             </div>
             <canvas id="error-chart"></canvas>
-        </div>
-    </div>
-
-    <!-- Instructions Panel -->
-    <div class="instructions-panel">
-        <h3>Quick Start</h3>
-        <ol>
-            <li><strong>Connect PX4:</strong> Go to <a href="/px4">PX4 Telemetry</a> tab and connect to MAVLink (default: port 14540)</li>
-            <li><strong>Launch Gazebo:</strong> Start PX4 SITL with wind: <code>make px4_sitl gazebo-classic_iris_windy</code></li>
-            <li><strong>Enable Recording:</strong> Toggle "Record Data" to start collecting validation samples</li>
-            <li><strong>Compare Estimates:</strong> Watch real-time comparison between PINN, Classical, and PX4 ground truth</li>
-            <li><strong>Export Results:</strong> Click "Export CSV" to save data for analysis</li>
-        </ol>
-        
-        <div class="alert-box" id="alert-box" style="display: none;">
-            <span class="alert-icon">⚠️</span>
-            <span class="alert-message" id="alert-message"></span>
         </div>
     </div>
 
