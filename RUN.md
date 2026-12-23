@@ -98,7 +98,7 @@ After Gazebo/PX4 starts, use same `pxh>` commands as Option A.
 ## Terminal 3: Wind Injection (Windows)
 
 ```powershell
-python inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
+python scripts/inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
 ```
 
 ---
@@ -131,22 +131,22 @@ commander mode manual      # Full manual control
 
 **Square Pattern:**
 ```powershell
-python move_drone.py --pattern square --size 10 --altitude 2.5
+python scripts/move_drone.py --pattern square --size 10 --altitude 2.5
 ```
 
 **Circle Pattern:**
 ```powershell
-python move_drone.py --pattern circle --size 10 --altitude 2.5
+python scripts/move_drone.py --pattern circle --size 10 --altitude 2.5
 ```
 
 **Figure-Eight:**
 ```powershell
-python move_drone.py --pattern eight --size 10 --altitude 2.5
+python scripts/move_drone.py --pattern eight --size 10 --altitude 2.5
 ```
 
 **Manual Control (Interactive):**
 ```powershell
-python move_drone.py --pattern manual
+python scripts/move_drone.py --pattern manual
 ```
 
 Then in Python console:

@@ -4,7 +4,25 @@ A professional research dashboard for physics-informed neural network (PINN) win
 
 ## 🚀 Quick Start
 
-**→ See [RUN.md](RUN.md) for simple run commands**
+**→ See [RUN.md](RUN.md) for simple 3-terminal setup**
+
+**Project structure:** See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)
+
+### Quick Commands
+
+```powershell
+# Terminal 1: Dashboard
+python app.py
+
+# Terminal 2: PX4 (Ubuntu)
+cd ~/PX4-Autopilot && make px4_sitl none_iris
+
+# Terminal 3: Wind injection
+python scripts/inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
+
+# Terminal 4: Drone movement (optional)
+python scripts/move_drone.py --pattern circle --size 10 --loop
+```
 
 ## 🎉 Recent Updates (Dec 2026)
 
