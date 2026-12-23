@@ -407,3 +407,109 @@ reboot
 
 **Recommendation**: Use SIH for quick testing, Gazebo for realistic aerodynamics research.
 
+---
+
+## 🚀 Gazebo Harmonic (gz-sim) — RECOMMENDED FOR PRESENTATIONS
+
+### Ubuntu 24.04 Setup (Already Installed!)
+
+```bash
+# Check Gazebo version
+wsl -d Ubuntu-24.04
+gz sim --version
+# Output: Gazebo Sim, version 8.16.0
+```
+
+### Start PX4 with Gazebo Harmonic
+
+```bash
+wsl -d Ubuntu-24.04
+cd ~/PX4-Autopilot
+make px4_sitl gz_x500
+```
+
+**What happens:**
+- Gazebo Harmonic GUI opens with 3D quadcopter
+- PX4 firmware starts and connects to simulation
+- All sensors initialized (IMU, GPS, Magnetometer, Barometer)
+- Camera follows drone automatically
+
+### Inject Wind (Ubuntu 24.04)
+
+**Terminal 2:**
+```bash
+wsl -d Ubuntu-24.04
+cd "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_project_package"
+python3 scripts/inject_wind.py --wind-n 5.0 --wind-e 2.0 --host 127.0.0.1
+```
+
+### Automated Flight Patterns (Ubuntu 24.04)
+
+**Terminal 3:**
+```bash
+wsl -d Ubuntu-24.04
+cd "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_project_package"
+
+# Circular pattern (best for demos)
+python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
+
+# Square pattern
+python3 scripts/move_drone.py --pattern square --size 20 --altitude 5.0
+
+# Figure-8 pattern
+python3 scripts/move_drone.py --pattern figure8 --size 10 --altitude 2.5 --loop
+```
+
+### Connect FlightLab Dashboard
+
+**Windows PowerShell:**
+```powershell
+cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
+python dashboard.py
+```
+
+**Open in browser:**
+- PX4 Validation: http://localhost:5000/px4-validation
+- Wind Dynamics: http://localhost:5000/wind-dynamics
+
+### Complete Demo Setup (4 Terminals)
+
+| Terminal | Command | Purpose |
+|----------|---------|---------|
+| **1 - Ubuntu** | `make px4_sitl gz_x500` | Gazebo + PX4 |
+| **2 - Windows** | `python dashboard.py` | FlightLab UI |
+| **3 - Ubuntu** | `python3 scripts/inject_wind.py` | Wind data |
+| **4 - Ubuntu** | `python3 scripts/move_drone.py --loop` | Automated flight |
+
+**Visual Result:**
+- 3D Gazebo window showing drone flying
+- Real-time telemetry on dashboard
+- PINN wind estimates updating live
+- Fully autonomous demonstration
+
+### Gazebo Commands Reference
+
+```bash
+# Check Gazebo status
+gz sim --version
+gz topic --list
+
+# View available models
+ls ~/PX4-Autopilot/Tools/simulation/gz/models/
+
+# Kill Gazebo if stuck
+pkill -f gz
+```
+
+---
+
+## 🎯 For Mini Project Presentation
+
+**Use Gazebo Harmonic (gz-sim) on Ubuntu 24.04 for:**
+- Professional 3D visualization
+- Industry-standard simulator
+- Real-time physics engine
+- Best visual impact
+
+**Complete guide:** See `GAZEBO_PRESENTATION_GUIDE.md`
+
