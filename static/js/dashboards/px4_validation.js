@@ -765,9 +765,9 @@ function updateStatisticalTests(tests) {
             <div class="test-conclusion">
                 ${tests.significant ? 
                     (tests.pinn_better ? 
-                        '✓ PINN is <strong>statistically significantly better</strong> than classical observer (p < 0.05)' : 
-                        '⚠️ Classical observer is <strong>statistically significantly better</strong> than PINN (p < 0.05)') :
-                    'ℹ️ No statistically significant difference between PINN and classical observer (p ≥ 0.05)'}
+                        ' PINN is <strong>statistically significantly better</strong> than classical observer (p < 0.05)' : 
+                        ' Classical observer is <strong>statistically significantly better</strong> than PINN (p < 0.05)') :
+                    'ℹ No statistically significant difference between PINN and classical observer (p ≥ 0.05)'}
             </div>
         </div>
     `;
