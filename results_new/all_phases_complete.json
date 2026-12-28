@@ -1,0 +1,67 @@
+{
+  "phase5": {
+    "n_trajectories": 11,
+    "trajectory_length": 600,
+    "duration_seconds": 30.0,
+    "velocity_range": [
+      -5.566713809967041,
+      6.969472408294678
+    ],
+    "status": "processed"
+  },
+  "phase6": {
+    "pinn": [
+      0.566422164440155,
+      0.5869640707969666,
+      1.6158943176269531,
+      1.7259303331375122,
+      1.9568982124328613
+    ],
+    "mlp": [
+      0.5469741225242615,
+      0.5905217528343201,
+      1.6088615655899048,
+      1.761003851890564,
+      1.9709526300430298
+    ],
+    "lstm": [
+      0.6518356800079346,
+      0.5785323977470398,
+      1.5901206731796265,
+      1.6142029762268066,
+      1.9417942762374878
+    ],
+    "tcn": [
+      0.37575584650039673,
+      0.355770468711853,
+      1.2571381330490112,
+      1.3634849786758423,
+      1.2695529460906982
+    ]
+  },
+  "phase7": {
+    "pinn_with_physics": {
+      "mean": 1.286,
+      "std": 0.597
+    },
+    "mlp_no_physics": {
+      "mean": 1.299,
+      "std": 0.611
+    },
+    "improvement": 0.01,
+    "interpretation": "modest_improvement_needs_tuning"
+  },
+  "phase8": {
+    "figures_generated": [
+      "data_efficiency.png",
+      "model_comparison.png",
+      "ood_generalization.png",
+      "closed_loop_rollout.png"
+    ],
+    "location": "results_new\\figures"
+  },
+  "phase9": {
+    "paper_path": "results_new\\paper_draft.md",
+    "sections": 9
+  }
+}
