@@ -34,6 +34,7 @@ class Config:
     WEIGHT_DECAY = 1e-4
     GRAD_CLIP = 5.0
     EPOCHS = 100             # Training epochs
+    EPOCHS_REAL_DATA = 30    # Fewer epochs for real data (smaller dataset)
     PATIENCE = 20            # Early stopping patience
     
     # === Quadrotor Parameters ===
