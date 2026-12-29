@@ -2,7 +2,7 @@
 
 A professional research dashboard for physics-informed neural network (PINN) wind estimation on quadrotors. Features real-time PINN inference, interactive 3D visualization, error tracking, and optional PX4 MAVLink telemetry integration.
 
-## 🚀 Quick Start
+## Quick Start
 
 **→ See [RUN.md](RUN.md) for simple 3-terminal setup**
 
@@ -24,16 +24,16 @@ python scripts/inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
 python scripts/move_drone.py --pattern circle --size 10 --loop
 ```
 
-## 🎉 Recent Updates (Dec 2026)
+## Recent Updates (Dec 2026)
 
-- ✅ **Fixed PX4 Flight Mode Display** - Now shows proper mode names (Manual, Position, Auto: Takeoff) instead of "UNKNOWN"
-- ✅ **Fixed Turbulence Reset Error** - Eliminated startup warning, clean console output
-- ✅ **Improved PX4 Validation UI** - Removed Quick Start clutter, cleaner professional layout
-- ✅ **Debug Mode Enabled** - Auto-reload on file changes for faster development
-- ✅ **Advanced Turbulence Models** - Dryden & Von Kármán turbulence with gust injection
-- ✅ **JSON Serialization Fixed** - All numpy types properly converted for API responses
+- **Fixed PX4 Flight Mode Display** - Now shows proper mode names (Manual, Position, Auto: Takeoff) instead of "UNKNOWN"
+- **Fixed Turbulence Reset Error** - Eliminated startup warning, clean console output
+- **Improved PX4 Validation UI** - Removed Quick Start clutter, cleaner professional layout
+- **Debug Mode Enabled** - Auto-reload on file changes for faster development
+- **Advanced Turbulence Models** - Dryden & Von Kármán turbulence with gust injection
+- **JSON Serialization Fixed** - All numpy types properly converted for API responses
 
-## ✨ Key Features
+## Key Features
 
 - **Real-Time PINN Inference**: Trained neural network estimates wind in <10ms per timestep
 - **Professional UI**: Sky-blue aerospace theme with responsive glass-morphism design
@@ -44,7 +44,7 @@ python scripts/move_drone.py --pattern circle --size 10 --loop
 - **Performance Monitoring**: Latency tracking and inference benchmarks
 - **PX4 Integration**: Real-time validation against PX4 SITL ground truth
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Installation
 
@@ -83,7 +83,7 @@ python app.py --port 8080
 
 **Access**: [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-## 📊 Dashboard Views
+## Dashboard Views
 
 ### 1. **Live Simulator** (`/live`)
 Real-time flight simulation with PINN wind estimation:
@@ -115,7 +115,7 @@ Offline flight log analysis:
 - Timestamped channel plots
 - Multi-episode CSV support
 
-## 🎯 PINN Model Performance
+## PINN Model Performance
 
 **Trained on**: 20 synthetic trajectories (10 minutes total flight time)
 
@@ -130,7 +130,7 @@ Offline flight log analysis:
 - Output: 6D (3 acceleration + 3 wind components)
 - Physics loss + smoothness regularization
 
-## 🔧 API Endpoints
+## API Endpoints
 
 ### Live Simulator
 
@@ -141,12 +141,12 @@ GET /api/state
 # Control simulator
 POST /api/control
 {
-  "wind_speed": 2.5,        # 0-4 m/s
-  "mass_kg": 1.5,           # 0.5-3.0 kg
-  "comp": true,             # Wind compensation
-  "use_pinn": true,         # Toggle PINN estimator
-  "gust": false,            # Inject gust
-  "reset": false            # Reset simulation
+ "wind_speed": 2.5, # 0-4 m/s
+ "mass_kg": 1.5, # 0.5-3.0 kg
+ "comp": true, # Wind compensation
+ "use_pinn": true, # Toggle PINN estimator
+ "gust": false, # Inject gust
+ "reset": false # Reset simulation
 }
 
 # Export error log as CSV
@@ -156,7 +156,7 @@ GET /api/errors/export
 GET /api/performance
 ```
 
-## 📈 Error Tracking & Export
+## Error Tracking & Export
 
 The dashboard automatically logs wind estimation errors:
 
@@ -174,11 +174,11 @@ time,wind_error,mode,true_wind_x,true_wind_y,true_wind_z,estimated_wind_x,estima
 ...
 ```
 
-**Usage**: Click "📊 Export Error Log (CSV)" button in Live Simulator dashboard
+**Usage**: Click " Export Error Log (CSV)" button in Live Simulator dashboard
 
-## 🎨 Professional Design
+## Professional Design
 
-## 🎨 Professional Design
+## Professional Design
 
 **Color Scheme**: Aerospace-inspired with sky-blue primary and parrot-green accents
 - Sky Blue Gradient: `#00B4DB → #0083B0` (primary actions, PINN data)
@@ -193,7 +193,7 @@ time,wind_error,mode,true_wind_x,true_wind_y,true_wind_z,estimated_wind_x,estima
 - Real-time chart updates with WebGL acceleration
 - Tabular metrics with color-coded values
 
-## 🧪 Testing
+## Testing
 
 Run unit tests:
 
@@ -201,7 +201,7 @@ Run unit tests:
 python -m unittest discover -s tests -v
 ```
 
-## 🛠️ Advanced: Gazebo + PX4 Integration
+## Advanced: Gazebo + PX4 Integration
 
 ### Setup PX4 with Wind Plugin
 
@@ -215,7 +215,7 @@ cd PX4-Autopilot
 
 # Apply FlightLab wind patch
 git apply --ignore-space-change --ignore-whitespace \
-  "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_project_package/simulation/px4/flightlab-windy.patch"
+ "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_project_package/simulation/px4/flightlab-windy.patch"
 
 # Build with Gazebo + wind model
 make px4_sitl gz_x500_windy
@@ -244,7 +244,7 @@ make px4_sitl gz_x500_windy
 4. Run PINN inference on historical data (future feature)
 5. Compare PINN vs PX4 EKF wind estimates
 
-## 📡 PX4 Live Telemetry
+## PX4 Live Telemetry
 
 **Optional**: Monitor live PX4 MAVLink stream
 
@@ -261,7 +261,7 @@ mavlink start -u 14581 -o 14540 -t <dashboard-ip> -m onboard
 
 **Safety**: Read-only listener, never sends commands
 
-## 🚁 ArduPilot SITL Integration
+## ArduPilot SITL Integration
 
 ### Setup (WSL2 Ubuntu)
 
@@ -292,7 +292,7 @@ cd ~/ardupilot
 
 Upload `.tlog` files in Flight Replay dashboard for offline analysis
 
-## 📋 Flight Log Formats
+## Flight Log Formats
 
 ### Supported Formats
 
@@ -321,7 +321,7 @@ time,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z
 
 **Limits**: 16 MB upload, 128 MB expanded, 1200 points per plot
 
-## ⚠️ Safety & Limitations
+## Safety & Limitations
 
 **Use Responsibly**:
 - Dashboard observer/controller are research demonstrations only
@@ -335,7 +335,7 @@ time,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z
 - Steady wind model (no turbulence or complex atmospheric effects)
 - Real-time PINN inference not yet integrated with Gazebo (manual replay only)
 
-## 📚 Documentation
+## Documentation
 
 - **Dashboard Guide**: [DASHBOARD_GUIDE.md](./DASHBOARD_GUIDE.md) - Detailed UI walkthrough
 - **PINN Architecture**: See `pinn_quadrotor.py` docstrings
@@ -343,7 +343,7 @@ time,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z
 - **PX4 Setup**: [PX4 Ubuntu Guide](https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu.html)
 - **Gazebo Simulation**: [PX4 Gazebo Guide](https://docs.px4.io/main/en/sim_gazebo_gz/)
 
-## 🤝 Contributing
+## Contributing
 
 This is a research demonstration. For questions or collaboration:
 1. Review existing benchmark results in `results/`
@@ -351,16 +351,16 @@ This is a research demonstration. For questions or collaboration:
 3. Extend PINN architecture in `pinn_quadrotor.py`
 4. Add new dashboard views as Flask Blueprints
 
-## 📄 License
+## License
 
 Research software provided as-is for educational purposes.
 
 ---
 
-**🚀 Ready to fly?** Train your PINN model and launch the dashboard!
+** Ready to fly?** Train your PINN model and launch the dashboard!
 
 ```powershell
-python pinn_quadrotor.py --quick  # Train model (66s)
-python app.py                      # Launch dashboard
+python pinn_quadrotor.py --quick # Train model (66s)
+python app.py # Launch dashboard
 # Open http://127.0.0.1:5000
 ```

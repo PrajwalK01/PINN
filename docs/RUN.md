@@ -1,4 +1,4 @@
-# FlightLab - How to Run 🚁
+# FlightLab - How to Run
 
 Simple commands to run the complete project.
 
@@ -85,7 +85,7 @@ Common targets to try:
 make px4_sitl_default gazebo
 # or
 make px4_sitl gazebo_iris
-# or  
+# or
 make posix_sitl_default gazebo
 ```
 
@@ -103,7 +103,7 @@ python scripts/inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
 
 ---
 
-## Make the Drone Move! 🎮
+## Make the Drone Move!
 
 After takeoff, choose your control method:
 
@@ -115,14 +115,14 @@ In `pxh>` prompt:
 
 ```bash
 # Basic flight
-commander land             # Land at current position
-commander rtl              # Return to launch point
-commander disarm           # Disarm motors (after landing)
+commander land # Land at current position
+commander rtl # Return to launch point
+commander disarm # Disarm motors (after landing)
 
 # Change flight mode
-commander mode posctl      # Position control (easiest for manual)
-commander mode altctl      # Altitude control
-commander mode manual      # Full manual control
+commander mode posctl # Position control (easiest for manual)
+commander mode altctl # Altitude control
+commander mode manual # Full manual control
 ```
 
 ---
@@ -151,9 +151,9 @@ python scripts/move_drone.py --pattern manual
 
 Then in Python console:
 ```python
-drone.goto_position(10, 0, -2.5)   # Move 10m North
-drone.goto_position(0, 10, -2.5)   # Move 10m East  
-drone.goto_position(0, 0, -2.5)    # Return home
+drone.goto_position(10, 0, -2.5) # Move 10m North
+drone.goto_position(0, 10, -2.5) # Move 10m East
+drone.goto_position(0, 0, -2.5) # Return home
 ```
 
 ---
@@ -171,10 +171,10 @@ drone.goto_position(0, 0, -2.5)    # Return home
 
 ### Check Status in `pxh>`:
 ```bash
-listener vehicle_local_position    # Position updates
-listener wind_estimate             # Wind data
-listener vehicle_status            # Flight status
-mavlink status                     # MAVLink connections
+listener vehicle_local_position # Position updates
+listener wind_estimate # Wind data
+listener vehicle_status # Flight status
+mavlink status # MAVLink connections
 ```
 
 ### In FlightLab Dashboard:
@@ -242,6 +242,6 @@ ip route show default | grep default | awk '{print $3}
 
 ---
 
-## That's It! 🎉
+## That's It!
 
 3 terminals, full flight control, real-time validation!

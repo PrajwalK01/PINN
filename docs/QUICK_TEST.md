@@ -32,19 +32,19 @@ wsl -d Ubuntu-24.04 bash -c "cd '/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_pr
 
 ---
 
-## ⚠️ IMPORTANT: Commands for Presentation
+## IMPORTANT: Commands for Presentation
 
 **Always use `python3` on Ubuntu 24.04, NOT `python`**
 
-### Correct ✅
+### Correct
 ```bash
 python3 scripts/inject_wind.py --wind-n 5.0 --wind-e 2.0 --host 127.0.0.1
 python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 ```
 
-### Wrong ❌
+### Wrong
 ```bash
-python scripts/inject_wind.py    # Will fail: command not found
+python scripts/inject_wind.py # Will fail: command not found
 ```
 
 ---

@@ -1,14 +1,14 @@
 # Clear Action Plan to Reach 95/100
 
-**Current Score: 62/100**  
-**Target: 95/100**  
+**Current Score: 62/100**
+**Target: 95/100**
 **Recommended Path: A (TCN Paper)**
 
 ---
 
 ## OPTION A: TCN Discovery Paper (RECOMMENDED)
-**Timeline: 2-3 days**  
-**Expected Final Score: 90-92/100**  
+**Timeline: 2-3 days**
+**Expected Final Score: 90-92/100**
 **Confidence: HIGH (you have the results)**
 
 ### Day 1 Morning (3 hours): Reframe Paper
@@ -20,18 +20,18 @@
 
 **New Abstract** (copy this):
 ```
-Physics-informed neural networks (PINNs) promise to combine first-principles knowledge with 
-data-driven learning, yet their practical advantages remain unclear. We present a comprehensive 
-empirical study comparing physics-informed approaches (residual PINNs) with pure learning 
-methods (MLP, LSTM, TCN) for quadrotor dynamics under wind disturbances. Across 25 experimental 
-conditions (5 data sizes × 5 random seeds), we find that temporal convolutional networks 
-consistently outperform physics-informed methods by 28% (0.924 vs 1.290 m/s² RMSE). Through 
-systematic ablation, we show that: (1) physics priors provide minimal advantage (<2%) in 
-this setting, (2) TCN's temporal receptive field captures dynamics more effectively than 
-explicit physics constraints, and (3) OOD generalization depends more on architecture than 
-physics inductive bias. Our findings suggest physics-informed methods excel when physics is 
-accurate and cheap to evaluate, but struggle when dynamics are complex and data-rich. We 
-provide open-source code, trained models, and comprehensive analysis to guide future 
+Physics-informed neural networks (PINNs) promise to combine first-principles knowledge with
+data-driven learning, yet their practical advantages remain unclear. We present a comprehensive
+empirical study comparing physics-informed approaches (residual PINNs) with pure learning
+methods (MLP, LSTM, TCN) for quadrotor dynamics under wind disturbances. Across 25 experimental
+conditions (5 data sizes × 5 random seeds), we find that temporal convolutional networks
+consistently outperform physics-informed methods by 28% (0.924 vs 1.290 m/s² RMSE). Through
+systematic ablation, we show that: (1) physics priors provide minimal advantage (<2%) in
+this setting, (2) TCN's temporal receptive field captures dynamics more effectively than
+explicit physics constraints, and (3) OOD generalization depends more on architecture than
+physics inductive bias. Our findings suggest physics-informed methods excel when physics is
+accurate and cheap to evaluate, but struggle when dynamics are complex and data-rich. We
+provide open-source code, trained models, and comprehensive analysis to guide future
 physics-learning integration research.
 ```
 
@@ -53,13 +53,13 @@ physics-learning integration research.
 
 | Model | RMSE (m/s²) | Physics Prior | Parameters |
 |-------|-------------|---------------|------------|
-| **TCN (best)** | **0.924 ± 0.458** | ❌ | 95K |
-| LSTM | 1.275 ± 0.554 | ❌ | 73K |
-| Residual PINN | 1.290 ± 0.593 | ✅ | 25K |
-| MLP | 1.296 ± 0.605 | ❌ | 25K |
+| **TCN (best)** | **0.924 ± 0.458** | | 95K |
+| LSTM | 1.275 ± 0.554 | | 73K |
+| Residual PINN | 1.290 ± 0.593 | | 25K |
+| MLP | 1.296 ± 0.605 | | 25K |
 
-**Key Insight**: Despite having explicit physics (thrust + drag models), residual PINN 
-performs identically to pure MLP. TCN's temporal convolutions capture dynamics more 
+**Key Insight**: Despite having explicit physics (thrust + drag models), residual PINN
+performs identically to pure MLP. TCN's temporal convolutions capture dynamics more
 effectively than hard-coded physics.
 
 **Why TCN Wins**:
@@ -110,8 +110,8 @@ Add figure: `results_new/figures/tcn_analysis.png`
 ---
 
 ## OPTION B: Force PINN to Win (RISKY)
-**Timeline: 5-7 days**  
-**Expected Final Score: 95/100 IF successful, 65/100 IF fails**  
+**Timeline: 5-7 days**
+**Expected Final Score: 95/100 IF successful, 65/100 IF fails**
 **Confidence: MEDIUM (research gamble)**
 
 ### What Must Happen:
@@ -128,29 +128,29 @@ Add figure: `results_new/figures/tcn_analysis.png`
 
 ```python
 class StrongMultiTaskPINN(nn.Module):
-    def __init__(self):
-        self.encoder = nn.Linear(6, 64)
-        self.accel_head = nn.Linear(64, 3)
-        self.velocity_derivative_head = nn.Linear(64, 3)
-        self.c_d = nn.Parameter(torch.tensor(0.5))
-    
-    def forward(self, x, u):
-        # Physics
-        a_phys = compute_physics(x, u, self.c_d)
-        
-        # Very small learned correction
-        h = self.encoder(torch.cat([x, u], -1))
-        delta_a = 0.01 * self.accel_head(h)  # Max 1% correction!
-        
-        # Auxiliary physics prediction
-        dv_dt = self.velocity_derivative_head(h)
-        
-        return a_phys + delta_a, dv_dt
+ def __init__(self):
+ self.encoder = nn.Linear(6, 64)
+ self.accel_head = nn.Linear(64, 3)
+ self.velocity_derivative_head = nn.Linear(64, 3)
+ self.c_d = nn.Parameter(torch.tensor(0.5))
+
+ def forward(self, x, u):
+ # Physics
+ a_phys = compute_physics(x, u, self.c_d)
+
+ # Very small learned correction
+ h = self.encoder(torch.cat([x, u], -1))
+ delta_a = 0.01 * self.accel_head(h) # Max 1% correction!
+
+ # Auxiliary physics prediction
+ dv_dt = self.velocity_derivative_head(h)
+
+ return a_phys + delta_a, dv_dt
 
 def train(...):
-    loss = MSE(a_pred, a_true) + \
-           0.5 * MSE(dv_dt_pred, dv_dt_true) + \  # Dynamics consistency
-           0.1 * ||delta_a||²  # Residual penalty
+ loss = MSE(a_pred, a_true) + \
+ 0.5 * MSE(dv_dt_pred, dv_dt_true) + \ # Dynamics consistency
+ 0.1 * ||delta_a||² # Residual penalty
 ```
 
 **Success criteria**: After training, check:
@@ -202,7 +202,7 @@ All experiments with new strong PINN.
 | **Final Score** | 88-92/100 | 95/100 or 65/100 |
 | **Novelty** | "TCN beats PINN" | "PINN beats all" |
 | **Confidence** | HIGH | MEDIUM |
-| **Honesty** | ✅ | Requires success |
+| **Honesty** | | Requires success |
 
 ---
 
@@ -245,7 +245,7 @@ code results_new/paper_draft.md
 # 3. Update Section 4 with TCN winning results
 
 # 4. Run final experiments
-python -m experiments.final_phases  # Already done
+python -m experiments.final_phases # Already done
 
 # 5. Tomorrow: Polish and submit
 ```

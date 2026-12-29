@@ -1,69 +1,69 @@
 # FlightLab - Professional Project Structure
 
-## 📁 Organized Folders
+## Organized Folders
 
 ```
 PINN_project_package/
-├── 📄 Core Application
-│   ├── app.py                    # Main Flask server
-│   ├── pinn_quadrotor.py         # PINN model training
-│   ├── turbulence_model.py       # Advanced turbulence simulation
-│   └── dashboard.py              # Legacy dashboard (keep for tests)
+├── Core Application
+│ ├── app.py # Main Flask server
+│ ├── pinn_quadrotor.py # PINN model training
+│ ├── turbulence_model.py # Advanced turbulence simulation
+│ └── dashboard.py # Legacy dashboard (keep for tests)
 │
-├── 📂 scripts/                   # Utility scripts
-│   ├── inject_wind.py            # MAVLink wind injection
-│   ├── move_drone.py             # Automated flight patterns
-│   ├── gazebo_bridge.py          # Gazebo integration
-│   ├── ulg_to_dataset.py         # ULog converter
-│   ├── inspect_logs.py           # Log inspection
-│   ├── integrate_turbulence.py   # Turbulence setup
-│   └── setup_advanced_features.py # Feature installer
+├── scripts/ # Utility scripts
+│ ├── inject_wind.py # MAVLink wind injection
+│ ├── move_drone.py # Automated flight patterns
+│ ├── gazebo_bridge.py # Gazebo integration
+│ ├── ulg_to_dataset.py # ULog converter
+│ ├── inspect_logs.py # Log inspection
+│ ├── integrate_turbulence.py # Turbulence setup
+│ └── setup_advanced_features.py # Feature installer
 │
-├── 📂 dashboards/                # Dashboard modules
-│   ├── live_simulator/           # Real-time PINN simulation
-│   ├── wind_dynamics/            # Wind analysis
-│   ├── px4_telemetry/            # PX4 MAVLink telemetry
-│   ├── px4_validation/           # PINN validation vs PX4
-│   └── flight_replay/            # Flight log replay
+├── dashboards/ # Dashboard modules
+│ ├── live_simulator/ # Real-time PINN simulation
+│ ├── wind_dynamics/ # Wind analysis
+│ ├── px4_telemetry/ # PX4 MAVLink telemetry
+│ ├── px4_validation/ # PINN validation vs PX4
+│ └── flight_replay/ # Flight log replay
 │
-├── 📂 docs/                      # Documentation
-│   ├── PX4_SETUP_GUIDE.md        # PX4 SITL setup
-│   ├── ADVANCED_FEATURES.md      # Turbulence models
-│   └── COMMANDS.md               # Command reference
+├── docs/ # Documentation
+│ ├── PX4_SETUP_GUIDE.md # PX4 SITL setup
+│ ├── ADVANCED_FEATURES.md # Turbulence models
+│ └── COMMANDS.md # Command reference
 │
-├── 📂 tests/                     # Test scripts
-│   ├── test_api.py               # API tests
-│   ├── test_turbulence_integration.py
-│   └── test_turbulence_live.py
+├── tests/ # Test scripts
+│ ├── test_api.py # API tests
+│ ├── test_turbulence_integration.py
+│ └── test_turbulence_live.py
 │
-├── 📂 static/                    # Frontend assets
-│   ├── css/                      # Stylesheets
-│   ├── js/                       # JavaScript
-│   └── index.html                # Landing page
+├── static/ # Frontend assets
+│ ├── css/ # Stylesheets
+│ ├── js/ # JavaScript
+│ └── index.html # Landing page
 │
-├── 📂 results/                   # Training & experiment results
-│   ├── pinn_model.pt             # Trained PINN weights
-│   ├── results.json              # Training metrics
-│   └── experiments/              # Experiment logs
+├── results/ # Training & experiment results
+│ ├── pinn_model.pt # Trained PINN weights
+│ ├── results.json # Training metrics
+│ └── experiments/ # Experiment logs
 │
-├── 📂 data/                      # Training datasets
-│   ├── sim/                      # Simulation data
-│   └── real/                     # Real flight logs
+├── data/ # Training datasets
+│ ├── sim/ # Simulation data
+│ └── real/ # Real flight logs
 │
-├── 📂 figures/                   # Paper figures
-│   ├── architecture.png
-│   ├── wind_estimate.png
-│   └── ...
+├── figures/ # Paper figures
+│ ├── architecture.png
+│ ├── wind_estimate.png
+│ └── ...
 │
-└── 📄 Documentation
-    ├── README.md                 # Project overview
-    ├── RUN.md                    # Quick start guide
-    └── requirements.txt          # Python dependencies
+└── Documentation
+ ├── README.md # Project overview
+ ├── RUN.md # Quick start guide
+ └── requirements.txt # Python dependencies
 ```
 
 ---
 
-## 🚀 How to Run (Updated Paths)
+## How to Run (Updated Paths)
 
 ### Terminal 1: FlightLab Server
 ```powershell
@@ -88,7 +88,7 @@ python scripts/move_drone.py --pattern circle --size 10 --loop
 
 ---
 
-## 📊 PX4 Validation Dashboard Workflow
+## PX4 Validation Dashboard Workflow
 
 ### Step 1: Start Validation
 1. Open: http://127.0.0.1:5000/px4-validation
@@ -98,14 +98,14 @@ python scripts/move_drone.py --pattern circle --size 10 --loop
 
 ### Step 2: Collect Data
 - Dashboard automatically records:
-  - **PX4 Ground Truth** (WIND_COV messages from simulator)
-  - **PINN Estimate** (your trained neural network)
-  - **Classical Observer** (drag-based wind estimation)
+ - **PX4 Ground Truth** (WIND_COV messages from simulator)
+ - **PINN Estimate** (your trained neural network)
+ - **Classical Observer** (drag-based wind estimation)
 - Real-time metrics update:
-  - RMSE, MAE, Max Error
-  - R² Score (coefficient of determination)
-  - Per-component analysis (x, y, z)
-  - Sample count
+ - RMSE, MAE, Max Error
+ - R² Score (coefficient of determination)
+ - Per-component analysis (x, y, z)
+ - Sample count
 
 ### Step 3: Monitor Real-Time
 **Charts show:**
@@ -141,40 +141,40 @@ Use exported CSV for:
 
 ---
 
-## 🧹 Removed Files
+## Removed Files
 
 **Deleted (unnecessary):**
-- ✅ verify_fixes.py
-- ✅ test_px4_validation_fix.py
-- ✅ verify_dashboard.py
-- ✅ start_gazebo.sh
-- ✅ start_flightlab.bat
-- ✅ launch_gazebo_terminal.bat
-- ✅ px4_commands.txt
-- ✅ All duplicate/temporary docs
+- verify_fixes.py
+- test_px4_validation_fix.py
+- verify_dashboard.py
+- start_gazebo.sh
+- start_flightlab.bat
+- launch_gazebo_terminal.bat
+- px4_commands.txt
+- All duplicate/temporary docs
 
 **Kept (important):**
-- ✅ dashboard.py (used by tests)
-- ✅ All core modules
-- ✅ All dashboards
-- ✅ Training results
+- dashboard.py (used by tests)
+- All core modules
+- All dashboards
+- Training results
 
 ---
 
-## 📦 Clean Project Status
+## Clean Project Status
 
-**Total folders:** 11  
-**Core Python files:** 4  
-**Scripts:** 7  
-**Dashboards:** 5  
-**Tests:** 3  
-**Documentation:** 5  
+**Total folders:** 11
+**Core Python files:** 4
+**Scripts:** 7
+**Dashboards:** 5
+**Tests:** 3
+**Documentation:** 5
 
-**Everything organized and professional!** ✨
+**Everything organized and professional!**
 
 ---
 
-## 🎯 Next Steps
+## Next Steps
 
 1. Run validation tests with PX4
 2. Export CSV data
@@ -182,4 +182,4 @@ Use exported CSV for:
 4. Generate paper figures
 5. Write research paper!
 
-🚁✨
+

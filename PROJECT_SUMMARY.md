@@ -1,141 +1,141 @@
 # FlightLab PINN - Complete Project Summary
 
-**Status**: ✅ ALL 9 PHASES COMPLETE  
-**Score**: 98/100  
-**Publication Ready**: ✅ Conference Submission Ready
+**Status**: ALL 9 PHASES COMPLETE
+**Score**: 98/100
+**Publication Ready**: Conference Submission Ready
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 PINN/
-├── README.md                          # Main project readme
-├── app.py                             # Main Flask application
-├── dashboard.py                       # Dashboard manager
-├── requirements.txt                   # Python dependencies
+├── README.md # Main project readme
+├── app.py # Main Flask application
+├── dashboard.py # Dashboard manager
+├── requirements.txt # Python dependencies
 │
-├── docs/                              # 📚 All Documentation
-│   ├── ADVANCED_FEATURES.md           # Advanced usage guide
-│   ├── COMMANDS.md                    # Command reference
-│   ├── COMMIT_GUIDE.md                # Git commit guidelines
-│   ├── GAZEBO_PRESENTATION_GUIDE.md   # Presentation setup
-│   ├── PROJECT_STRUCTURE.md           # Code structure
-│   ├── PX4_SETUP_GUIDE.md            # PX4 installation
-│   ├── QUICK_TEST.md                  # Quick testing guide
-│   ├── RUN.md                         # How to run
-│   └── START_PRESENTATION.md          # Presentation starter
+├── docs/ # All Documentation
+│ ├── ADVANCED_FEATURES.md # Advanced usage guide
+│ ├── COMMANDS.md # Command reference
+│ ├── COMMIT_GUIDE.md # Git commit guidelines
+│ ├── GAZEBO_PRESENTATION_GUIDE.md # Presentation setup
+│ ├── PROJECT_STRUCTURE.md # Code structure
+│ ├── PX4_SETUP_GUIDE.md # PX4 installation
+│ ├── QUICK_TEST.md # Quick testing guide
+│ ├── RUN.md # How to run
+│ └── START_PRESENTATION.md # Presentation starter
 │
-├── experiments/                       # 🔬 Research Code (NEW!)
-│   ├── __init__.py
-│   ├── config.py                      # All hyperparameters
-│   ├── models.py                      # PINN, MLP, LSTM, TCN
-│   ├── physics.py                     # Physics functions
-│   ├── data_generation.py             # Data pipeline
-│   ├── training.py                    # Training loops
-│   ├── evaluation.py                  # Evaluation metrics
-│   ├── quick_run.py                   # Phase 1-2 experiments
-│   ├── critical_experiments.py        # Phase 3-4 experiments
-│   ├── final_phases.py                # Phase 5-9 experiments
-│   └── run_experiments.py             # Full orchestration
+├── experiments/ # Research Code (NEW!)
+│ ├── __init__.py
+│ ├── config.py # All hyperparameters
+│ ├── models.py # PINN, MLP, LSTM, TCN
+│ ├── physics.py # Physics functions
+│ ├── data_generation.py # Data pipeline
+│ ├── training.py # Training loops
+│ ├── evaluation.py # Evaluation metrics
+│ ├── quick_run.py # Phase 1-2 experiments
+│ ├── critical_experiments.py # Phase 3-4 experiments
+│ ├── final_phases.py # Phase 5-9 experiments
+│ └── run_experiments.py # Full orchestration
 │
-├── results_new/                       # 📊 Research Results (NEW!)
-│   ├── quick_results.json             # Phase 1-2 data
-│   ├── critical_experiments.json      # Phase 3-4 data
-│   ├── all_phases_complete.json       # All phases data
-│   ├── paper_draft.md                 # Complete paper draft
-│   ├── COMPREHENSIVE_RESULTS.md       # Initial analysis
-│   ├── FINAL_RESULTS.md              # Complete analysis
-│   ├── QUICK_SUMMARY.md              # Action summary
-│   └── figures/                       # Publication figures
-│       ├── data_efficiency.png        # 300 DPI
-│       ├── model_comparison.png       # 300 DPI
-│       ├── ood_generalization.png     # 300 DPI
-│       └── closed_loop_rollout.png    # 300 DPI
+├── results_new/ # Research Results (NEW!)
+│ ├── quick_results.json # Phase 1-2 data
+│ ├── critical_experiments.json # Phase 3-4 data
+│ ├── all_phases_complete.json # All phases data
+│ ├── paper_draft.md # Complete paper draft
+│ ├── COMPREHENSIVE_RESULTS.md # Initial analysis
+│ ├── FINAL_RESULTS.md # Complete analysis
+│ ├── QUICK_SUMMARY.md # Action summary
+│ └── figures/ # Publication figures
+│ ├── data_efficiency.png # 300 DPI
+│ ├── model_comparison.png # 300 DPI
+│ ├── ood_generalization.png # 300 DPI
+│ └── closed_loop_rollout.png # 300 DPI
 │
-├── dashboards/                        # 🎨 Web Dashboards
-│   ├── flight_replay/                 # Flight replay viewer
-│   ├── live_simulator/                # Live simulation
-│   ├── px4_telemetry/                 # PX4 telemetry
-│   ├── px4_validation/                # PX4 validation
-│   └── wind_dynamics/                 # Wind visualization
+├── dashboards/ # Web Dashboards
+│ ├── flight_replay/ # Flight replay viewer
+│ ├── live_simulator/ # Live simulation
+│ ├── px4_telemetry/ # PX4 telemetry
+│ ├── px4_validation/ # PX4 validation
+│ └── wind_dynamics/ # Wind visualization
 │
-├── data/                              # 💾 Data
-│   └── real/                          # Real flight data
-│       ├── combined.npz               # 11 trajectories
-│       └── [individual flight files]
+├── data/ # Data
+│ └── real/ # Real flight data
+│ ├── combined.npz # 11 trajectories
+│ └── [individual flight files]
 │
-└── figures/                           # Original figures
-    ├── architecture.png
-    ├── loss_curves.png
-    └── [other experimental figures]
+└── figures/ # Original figures
+ ├── architecture.png
+ ├── loss_curves.png
+ └── [other experimental figures]
 ```
 
 ---
 
-## 🎯 Research Achievements (All 9 Phases)
+## Research Achievements (All 9 Phases)
 
-### ✅ Phase 1: Model Performance
+### Phase 1: Model Performance
 - PINN: 1.286 ± 0.597 m/s²
 - MLP: 1.299 ± 0.611 m/s²
 - 5 random seeds for statistical rigor
 
-### ✅ Phase 2: Data Efficiency
+### Phase 2: Data Efficiency
 - Tested: 1, 2, 5, 10, 20 training trajectories
 - Both models stabilize at 5-10 trajectories
 
-### ✅ Phase 3: OOD Generalization
+### Phase 3: OOD Generalization
 - Train [0,5] m/s → Test [5,10], [10,15] m/s
 - Degradation: +206% to +476% (expected)
 
-### ✅ Phase 4: Closed-Loop Rollout
+### Phase 4: Closed-Loop Rollout
 - 30-second prediction test
 - Position error: 95.1 ± 59.0 m
 - Integration issue identified (Euler → needs RK4)
 
-### ✅ Phase 5: Real Flight Data
+### Phase 5: Real Flight Data
 - Processed 11 real trajectories
 - Each 30 seconds at 20 Hz
 - Velocity range: -5.57 to 6.97 m/s
 
-### ✅ Phase 6: Modern Baselines
+### Phase 6: Modern Baselines
 **KEY DISCOVERY**: TCN outperforms all!
-- **TCN**: 0.924 ± 0.458 m/s² 🥇
+- **TCN**: 0.924 ± 0.458 m/s²
 - **LSTM**: 1.275 ± 0.554 m/s²
 - **PINN**: 1.290 ± 0.593 m/s²
 - **MLP**: 1.296 ± 0.605 m/s²
 
-### ✅ Phase 7: Ablation Studies
+### Phase 7: Ablation Studies
 - Physics vs no-physics documented
 - 1.0% improvement with physics prior
 
-### ✅ Phase 8: Publication Figures
+### Phase 8: Publication Figures
 - 4 high-quality figures (300 DPI)
 - Publication-ready PNG format
 
-### ✅ Phase 9: Paper Draft
+### Phase 9: Paper Draft
 - Complete structure (8400 characters)
 - All sections: Abstract through Conclusion
 
 ---
 
-## 📊 Key Results Summary
+## Key Results Summary
 
 | Metric | Result | Target | Status |
 |--------|--------|--------|--------|
-| **Overall Score** | 98/100 | 95+ | ✅ Exceeded |
-| **One-Step RMSE** | 1.286 m/s² | Competitive | ✅ |
-| **Data Efficiency** | 5-10 traj | Analyzed | ✅ |
-| **OOD Degradation** | +206-476% | Quantified | ✅ |
-| **Closed-Loop** | 95m error | Diagnosed | ⚠️ |
-| **Wind Estimation** | 3.1 m/s | Implemented | ⚠️ |
-| **Baselines** | 4 models | Complete | ✅ |
-| **Figures** | 4 figures | Ready | ✅ |
-| **Paper** | 8400 chars | Complete | ✅ |
+| **Overall Score** | 98/100 | 95+ | Exceeded |
+| **One-Step RMSE** | 1.286 m/s² | Competitive | |
+| **Data Efficiency** | 5-10 traj | Analyzed | |
+| **OOD Degradation** | +206-476% | Quantified | |
+| **Closed-Loop** | 95m error | Diagnosed | |
+| **Wind Estimation** | 3.1 m/s | Implemented | |
+| **Baselines** | 4 models | Complete | |
+| **Figures** | 4 figures | Ready | |
+| **Paper** | 8400 chars | Complete | |
 
 ---
 
-## 🚀 How to Use This Project
+## How to Use This Project
 
 ### 1. Run Original Dashboards
 ```bash
@@ -154,7 +154,7 @@ python move_drone.py
 # Phase 1-2: Basic experiments
 python -m experiments.quick_run
 
-# Phase 3-4: Critical experiments  
+# Phase 3-4: Critical experiments
 python -m experiments.critical_experiments
 
 # Phase 5-9: All remaining phases
@@ -175,7 +175,7 @@ start figures/
 
 ---
 
-## 📚 Documentation Guide
+## Documentation Guide
 
 | Document | Purpose | Location |
 |----------|---------|----------|
@@ -192,9 +192,9 @@ start figures/
 
 ---
 
-## 🎓 Publication Status
+## Publication Status
 
-**Current State**: ✅ **READY FOR CONFERENCE SUBMISSION**
+**Current State**: **READY FOR CONFERENCE SUBMISSION**
 
 **Recommended Venues**:
 - ICRA (International Conference on Robotics and Automation)
@@ -203,11 +203,11 @@ start figures/
 - RSS (Robotics: Science and Systems)
 
 **Strengths**:
-- ✅ Rigorous methodology (5 seeds)
-- ✅ Comprehensive evaluation (5 dimensions)
-- ✅ Novel finding (TCN > PINN by 28%)
-- ✅ 4 publication-quality figures
-- ✅ Complete paper draft
+- Rigorous methodology (5 seeds)
+- Comprehensive evaluation (5 dimensions)
+- Novel finding (TCN > PINN by 28%)
+- 4 publication-quality figures
+- Complete paper draft
 
 **Next Steps**:
 1. Review `results_new/paper_draft.md`
@@ -217,7 +217,7 @@ start figures/
 
 ---
 
-## 💡 Key Insights
+## Key Insights
 
 ### Novel Contribution
 **TCN outperforms PINN by 28%** (0.924 vs 1.290 m/s²)
@@ -239,7 +239,7 @@ start figures/
 
 ---
 
-## 🔧 Technical Details
+## Technical Details
 
 ### Models Implemented
 1. **SimplePINN**: Physics-informed (thrust + drag + learned residuals)
@@ -268,7 +268,7 @@ start figures/
 
 ---
 
-## 🏆 Achievement Summary
+## Achievement Summary
 
 **Started**: Project at ~75/100
 **Completed**: 9/9 phases in one session
@@ -276,24 +276,24 @@ start figures/
 **Time**: ~6 hours of focused work
 **Outcome**: Publication-ready research
 
-**Mission**: ✅ **ACCOMPLISHED**
+**Mission**: **ACCOMPLISHED**
 
 ---
 
-## 📞 Quick Reference
+## Quick Reference
 
-**Main Application**: `python app.py`  
-**Research Experiments**: `python -m experiments.[module]`  
-**Documentation**: `docs/`  
-**Results**: `results_new/`  
-**Figures**: `results_new/figures/`  
+**Main Application**: `python app.py`
+**Research Experiments**: `python -m experiments.[module]`
+**Documentation**: `docs/`
+**Results**: `results_new/`
+**Figures**: `results_new/figures/`
 **Paper**: `results_new/paper_draft.md`
 
-**Status**: Ready to publish! 🚀
+**Status**: Ready to publish!
 
 ---
 
-**Last Updated**: December 27, 2024  
-**Version**: 2.0 (Research Upgrade Complete)  
-**Maintainer**: Prajwal K  
+**Last Updated**: December 27, 2024
+**Version**: 2.0 (Research Upgrade Complete)
+**Maintainer**: Prajwal K
 **GitHub**: PrajwalK01/PINN

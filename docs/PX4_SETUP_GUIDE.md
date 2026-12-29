@@ -1,12 +1,12 @@
-# 🚁 PX4 + PINN Validation - Complete Startup Guide
+# PX4 + PINN Validation - Complete Startup Guide
 
 ## Overview
 
 You'll connect your FlightLab dashboard to a **real PX4 autopilot simulator** running in Ubuntu/WSL2. This lets you:
-- ✅ See your **PINN neural network** estimate wind in real-time
-- ✅ Compare PINN vs Classical observer vs PX4 ground truth
-- ✅ Test with realistic flight dynamics (Gazebo or SIH)
-- ✅ Record flight logs for replay analysis
+- See your **PINN neural network** estimate wind in real-time
+- Compare PINN vs Classical observer vs PX4 ground truth
+- Test with realistic flight dynamics (Gazebo or SIH)
+- Record flight logs for replay analysis
 
 ---
 
@@ -14,24 +14,24 @@ You'll connect your FlightLab dashboard to a **real PX4 autopilot simulator** ru
 
 ```
 ┌─────────────────────────────────────────────┐
-│   Windows (FlightLab Dashboard)             │
-│   http://127.0.0.1:5000                     │
-│   ├─ Live Simulator (Python simulation)     │
-│   ├─ PX4 Telemetry (Real MAVLink)          │
-│   └─ PX4 Validation (PINN comparison)       │
-│                                              │
-│   Listening on: 172.30.0.1:14540           │
+│ Windows (FlightLab Dashboard) │
+│ http://127.0.0.1:5000 │
+│ ├─ Live Simulator (Python simulation) │
+│ ├─ PX4 Telemetry (Real MAVLink) │
+│ └─ PX4 Validation (PINN comparison) │
+│ │
+│ Listening on: 172.30.0.1:14540 │
 └──────────────┬──────────────────────────────┘
-               │ UDP MAVLink
-               │ (WIND_COV, POSITION, etc.)
-               │
+ │ UDP MAVLink
+ │ (WIND_COV, POSITION, etc.)
+ │
 ┌──────────────▼──────────────────────────────┐
-│   Ubuntu / WSL2 (PX4 Simulator)             │
-│   ├─ PX4 Autopilot (SITL)                  │
-│   ├─ Gazebo (3D physics) OR                │
-│   └─ SIH (Lightweight simulator)            │
-│                                              │
-│   Wind: 3.0 m/s North, 1.5 m/s East        │
+│ Ubuntu / WSL2 (PX4 Simulator) │
+│ ├─ PX4 Autopilot (SITL) │
+│ ├─ Gazebo (3D physics) OR │
+│ └─ SIH (Lightweight simulator) │
+│ │
+│ Wind: 3.0 m/s North, 1.5 m/s East │
 └─────────────────────────────────────────────┘
 ```
 
@@ -39,7 +39,7 @@ You'll connect your FlightLab dashboard to a **real PX4 autopilot simulator** ru
 
 ## Prerequisites
 
-### ✅ Check You Have These:
+### Check You Have These:
 
 **Windows:**
 - Python 3.8+ (you have this in `pinn-env`)
@@ -50,10 +50,10 @@ You'll connect your FlightLab dashboard to a **real PX4 autopilot simulator** ru
 - Ubuntu 24.04 (run `lsb_release -a` to check)
 - PX4-Autopilot installed at `~/PX4-Autopilot`
 - Either:
-  - **SIH** (built-in, lightweight) - Recommended to start
-  - **Gazebo Classic** (optional, more realistic)
+ - **SIH** (built-in, lightweight) - Recommended to start
+ - **Gazebo Classic** (optional, more realistic)
 
-### 🔍 Quick Check
+### Quick Check
 
 ```bash
 # In Ubuntu terminal:
@@ -70,7 +70,7 @@ which gazebo
 
 ### 🪟 STEP 1: Start FlightLab Dashboard (Windows)
 
-**✅ ALREADY RUNNING!** Your dashboard is live at http://127.0.0.1:5000
+** ALREADY RUNNING!** Your dashboard is live at http://127.0.0.1:5000
 
 If you need to restart it:
 
@@ -79,17 +79,17 @@ cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
 python app.py
 ```
 
-**✅ Expected Output:**
+** Expected Output:**
 ```
-✓ PINN model loaded from results/pinn_model.pt
-  Trained on 20 trajectories
-  Window size: 10
-✓ PINN model loaded successfully from [...]/results/pinn_model.pt
-  FlightLab running at  http://127.0.0.1:5000
+ PINN model loaded from results/pinn_model.pt
+ Trained on 20 trajectories
+ Window size: 10
+ PINN model loaded successfully from [...]/results/pinn_model.pt
+ FlightLab running at http://127.0.0.1:5000
  * Running on http://127.0.0.1:5000
 ```
 
-**🌐 Test:** Open http://127.0.0.1:5000 — you should see the FlightLab home page
+** Test:** Open http://127.0.0.1:5000 — you should see the FlightLab home page
 
 ---
 
@@ -112,7 +112,7 @@ Look for **"Ethernet adapter vEthernet (WSL)"** or **"WiFi"** section, find the 
 **Example output:**
 ```
 Ethernet adapter vEthernet (WSL):
-   IPv4 Address. . . . . . . . . . . : 172.30.0.1
+ IPv4 Address. . . . . . . . . . . : 172.30.0.1
 ```
 
 **Start wind injection with YOUR IP:**
@@ -122,25 +122,25 @@ cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
 python inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
 ```
 
-**⚠️ IMPORTANT:** Replace `172.30.0.1` with YOUR actual gateway IP from ipconfig!
+** IMPORTANT:** Replace `172.30.0.1` with YOUR actual gateway IP from ipconfig!
 
-**✅ Expected Output:**
+** Expected Output:**
 ```
 Injecting WIND_COV -> N=3.0 E=1.5 U=0.0 m/s
 Sending to 172.30.0.1:14540 at 5.0 Hz
 Sending heartbeats first...
 Now injecting wind data. Press Ctrl+C to stop.
 
-  25 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
-  50 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
-  75 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
+ 25 wind packets sent wind=(3.0, 1.5, 0.0) m/s
+ 50 wind packets sent wind=(3.0, 1.5, 0.0) m/s
+ 75 wind packets sent wind=(3.0, 1.5, 0.0) m/s
 ```
 
 **Keep this running!** Don't close this window.
 
 ---
 
-### 🐧 STEP 3: Start PX4 Simulator (Ubuntu / WSL2)
+### STEP 3: Start PX4 Simulator (Ubuntu / WSL2)
 
 **Open Ubuntu Terminal (or WSL2):**
 
@@ -159,18 +159,18 @@ cd ~/PX4-Autopilot
 make px4_sitl sihsim_quadx
 ```
 
-**✅ Expected Output:**
+** Expected Output:**
 ```
-______  __   __    ___
-| ___ \ \ \ / /   /   |
-| |_/ /  \ V /   / /| |
-|  __/   /   \  / /_| |
-| |     / /^\ \ \___  |
-\_|     \/   \/     |_/
+______ __ __ ___
+| ___ \ \ \ / / / |
+| |_/ / \ V / / /| |
+| __/ / \ / /_| |
+| | / /^\ \ \___ |
+\_| \/ \/ |_/
 
 px4 starting.
 
-INFO  [simulator_sih] Simulation loop with 250 Hz
+INFO [simulator_sih] Simulation loop with 250 Hz
 pxh>
 ```
 
@@ -178,7 +178,7 @@ pxh>
 
 ---
 
-### 🐧 STEP 4: Configure PX4 (In pxh> console)
+### STEP 4: Configure PX4 (In pxh> console)
 
 **IMPORTANT:** First, find your Windows IP from Ubuntu side:
 
@@ -204,7 +204,7 @@ commander arm --force
 commander takeoff
 ```
 
-**⚠️ REPLACE `172.30.0.1`** with YOUR Windows IP from the `ip route` command above!
+** REPLACE `172.30.0.1`** with YOUR Windows IP from the `ip route` command above!
 
 **What this does:**
 - Sets simulated wind (3 m/s North, 1.5 m/s East)
@@ -213,7 +213,7 @@ commander takeoff
 - Streams wind, position, attitude at high rate
 - Arms motors and takes off to 2.5m altitude
 
-**✅ Expected Output:**
+** Expected Output:**
 ```
 pxh> param set SIH_WIND_N 3.0
 pxh> param set SIH_WIND_E 1.5
@@ -222,38 +222,38 @@ pxh> param set COM_ARM_MAG_ANG -1
 pxh> param save
 Parameters saved
 pxh> mavlink start -u 14551 -o 14540 -t 172.30.0.1 -m onboard
-INFO  [mavlink] mode: Onboard, data rate: 4000000 B/s on udp port 14551 remote port 14540
+INFO [mavlink] mode: Onboard, data rate: 4000000 B/s on udp port 14551 remote port 14540
 pxh> mavlink stream -u 14551 -s WIND_COV -r 10
 pxh> mavlink stream -u 14551 -s LOCAL_POSITION_NED -r 50
 pxh> mavlink stream -u 14551 -s ATTITUDE -r 50
 pxh> commander arm --force
-INFO  [commander] Armed by user command
+INFO [commander] Armed by user command
 pxh> commander takeoff
-INFO  [commander] Taking off
+INFO [commander] Taking off
 ```
 
 The drone should arm and lift off!
 
 ---
 
-### 🌐 STEP 5: Connect Dashboard to PX4
+### STEP 5: Connect Dashboard to PX4
 
 **Open your browser → http://127.0.0.1:5000/px4**
 
 1. Set connection parameters:
-   - **Local bind IPv4:** `172.30.0.1` (your Windows gateway IP)
-   - **UDP port:** `14540`
+ - **Local bind IPv4:** `172.30.0.1` (your Windows gateway IP)
+ - **UDP port:** `14540`
 
 2. Click the **"Listen for PX4"** button (it will turn green and say "Stop Listener")
 
 3. Wait 2-5 seconds
 
-4. **✅ Success indicators:**
-   - Top right shows green dot **"Connected · PX4"**
-   - Position section shows real values (not `--`)
-   - Velocity updating
-   - Attitude (roll, pitch, yaw) changing
-   - Wind chart shows (3.0, 1.5, 0.0) m/s
+4. ** Success indicators:**
+ - Top right shows green dot **"Connected · PX4"**
+ - Position section shows real values (not `--`)
+ - Velocity updating
+ - Attitude (roll, pitch, yaw) changing
+ - Wind chart shows (3.0, 1.5, 0.0) m/s
 
 **What you should see:**
 ```
@@ -263,52 +263,52 @@ Attitude: Roll=0.5° Pitch=-1.2° Yaw=89.3°
 Wind: N=3.00 E=1.50 U=0.00 m/s
 ```
 
-**❌ If still "Waiting for PX4":**
+** If still "Waiting for PX4":**
 - Check inject_wind.py is running (PowerShell Window #2)
 - Verify PX4 sent `mavlink start` command (look for "INFO [mavlink]" message)
 - Confirm IP address matches in all three places:
-  - inject_wind.py `--host 172.x.x.x`
-  - PX4 `mavlink start -t 172.x.x.x`
-  - Dashboard "Local bind IPv4: 172.x.x.x"
+ - inject_wind.py `--host 172.x.x.x`
+ - PX4 `mavlink start -t 172.x.x.x`
+ - Dashboard "Local bind IPv4: 172.x.x.x"
 - Check Windows Firewall isn't blocking UDP port 14540
 
 ---
 
-### 🧠 STEP 6: Open PX4 Validation Dashboard
+### STEP 6: Open PX4 Validation Dashboard
 
 **Open NEW browser tab → http://127.0.0.1:5000/px4-validation**
 
 You'll see the **PX4 Validation Dashboard** with three main sections:
 
-#### 📊 **1. Live Wind Comparison Charts**
+#### **1. Live Wind Comparison Charts**
 
 Three colored lines on each chart (X, Y, Z axes):
-- **🟦 Blue Line**: PX4 Ground Truth (from inject_wind.py)
-  - Should be steady at: X=3.0, Y=1.5, Z=0.0 m/s
-- **🟥 Red Line**: PINN Neural Network Estimate
-  - Tracks blue line with small error
-- **🟩 Green Line**: Classical Observer Estimate
-  - Also tracks blue line, may be noisier
+- ** Blue Line**: PX4 Ground Truth (from inject_wind.py)
+ - Should be steady at: X=3.0, Y=1.5, Z=0.0 m/s
+- ** Red Line**: PINN Neural Network Estimate
+ - Tracks blue line with small error
+- ** Green Line**: Classical Observer Estimate
+ - Also tracks blue line, may be noisier
 
-#### 🎛️ **2. Control Panel (Top Right)**
+#### ️ **2. Control Panel (Top Right)**
 
-- **Record Data** toggle: 
-  - OFF: Dashboard just displays but doesn't save
-  - **ON: Turn this ON to start comparison!**
-- **Use PINN** toggle: 
-  - ON: Use neural network
-  - OFF: Only classical observer (for comparison)
+- **Record Data** toggle:
+ - OFF: Dashboard just displays but doesn't save
+ - **ON: Turn this ON to start comparison!**
+- **Use PINN** toggle:
+ - ON: Use neural network
+ - OFF: Only classical observer (for comparison)
 - **Reset** button: Clear all recorded data and restart
 
-#### 📈 **3. Statistics Panel (Right Side)**
+#### **3. Statistics Panel (Right Side)**
 
 Shows real-time metrics:
 
 ```
 PINN Estimate
-├─ Wind X: 2.98 m/s  (should be close to 3.0)
-├─ Wind Y: 1.52 m/s  (should be close to 1.5)
-└─ Wind Z: 0.03 m/s  (should be close to 0.0)
+├─ Wind X: 2.98 m/s (should be close to 3.0)
+├─ Wind Y: 1.52 m/s (should be close to 1.5)
+└─ Wind Z: 0.03 m/s (should be close to 0.0)
 
 Classical Estimate
 ├─ Wind X: 3.12 m/s
@@ -316,28 +316,28 @@ Classical Estimate
 └─ Wind Z: -0.05 m/s
 
 Performance
-├─ PINN RMSE: 0.08 m/s     (lower is better)
+├─ PINN RMSE: 0.08 m/s (lower is better)
 ├─ Classical RMSE: 0.15 m/s
-├─ Samples: 142            (data points recorded)
-└─ PINN Latency: 2.3 ms    (inference speed)
+├─ Samples: 142 (data points recorded)
+└─ PINN Latency: 2.3 ms (inference speed)
 ```
 
 ---
 
 ## What You Should See (Success Indicators)
 
-### ✅ Everything Working Correctly:
+### Everything Working Correctly:
 
 **PowerShell Window #2 (inject_wind.py):**
 ```
-  150 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
-  175 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
+ 150 wind packets sent wind=(3.0, 1.5, 0.0) m/s
+ 175 wind packets sent wind=(3.0, 1.5, 0.0) m/s
 ```
 
 **Ubuntu Terminal (PX4):**
 ```
-pxh> INFO  [simulator_sih] Position: (0.05, -0.02, -2.48)
-INFO  [commander] ARMED by command
+pxh> INFO [simulator_sih] Position: (0.05, -0.02, -2.48)
+INFO [commander] ARMED by command
 ```
 
 **Browser - PX4 Telemetry Page:**
@@ -357,33 +357,33 @@ INFO  [commander] ARMED by command
 
 ## Understanding the Results
 
-### 🧠 How PINN Estimates Wind
+### How PINN Estimates Wind
 
 Your PINN model is a neural network that learned physics from training data.
 
 **What PINN receives every 0.1 seconds:**
 ```
 State (12 values):
-├─ Position: [x, y, z]           GPS/INS
-├─ Velocity: [vx, vy, vz]        GPS/INS
-├─ Euler angles: [φ, θ, ψ]       IMU
-└─ Angular rates: [p, q, r]      IMU
+├─ Position: [x, y, z] GPS/INS
+├─ Velocity: [vx, vy, vz] GPS/INS
+├─ Euler angles: [φ, θ, ψ] IMU
+└─ Angular rates: [p, q, r] IMU
 
 Control (4 values):
-└─ Motor commands: [T, τx, τy, τz]  Throttle + torques
+└─ Motor commands: [T, τx, τy, τz] Throttle + torques
 ```
 
 **What PINN outputs:**
 ```
 Prediction (6 values):
-├─ Acceleration: [ax, ay, az]    (not used here)
-└─ Wind: [wx, wy, wz]            ← This is what we want!
+├─ Acceleration: [ax, ay, az] (not used here)
+└─ Wind: [wx, wy, wz] ← This is what we want!
 ```
 
 The neural network learned:
 > *"If I see position P, velocity V, attitude A, and control C, the wind must be W to cause this motion"*
 
-### 📐 Classical Observer (Comparison Baseline)
+### Classical Observer (Comparison Baseline)
 
 Uses Newton's second law + drag:
 
@@ -392,10 +392,10 @@ Uses Newton's second law + drag:
 wind_estimate = velocity + (measured_accel - commanded_accel) / drag_coefficient
 ```
 
-**Pros:** Fast, no training needed  
+**Pros:** Fast, no training needed
 **Cons:** Assumes constant drag, sensitive to noise
 
-### 📊 Ground Truth (What We're Comparing Against)
+### Ground Truth (What We're Comparing Against)
 
 Comes from two sources:
 1. **inject_wind.py**: Sends (3.0, 1.5, 0.0) m/s to dashboard
@@ -407,7 +407,7 @@ These should match! The dashboard compares PINN & Classical against this truth.
 
 ## Experiments to Try
 
-### 🔬 1. Wind Step Change
+### 1. Wind Step Change
 
 Test how fast PINN adapts to sudden wind changes.
 
@@ -431,7 +431,7 @@ param set SIH_WIND_E 2.5
 
 ---
 
-### 🔬 2. Gusty Conditions
+### 2. Gusty Conditions
 
 Add random turbulence:
 
@@ -444,7 +444,7 @@ Wind will randomly vary ±1 m/s. Watch which estimator handles noise better!
 
 ---
 
-### 🔬 3. Flight Maneuvers
+### 3. Flight Maneuvers
 
 Make the drone move while estimating wind.
 
@@ -462,7 +462,7 @@ Does wind estimation stay accurate during motion?
 
 ---
 
-### 🔬 4. No PINN Comparison
+### 4. No PINN Comparison
 
 Test classical-only performance.
 
@@ -477,7 +477,7 @@ Compare RMSE with PINN enabled vs disabled.
 
 ## Troubleshooting
 
-### ❌ "PINN model not found"
+### "PINN model not found"
 
 **Problem:** Dashboard can't find `results/pinn_model.pt`
 
@@ -492,60 +492,60 @@ python pinn_quadrotor.py
 
 ---
 
-### ❌ "Waiting for PX4..." (Dashboard never connects)
+### "Waiting for PX4..." (Dashboard never connects)
 
 **Problem:** MAVLink packets not reaching Windows from Ubuntu
 
 **Checklist:**
 
 1. **Verify inject_wind.py is running:**
-   ```
-   Should see: "X wind packets sent" incrementing
-   ```
+ ```
+ Should see: "X wind packets sent" incrementing
+ ```
 
 2. **Check IP address in ALL three places match:**
-   
-   **Windows (find your IP):**
-   ```powershell
-   ipconfig | findstr /C:"IPv4"
-   ```
-   
-   **inject_wind.py:**
-   ```powershell
-   --host 172.30.0.1  ← Should match your IP
-   ```
-   
-   **PX4 pxh>:**
-   ```bash
-   mavlink status
-   # Look for: "transport protocol: UDP (172.30.0.1:14540)"
-   ```
-   
-   **Dashboard:**
-   ```
-   Local bind IPv4: 172.30.0.1  ← Should match
-   ```
+
+ **Windows (find your IP):**
+ ```powershell
+ ipconfig | findstr /C:"IPv4"
+ ```
+
+ **inject_wind.py:**
+ ```powershell
+ --host 172.30.0.1 ← Should match your IP
+ ```
+
+ **PX4 pxh>:**
+ ```bash
+ mavlink status
+ # Look for: "transport protocol: UDP (172.30.0.1:14540)"
+ ```
+
+ **Dashboard:**
+ ```
+ Local bind IPv4: 172.30.0.1 ← Should match
+ ```
 
 3. **Windows Firewall:**
-   ```powershell
-   # Temporarily disable to test:
-   netsh advfirewall set allprofiles state off
-   
-   # Re-enable after:
-   netsh advfirewall set allprofiles state on
-   ```
+ ```powershell
+ # Temporarily disable to test:
+ netsh advfirewall set allprofiles state off
+
+ # Re-enable after:
+ netsh advfirewall set allprofiles state on
+ ```
 
 4. **Restart MAVLink in PX4:**
-   ```bash
-   # In pxh>
-   mavlink stop -u 14551
-   mavlink start -u 14551 -o 14540 -t 172.30.0.1 -m onboard
-   mavlink stream -u 14551 -s WIND_COV -r 10
-   ```
+ ```bash
+ # In pxh>
+ mavlink stop -u 14551
+ mavlink start -u 14551 -o 14540 -t 172.30.0.1 -m onboard
+ mavlink stream -u 14551 -s WIND_COV -r 10
+ ```
 
 ---
 
-### ❌ "PX4 Validation shows `--` or no data"
+### "PX4 Validation shows `--` or no data"
 
 **Problem:** Dashboard connected but validation not updating
 
@@ -556,23 +556,23 @@ python pinn_quadrotor.py
 2. **Wait 10-15 seconds** for data to accumulate
 
 3. **Check PX4 Telemetry page first:**
-   - Go to http://127.0.0.1:5000/px4
-   - Verify "Connected · PX4" (green)
-   - Wind should show (3.0, 1.5, 0.0)
-   
-   If telemetry page works but validation doesn't:
-   - Refresh validation page (F5)
-   - Click Reset button
-   - Toggle Record Data OFF then ON
+ - Go to http://127.0.0.1:5000/px4
+ - Verify "Connected · PX4" (green)
+ - Wind should show (3.0, 1.5, 0.0)
+
+ If telemetry page works but validation doesn't:
+ - Refresh validation page (F5)
+ - Click Reset button
+ - Toggle Record Data OFF then ON
 
 4. **Check browser console:**
-   - Press F12 in browser
-   - Look for errors in Console tab
-   - Any red errors? Share them for debugging
+ - Press F12 in browser
+ - Look for errors in Console tab
+ - Any red errors? Share them for debugging
 
 ---
 
-### ❌ PX4 won't ARM
+### PX4 won't ARM
 
 **Problem:** `commander arm --force` fails
 
@@ -601,7 +601,7 @@ commander status
 
 ---
 
-### ❌ No wind telemetry / WIND_COV missing
+### No wind telemetry / WIND_COV missing
 
 **Problem:** Dashboard shows "PX4 has not reported WIND_COV"
 
@@ -631,35 +631,35 @@ mavlink status
 
 ---
 
-### ❌ PINN estimates are way off (RMSE > 2.0 m/s)
+### PINN estimates are way off (RMSE > 2.0 m/s)
 
 **Problem:** PINN not trained properly or wrong model loaded
 
 **Checklist:**
 
 1. **Model trained correctly?**
-   ```powershell
-   # Check training log:
-   cat results\results.json
-   # Look for: "train_loss": 0.001  (should be < 0.01)
-   ```
+ ```powershell
+ # Check training log:
+ cat results\results.json
+ # Look for: "train_loss": 0.001 (should be < 0.01)
+ ```
 
 2. **Model dimensions match?**
-   - PINN expects 10-step history (K=10)
-   - If you changed training, may need to retrain
+ - PINN expects 10-step history (K=10)
+ - If you changed training, may need to retrain
 
 3. **Retrain from scratch:**
-   ```powershell
-   # Backup old model:
-   move results\pinn_model.pt results\pinn_model_old.pt
-   
-   # Train new:
-   python pinn_quadrotor.py --epochs 500
-   ```
+ ```powershell
+ # Backup old model:
+ move results\pinn_model.pt results\pinn_model_old.pt
+
+ # Train new:
+ python pinn_quadrotor.py --epochs 500
+ ```
 
 ---
 
-### ❌ Dashboard crashes / Python errors
+### Dashboard crashes / Python errors
 
 **Problem:** Server throws exception
 
@@ -700,7 +700,7 @@ cd ~/PX4-Autopilot
 
 # Apply FlightLab wind configuration
 git apply --ignore-space-change --ignore-whitespace \
-  ~/PINN_project_package/simulation/px4/flightlab-windy.patch
+ ~/PINN_project_package/simulation/px4/flightlab-windy.patch
 ```
 
 This patches the Gazebo model to include 1.5 m/s steady wind.
@@ -761,21 +761,21 @@ Get-Process python | Stop-Process -Force
 **Ubuntu:**
 ```bash
 pkill -f px4
-killall gzserver gzclient  # If using Gazebo
+killall gzserver gzclient # If using Gazebo
 ```
 
 ---
 
 ## Next Steps & Advanced Usage
 
-### 📊 Export Data for Analysis
+### Export Data for Analysis
 
 **On PX4 Validation page:**
 1. Let recording run for 2-3 minutes
 2. Click **"Export CSV"** button (if implemented)
 3. Analyze in Excel/MATLAB/Python
 
-### 🔬 Train PINN on Real PX4 Flights
+### Train PINN on Real PX4 Flights
 
 Collect diverse flight data:
 
@@ -791,7 +791,7 @@ cp [latest].ulg /mnt/c/Users/Prajwal\ K/OneDrive/Desktop/
 
 Then retrain PINN with real data!
 
-### 📈 Compare Multiple Models
+### Compare Multiple Models
 
 Train different PINN architectures:
 - Vary hidden layer size (h=64, 128, 256)
@@ -806,14 +806,14 @@ Compare all in PX4 Validation dashboard.
 
 **You now have a complete research testbed!**
 
-✅ Real-time PX4 simulator connection  
-✅ Live PINN neural network wind estimation  
-✅ Ground truth comparison dashboard  
-✅ Classical observer baseline  
-✅ Flight data recording  
-✅ Multiple wind conditions testing  
+ Real-time PX4 simulator connection
+ Live PINN neural network wind estimation
+ Ground truth comparison dashboard
+ Classical observer baseline
+ Flight data recording
+ Multiple wind conditions testing
 
-This is the same setup used in **published research papers** for validating learning-based estimators! 🎉
+This is the same setup used in **published research papers** for validating learning-based estimators!
 
 **Your PINN is now running against a real autopilot in real-time!**
 
@@ -852,4 +852,4 @@ param set SIH_WIND_N 3.0; param set SIH_WIND_E 1.5; param set EKF2_MAG_TYPE 5; p
 
 ---
 
-**Happy Testing! 🚁**
+**Happy Testing! **

@@ -8,7 +8,7 @@ This document covers the implementation of three advanced research features for 
 
 ---
 
-## 🎯 Feature 1: Live Gazebo PINN Integration
+## Feature 1: Live Gazebo PINN Integration
 
 ### Overview
 Real-time PINN inference on live Gazebo simulation data via MAVLink telemetry.
@@ -31,22 +31,22 @@ python gazebo_bridge.py
 ```
 
 ### Features
-- ✅ Real-time MAVLink telemetry reception
-- ✅ 10-step windowed PINN inference
-- ✅ <10ms inference latency tracking
-- ✅ Automatic data logging to JSON
-- ✅ Position, velocity, attitude, thrust tracking
-- ✅ Wind estimation comparison with PX4 EKF
+- Real-time MAVLink telemetry reception
+- 10-step windowed PINN inference
+- <10ms inference latency tracking
+- Automatic data logging to JSON
+- Position, velocity, attitude, thrust tracking
+- Wind estimation comparison with PX4 EKF
 
 ### Example Output
 
 ```
 ======================================================================
-Position: [  4.52,   2.18,  -5.01] m
-Velocity: [  1.23,  -0.45,   0.02] m/s
-Attitude: [ 12.3°,  -5.8°,  45.2°]
-Thrust:    18.45 m/s²
-Wind Est: [  1.52,   0.03,  -0.01] m/s
+Position: [ 4.52, 2.18, -5.01] m
+Velocity: [ 1.23, -0.45, 0.02] m/s
+Attitude: [ 12.3°, -5.8°, 45.2°]
+Thrust: 18.45 m/s²
+Wind Est: [ 1.52, 0.03, -0.01] m/s
 Inferences: 150, Latency: 8.34 ms
 ======================================================================
 ```
@@ -55,11 +55,11 @@ Inferences: 150, Latency: 8.34 ms
 Saved to `gazebo_pinn_log.json`:
 ```json
 {
-  "timestamp": "2024-12-08T15:30:45.123456",
-  "position": [4.52, 2.18, -5.01],
-  "velocity": [1.23, -0.45, 0.02],
-  "wind_estimate": [1.52, 0.03, -0.01],
-  "inference_latency_ms": 8.34
+ "timestamp": "2024-12-08T15:30:45.123456",
+ "position": [4.52, 2.18, -5.01],
+ "velocity": [1.23, -0.45, 0.02],
+ "wind_estimate": [1.52, 0.03, -0.01],
+ "inference_latency_ms": 8.34
 }
 ```
 
@@ -78,7 +78,7 @@ python gazebo_bridge.py --model results/pinn_model_retrained.pt
 
 ---
 
-## 🌪️ Feature 2: Advanced Turbulence Modeling
+## ️ Feature 2: Advanced Turbulence Modeling
 
 ### Overview
 Implements MIL-F-8785C Dryden and Von Kármán atmospheric turbulence models for realistic wind simulation.
@@ -98,20 +98,20 @@ python integrate_turbulence.py
 ```
 
 ### Features
-- ✅ **Dryden Model**: Classic MIL-F-8785C turbulence
-- ✅ **Von Kármán Model**: More accurate high-frequency content
-- ✅ **Intensity Scaling**: Light/moderate/severe turbulence
-- ✅ **Discrete Gusts**: 1-cosine shaped gust injection
-- ✅ **Realistic PSD**: Colored noise through shaping filters
-- ✅ **Three Components**: Longitudinal (u), lateral (v), vertical (w)
+- **Dryden Model**: Classic MIL-F-8785C turbulence
+- **Von Kármán Model**: More accurate high-frequency content
+- **Intensity Scaling**: Light/moderate/severe turbulence
+- **Discrete Gusts**: 1-cosine shaped gust injection
+- **Realistic PSD**: Colored noise through shaping filters
+- **Three Components**: Longitudinal (u), lateral (v), vertical (w)
 
 ### Turbulence Intensities
 
 | Condition | Wind Speed (knots) | σ_u (m/s) | σ_v (m/s) | σ_w (m/s) |
 |-----------|-------------------|-----------|-----------|-----------|
-| Light     | 15                | 0.77      | 0.77      | 0.77      |
-| Moderate  | 25                | 1.28      | 1.28      | 1.28      |
-| Severe    | 40                | 2.06      | 2.06      | 2.06      |
+| Light | 15 | 0.77 | 0.77 | 0.77 |
+| Moderate | 25 | 1.28 | 1.28 | 1.28 |
+| Severe | 40 | 2.06 | 2.06 | 2.06 |
 
 ### Example Usage
 
@@ -120,21 +120,21 @@ from turbulence_model import TurbulenceSimulator, TurbulenceParams
 
 # Create light turbulence at 50ft altitude
 params = TurbulenceParams(
-    wind_speed_20ft=15.0,  # knots
-    altitude_ft=50.0,
-    wingspan_m=0.65
+ wind_speed_20ft=15.0, # knots
+ altitude_ft=50.0,
+ wingspan_m=0.65
 )
 
 sim = TurbulenceSimulator('dryden', params, dt=0.01)
-sim.set_mean_wind([2.0, 0.0, 0.0])  # 2 m/s eastward
+sim.set_mean_wind([2.0, 0.0, 0.0]) # 2 m/s eastward
 
 # Inject discrete gust
 sim.inject_gust(amplitude=3.0, duration=4.0)
 
 # Step simulation
 for i in range(1000):
-    wind = sim.step()  # Returns [u, v, w] m/s
-    print(f"Wind: {wind}")
+ wind = sim.step() # Returns [u, v, w] m/s
+ print(f"Wind: {wind}")
 ```
 
 ### Integration with Dashboard
@@ -155,7 +155,7 @@ After integration:
 
 ---
 
-## 📊 Feature 3: Real Flight Data Validation
+## Feature 3: Real Flight Data Validation
 
 ### Overview
 Validate PINN on real flight data with ground-truth wind measurements.
@@ -174,10 +174,10 @@ Validate PINN on real flight data with ground-truth wind measurements.
 
 # Format: ULog, TLOG, or CSV
 flight_data = {
-    'position': [...],  # GPS coordinates
-    'velocity': [...],  # GPS velocity or differentiated position
-    'attitude': [...],  # From IMU
-    'wind_ground': [...],  # Weather station measurement
+ 'position': [...], # GPS coordinates
+ 'velocity': [...], # GPS velocity or differentiated position
+ 'attitude': [...], # From IMU
+ 'wind_ground': [...], # Weather station measurement
 }
 ```
 
@@ -192,12 +192,12 @@ flight_data = {
 # Convert GPS to local NED frame
 from pymap3d import geodetic2ned
 
-lat0, lon0, alt0 = flight_data['position'][0]  # Origin
+lat0, lon0, alt0 = flight_data['position'][0] # Origin
 
 positions_ned = []
 for lat, lon, alt in flight_data['position']:
-    n, e, d = geodetic2ned(lat, lon, alt, lat0, lon0, alt0)
-    positions_ned.append([n, e, d])
+ n, e, d = geodetic2ned(lat, lon, alt, lat0, lon0, alt0)
+ positions_ned.append([n, e, d])
 
 # Differentiate position for velocity if not available
 velocities = np.diff(positions_ned, axis=0) / dt
@@ -221,23 +221,23 @@ window_size = 10
 pinn_estimates = []
 
 for i in range(window_size, len(velocities)):
-    # Extract window
-    vel_window = velocities[i-window_size:i]
-    thrust_window = thrusts[i-window_size:i]  # From motor commands
-    att_window = attitudes[i-window_size:i]
-    
-    # Flatten to [60] features
-    features = []
-    for j in range(window_size):
-        features.extend([*vel_window[j], thrust_window[j], *att_window[j][:2]])
-    
-    # Inference
-    x = torch.tensor(features, dtype=torch.float32).unsqueeze(0)
-    with torch.no_grad():
-        output = model(x)
-    
-    wind_est = output[0, 3:].cpu().numpy()  # [3] wind components
-    pinn_estimates.append(wind_est)
+ # Extract window
+ vel_window = velocities[i-window_size:i]
+ thrust_window = thrusts[i-window_size:i] # From motor commands
+ att_window = attitudes[i-window_size:i]
+
+ # Flatten to [60] features
+ features = []
+ for j in range(window_size):
+ features.extend([*vel_window[j], thrust_window[j], *att_window[j][:2]])
+
+ # Inference
+ x = torch.tensor(features, dtype=torch.float32).unsqueeze(0)
+ with torch.no_grad():
+ output = model(x)
+
+ wind_est = output[0, 3:].cpu().numpy() # [3] wind components
+ pinn_estimates.append(wind_est)
 ```
 
 #### 4. Validation Metrics
@@ -251,10 +251,10 @@ rmse = np.sqrt(np.mean((pinn_estimates - ground_truth)**2, axis=0))
 overall_rmse = np.sqrt(np.mean((pinn_estimates - ground_truth)**2))
 
 print(f"PINN Validation RMSE:")
-print(f"  u: {rmse[0]:.3f} m/s")
-print(f"  v: {rmse[1]:.3f} m/s")
-print(f"  w: {rmse[2]:.3f} m/s")
-print(f"  Overall: {overall_rmse:.3f} m/s")
+print(f" u: {rmse[0]:.3f} m/s")
+print(f" v: {rmse[1]:.3f} m/s")
+print(f" w: {rmse[2]:.3f} m/s")
+print(f" Overall: {overall_rmse:.3f} m/s")
 
 # Compare to baseline (e.g., classical observer)
 baseline_rmse = compute_baseline_rmse(...)
@@ -271,11 +271,11 @@ fig, axes = plt.subplots(3, 1, figsize=(12, 8))
 components = ['u', 'v', 'w']
 
 for i in range(3):
-    axes[i].plot(time, ground_truth[:, i], 'k-', label='Ground Truth', linewidth=2)
-    axes[i].plot(time, pinn_estimates[:, i], 'b--', label='PINN', linewidth=1.5)
-    axes[i].set_ylabel(f'{components[i]} (m/s)')
-    axes[i].legend()
-    axes[i].grid(True, alpha=0.3)
+ axes[i].plot(time, ground_truth[:, i], 'k-', label='Ground Truth', linewidth=2)
+ axes[i].plot(time, pinn_estimates[:, i], 'b--', label='PINN', linewidth=1.5)
+ axes[i].set_ylabel(f'{components[i]} (m/s)')
+ axes[i].legend()
+ axes[i].grid(True, alpha=0.3)
 
 axes[2].set_xlabel('Time (s)')
 fig.suptitle('Real Flight Data Validation', fontsize=16)
@@ -285,20 +285,20 @@ plt.savefig('figures/real_flight_validation.png', dpi=150)
 ### Data Requirements
 
 **Minimum Requirements:**
-- ✅ Flight duration: >2 minutes
-- ✅ Sampling rate: >10 Hz
-- ✅ Position accuracy: GPS (<5m)
-- ✅ Wind reference: Ground station or onboard sensor
+- Flight duration: >2 minutes
+- Sampling rate: >10 Hz
+- Position accuracy: GPS (<5m)
+- Wind reference: Ground station or onboard sensor
 
 **Ideal Dataset:**
-- ✅ Multiple flights in varying wind conditions
-- ✅ Coordinated turns and aggressive maneuvers
-- ✅ 3-axis wind measurements
-- ✅ Synchronized timestamps (<100ms error)
+- Multiple flights in varying wind conditions
+- Coordinated turns and aggressive maneuvers
+- 3-axis wind measurements
+- Synchronized timestamps (<100ms error)
 
 ---
 
-## 🧪 Testing & Validation
+## Testing & Validation
 
 ### Test Gazebo Bridge
 
@@ -338,7 +338,7 @@ python app.py
 
 ---
 
-## 📈 Expected Results
+## Expected Results
 
 ### Gazebo Integration
 - **Latency**: <10ms per inference
@@ -357,7 +357,7 @@ python app.py
 
 ---
 
-## 🚀 Next Steps
+## Next Steps
 
 1. **Run Demos**: Test each feature independently
 2. **Integrate**: Add to dashboard following guides
@@ -367,7 +367,7 @@ python app.py
 
 ---
 
-## 📚 References
+## References
 
 - **MIL-F-8785C**: Military Specification - Flying Qualities of Piloted Airplanes
 - **Dryden Model**: Dryden, H. L. (1943). "A Review of the Statistical Theory of Turbulence"
@@ -377,7 +377,7 @@ python app.py
 
 ---
 
-## ❓ Troubleshooting
+## Troubleshooting
 
 ### Gazebo Bridge: No Connection
 ```bash
@@ -394,7 +394,7 @@ python gazebo_bridge.py --connection tcp:127.0.0.1:5760
 ### Turbulence: Filter Instability
 ```python
 # Reduce turbulence intensity
-params.sigma_w = 0.5  # Lower value
+params.sigma_w = 0.5 # Lower value
 
 # Increase filter order approximation
 # (Edit filter design in turbulence_model.py)
@@ -410,6 +410,6 @@ wind_aligned = wind_interp(flight_times)
 
 ---
 
-**🎉 You now have all three advanced features implemented!**
+** You now have all three advanced features implemented!**
 
-Run the demos, integrate into your dashboard, and push your research forward! 🚀
+Run the demos, integrate into your dashboard, and push your research forward!

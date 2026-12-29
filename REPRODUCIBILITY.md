@@ -74,10 +74,10 @@ pip install -r requirements.txt
 ### **Verify Installation**
 
 ```bash
-python -c "import torch; import numpy; print('✓ Dependencies OK')"
+python -c "import torch; import numpy; print(' Dependencies OK')"
 ```
 
-Expected output: `✓ Dependencies OK`
+Expected output: ` Dependencies OK`
 
 ---
 
@@ -94,10 +94,10 @@ python -m experiments.final_phases
 **Expected Results**:
 | Model | RMSE (m/s²) |
 |-------|-------------|
-| TCN   | 0.924 ± 0.458 |
-| LSTM  | 1.275 ± 0.554 |
-| PINN  | 1.290 ± 0.593 |
-| MLP   | 1.296 ± 0.605 |
+| TCN | 0.924 ± 0.458 |
+| LSTM | 1.275 ± 0.554 |
+| PINN | 1.290 ± 0.593 |
+| MLP | 1.296 ± 0.605 |
 
 ---
 
@@ -136,10 +136,10 @@ python -m experiments.improved_rollout
 **Expected Results** (RK2 integration):
 | Model | Position RMSE (m) |
 |-------|-------------------|
-| LSTM  | 37.77 ± 24.11 |
-| MLP   | 47.32 ± 20.91 |
-| PINN  | 48.45 ± 24.07 |
-| TCN   | 52.88 ± 19.15 |
+| LSTM | 37.77 ± 24.11 |
+| MLP | 47.32 ± 20.91 |
+| PINN | 48.45 ± 24.07 |
+| TCN | 52.88 ± 19.15 |
 
 ---
 
@@ -170,9 +170,9 @@ All figures are generated automatically during experiments.
 **Manual regeneration** (if needed):
 ```python
 # Individual figure scripts
-python -m experiments.quick_run  # Generates basic comparison
-python -m experiments.critical_experiments  # OOD, rollout figures
-python -m experiments.final_phases  # Data efficiency, final comparison
+python -m experiments.quick_run # Generates basic comparison
+python -m experiments.critical_experiments # OOD, rollout figures
+python -m experiments.final_phases # Data efficiency, final comparison
 ```
 
 ---
@@ -198,7 +198,7 @@ python -m experiments.final_phases  # Data efficiency, final comparison
 After running `python -m experiments.run_all`, verify:
 
 - [ ] `results_new/quick_results.json` exists
-- [ ] `results_new/critical_experiments.json` exists  
+- [ ] `results_new/critical_experiments.json` exists
 - [ ] `results_new/all_phases_complete.json` exists
 - [ ] `results_new/improved_rollout_results.json` exists
 - [ ] `results_new/strong_residual_results.json` exists
@@ -219,7 +219,7 @@ Solution: pip install -r requirements.txt --upgrade
 ### **Issue: CUDA out of memory**
 ```python
 # Edit experiments/config.py
-BATCH_SIZE = 16  # Reduce from 32
+BATCH_SIZE = 16 # Reduce from 32
 ```
 
 ### **Issue: Slow CPU training**
@@ -233,7 +233,7 @@ python -m experiments.run_all --quick
 Error: data/real/combined.npz not found
 
 Solution: Real data is included in repo. If missing, regenerate from:
-  data/real/*.npz (11 individual flight files)
+ data/real/*.npz (11 individual flight files)
 ```
 
 ---
@@ -247,7 +247,7 @@ python -m experiments.run_all --seed 123
 
 ### **Run Specific Phase**
 ```bash
-python -m experiments.run_all --phase 3  # Only phase 3
+python -m experiments.run_all --phase 3 # Only phase 3
 ```
 
 ### **Skip Figure Generation**
@@ -266,10 +266,10 @@ Synthetic training data is generated on-the-fly during experiments.
 from experiments.data_generation import generate_dataset
 
 data = generate_dataset(
-    n_trajectories=20,
-    n_steps=600,
-    wind_range=[0, 5],
-    seed=42
+ n_trajectories=20,
+ n_steps=600,
+ wind_range=[0, 5],
+ seed=42
 )
 ```
 
@@ -303,10 +303,10 @@ If you use this code, please cite:
 
 ```bibtex
 @article{flightlab2024pinn,
-  title={Physics-Informed vs Temporal Convolutional Networks for Quadrotor Wind Estimation},
-  author={[Your Name]},
-  journal={[Venue]},
-  year={2024}
+ title={Physics-Informed vs Temporal Convolutional Networks for Quadrotor Wind Estimation},
+ author={[Your Name]},
+ journal={[Venue]},
+ year={2024}
 }
 ```
 
@@ -318,8 +318,8 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 ---
 
-**Last Updated**: December 28, 2024  
-**Repository**: https://github.com/PrajwalK01/PINN  
+**Last Updated**: December 28, 2024
+**Repository**: https://github.com/PrajwalK01/PINN
 **Paper**: [ArXiv/Conference Link]
 
 ---

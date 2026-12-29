@@ -6,11 +6,11 @@ If you use this code or find our work helpful, please cite:
 
 ```bibtex
 @article{flightlab2024pinn,
-  title={Physics-Informed vs Temporal Convolutional Networks for Quadrotor Wind Estimation: A Comparative Study},
-  author={Prajwal K},
-  journal={arXiv preprint},
-  year={2024},
-  note={Code available at: https://github.com/PrajwalK01/PINN}
+ title={Physics-Informed vs Temporal Convolutional Networks for Quadrotor Wind Estimation: A Comparative Study},
+ author={Prajwal K},
+ journal={arXiv preprint},
+ year={2024},
+ note={Code available at: https://github.com/PrajwalK01/PINN}
 }
 ```
 
@@ -65,11 +65,11 @@ If you use our real flight data (`data/real/`):
 
 ```bibtex
 @dataset{flightlab2024data,
-  title={Real Quadrotor Flight Trajectories for Wind Estimation},
-  author={Prajwal K},
-  year={2024},
-  howpublished={Included in FlightLab PINN repository},
-  url={https://github.com/PrajwalK01/PINN/tree/main/data/real}
+ title={Real Quadrotor Flight Trajectories for Wind Estimation},
+ author={Prajwal K},
+ year={2024},
+ howpublished={Included in FlightLab PINN repository},
+ url={https://github.com/PrajwalK01/PINN/tree/main/data/real}
 }
 ```
 
@@ -81,10 +81,10 @@ For the dashboard and visualization tools:
 
 ```bibtex
 @software{flightlab2024dashboard,
-  title={FlightLab: Interactive Quadrotor Wind Estimation Dashboard},
-  author={Prajwal K},
-  year={2024},
-  url={https://github.com/PrajwalK01/PINN}
+ title={FlightLab: Interactive Quadrotor Wind Estimation Dashboard},
+ author={Prajwal K},
+ year={2024},
+ url={https://github.com/PrajwalK01/PINN}
 }
 ```
 
@@ -106,6 +106,6 @@ For citation-related questions or collaborations:
 
 ---
 
-**Last Updated**: December 28, 2024  
-**Version**: 1.0  
+**Last Updated**: December 28, 2024
+**Version**: 1.0
 **DOI**: [To be assigned upon publication]

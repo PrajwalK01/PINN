@@ -1,13 +1,13 @@
-# 🎯 Gazebo Presentation Setup Guide
+# Gazebo Presentation Setup Guide
 
-## ✅ Prerequisites Check
-- Ubuntu 24.04 WSL2 with Gazebo Harmonic 8.16.0 ✓
-- PX4-Autopilot in ~/PX4-Autopilot ✓
-- FlightLab PINN project ready ✓
+## Prerequisites Check
+- Ubuntu 24.04 WSL2 with Gazebo Harmonic 8.16.0
+- PX4-Autopilot in ~/PX4-Autopilot
+- FlightLab PINN project ready
 
 ---
 
-## 🚀 Complete Presentation Setup
+## Complete Presentation Setup
 
 ### Terminal 1: Start Gazebo + PX4
 ```bash
@@ -65,39 +65,39 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## 🎬 Presentation Flow
+## Presentation Flow
 
 ### Demo Sequence:
 1. **Show Gazebo Window**
-   - Point out 3D environment
-   - Show quadcopter model with spinning rotors
-   - Mention: "Using Gazebo Harmonic, industry-standard simulator"
+ - Point out 3D environment
+ - Show quadcopter model with spinning rotors
+ - Mention: "Using Gazebo Harmonic, industry-standard simulator"
 
 2. **Show FlightLab Dashboard**
-   - Open PX4 Validation dashboard
-   - Show real-time telemetry: position, velocity, attitude
-   - Point out flight mode (Manual → Position → Auto)
+ - Open PX4 Validation dashboard
+ - Show real-time telemetry: position, velocity, attitude
+ - Point out flight mode (Manual → Position → Auto)
 
 3. **Inject Wind**
-   - Start wind injection in Terminal 3
-   - Show Wind Dynamics dashboard updating in real-time
-   - Explain: "PINN model estimating wind from IMU + GPS data"
+ - Start wind injection in Terminal 3
+ - Show Wind Dynamics dashboard updating in real-time
+ - Explain: "PINN model estimating wind from IMU + GPS data"
 
 4. **Automated Flight**
-   - Start circular pattern in Terminal 4
-   - Watch drone takeoff and fly in Gazebo
-   - Show dashboard tracking position and wind estimates
-   - Mention: "Autonomous flight under turbulent conditions"
+ - Start circular pattern in Terminal 4
+ - Watch drone takeoff and fly in Gazebo
+ - Show dashboard tracking position and wind estimates
+ - Mention: "Autonomous flight under turbulent conditions"
 
 5. **Key Points to Highlight:**
-   - Physics-informed neural network learning wind dynamics
-   - Real-time estimation during flight
-   - Integration with industry-standard tools (PX4 + Gazebo)
-   - Potential applications: drone delivery, search & rescue
+ - Physics-informed neural network learning wind dynamics
+ - Real-time estimation during flight
+ - Integration with industry-standard tools (PX4 + Gazebo)
+ - Potential applications: drone delivery, search & rescue
 
 ---
 
-## 🎨 Tips for Best Visual Impact
+## Tips for Best Visual Impact
 
 ### Gazebo Window:
 - Position camera to follow drone (already set up)
@@ -116,7 +116,7 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## 📊 What Each Dashboard Shows
+## What Each Dashboard Shows
 
 ### PX4 Validation Dashboard
 - **Position Plot**: North/East coordinates (shows flight path)
@@ -134,7 +134,7 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### "No connection to the GCS"
 - **Normal!** This warning appears until dashboard connects
@@ -161,7 +161,7 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## 🎓 Key Technical Points for Q&A
+## Key Technical Points for Q&A
 
 **Q: Why use PINN instead of traditional wind estimation?**
 A: PINNs incorporate physics equations directly into the loss function, requiring less training data and providing physically consistent predictions.
@@ -180,7 +180,7 @@ A: Neural network inference runs at 10-20 Hz on embedded systems like Raspberry 
 
 ---
 
-## 📝 Commands Quick Reference
+## Commands Quick Reference
 
 ```bash
 # Start Gazebo + PX4
@@ -197,8 +197,8 @@ python3 scripts/inject_wind.py --wind-n 5.0 --wind-e 2.0 --host 127.0.0.1
 python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 # Different wind speeds
-python3 scripts/inject_wind.py --wind-n 8.0 --wind-e 3.0 --host 127.0.0.1  # Strong
-python3 scripts/inject_wind.py --wind-n 2.0 --wind-e 1.0 --host 127.0.0.1  # Light
+python3 scripts/inject_wind.py --wind-n 8.0 --wind-e 3.0 --host 127.0.0.1 # Strong
+python3 scripts/inject_wind.py --wind-n 2.0 --wind-e 1.0 --host 127.0.0.1 # Light
 
 # Different patterns
 python3 scripts/move_drone.py --pattern square --size 20 --altitude 5.0
@@ -207,7 +207,7 @@ python3 scripts/move_drone.py --pattern figure8 --size 10 --altitude 2.5 --loop
 
 ---
 
-## 🎯 Success Checklist
+## Success Checklist
 
 Before presentation:
 - [ ] Gazebo opens and shows quadcopter
@@ -217,4 +217,4 @@ Before presentation:
 - [ ] All graphs updating in real-time
 - [ ] Understand key technical points above
 
-Good luck with your mini project presentation! 🚀✨
+Good luck with your mini project presentation!

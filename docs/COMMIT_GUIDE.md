@@ -39,16 +39,16 @@ git push origin main
 ## Summary of Changes
 
 **Files moved:**
-- ✅ 7 scripts → `scripts/`
-- ✅ 3 tests → `tests/`
-- ✅ 3 docs → `docs/`
+- 7 scripts → `scripts/`
+- 3 tests → `tests/`
+- 3 docs → `docs/`
 
 **Files updated:**
-- ✅ RUN.md (script paths)
-- ✅ README.md (structure info)
+- RUN.md (script paths)
+- README.md (structure info)
 
 **Files added:**
-- ✅ PROJECT_STRUCTURE.md
-- ✅ COMMIT_GUIDE.md
+- PROJECT_STRUCTURE.md
+- COMMIT_GUIDE.md
 
 **Total commits:** 5 organized stages

@@ -24,8 +24,8 @@ cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
 
 **Expected output:**
 ```
-✓ PINN model loaded from results/pinn_model.pt
-FlightLab running at  http://127.0.0.1:5000
+ PINN model loaded from results/pinn_model.pt
+FlightLab running at http://127.0.0.1:5000
  * Running on http://127.0.0.1:5000
 ```
 
@@ -57,8 +57,8 @@ Sending to 172.30.0.1:14540 at 5.0 Hz
 Sending heartbeats first...
 Now injecting wind data. Press Ctrl+C to stop.
 
-  25 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
-  50 wind packets sent  wind=(3.0, 1.5, 0.0) m/s
+ 25 wind packets sent wind=(3.0, 1.5, 0.0) m/s
+ 50 wind packets sent wind=(3.0, 1.5, 0.0) m/s
 ```
 
 **Keep this running.** The dashboard needs continuous wind packets.
@@ -82,16 +82,16 @@ make px4_sitl sihsim_quadx
 
 **Expected output:**
 ```
-______  __   __    ___
-| ___ \ \ \ / /   /   |
-| |_/ /  \ V /   / /| |
-|  __/   /   \  / /_| |
-| |     / /^\ \ \___  |
-\_|     \/   \/     |_/
+______ __ __ ___
+| ___ \ \ \ / / / |
+| |_/ / \ V / / /| |
+| __/ / \ / /_| |
+| | / /^\ \ \___ |
+\_| \/ \/ |_/
 
 px4 starting.
 
-INFO  [simulator_sih] Simulation loop with 250 Hz
+INFO [simulator_sih] Simulation loop with 250 Hz
 pxh>
 ```
 
@@ -127,8 +127,8 @@ commander takeoff
 
 1. Open browser → http://127.0.0.1:5000/px4
 2. Set connection parameters:
-   - **Local bind IPv4:** `172.30.0.1`
-   - **UDP port:** `14540`
+ - **Local bind IPv4:** `172.30.0.1`
+ - **UDP port:** `14540`
 3. Click **"Listen for PX4"**
 4. Wait for **"Connected · PX4"** status (green dot)
 
@@ -139,9 +139,9 @@ commander takeoff
 1. Go to: http://127.0.0.1:5000/px4-validation
 2. Toggle **"Record Data"** to **ON**
 3. Watch live comparison:
-   - **PX4 Ground Truth**: Wind from inject_wind.py (3.0, 1.5, 0.0) m/s
-   - **PINN Estimate**: Neural network wind estimate from kinematics
-   - **Classical Observer**: Drag-based wind estimate
+ - **PX4 Ground Truth**: Wind from inject_wind.py (3.0, 1.5, 0.0) m/s
+ - **PINN Estimate**: Neural network wind estimate from kinematics
+ - **Classical Observer**: Drag-based wind estimate
 4. Charts show real-time comparison over time
 
 ---
@@ -293,7 +293,7 @@ ls -la ~/PINN_project_package/simulation/px4/flightlab-windy.patch
 
 # Apply wind patch (modifies wind from 5 m/s to 1.5 m/s steady +X)
 git apply --ignore-space-change --ignore-whitespace \
-  ~/PINN_project_package/simulation/px4/flightlab-windy.patch
+ ~/PINN_project_package/simulation/px4/flightlab-windy.patch
 
 # Build with Gazebo + wind model
 HEADLESS=1 make px4_sitl gazebo_windy
@@ -409,7 +409,7 @@ reboot
 
 ---
 
-## 🚀 Gazebo Harmonic (gz-sim) — RECOMMENDED FOR PRESENTATIONS
+## Gazebo Harmonic (gz-sim) — RECOMMENDED FOR PRESENTATIONS
 
 ### Ubuntu 24.04 Setup (Already Installed!)
 
@@ -503,7 +503,7 @@ pkill -f gz
 
 ---
 
-## 🎯 For Mini Project Presentation
+## For Mini Project Presentation
 
 **Use Gazebo Harmonic (gz-sim) on Ubuntu 24.04 for:**
 - Professional 3D visualization

@@ -1,4 +1,4 @@
-# 🎬 Quick Start - Mini Project Presentation
+# Quick Start - Mini Project Presentation
 
 ## Open 4 Terminals and Run These Commands:
 
@@ -42,7 +42,7 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## ✅ Success Checklist
+## Success Checklist
 
 - [ ] Gazebo window showing 3D quadcopter
 - [ ] Dashboard at http://localhost:5000/px4-validation shows telemetry
@@ -52,7 +52,7 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## 🎯 What to Show During Presentation
+## What to Show During Presentation
 
 1. **Gazebo Window** - "Industry-standard 3D simulator"
 2. **Dashboard Telemetry** - "Real-time position, velocity, attitude"
@@ -62,7 +62,7 @@ python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
 
 ---
 
-## 🛑 To Stop Everything
+## To Stop Everything
 
 Press **Ctrl+C** in each terminal (order doesn't matter)
 
