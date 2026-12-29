@@ -126,7 +126,7 @@ Where:
 ```
 Input: [v(t), u(t)] → 6D
 Physics: a_physics = (R·T·e₃)/m - g·e₃ - c_d·‖v‖·v/m
-Neural: a_residual = MLP([v, u])  // 128→128→3
+Neural: a_residual = MLP([v, u]) // 128→128→3
 Output: a_pred = a_physics + a_residual
 ```
 **Trainable**: Network weights + drag coefficient c_d
@@ -191,10 +191,10 @@ Output: a_pred(t+1) ∈ ℝ³
 
 | Model | RMSE (m/s²) | vs MLP | Params | Physics? |
 |-------|-------------|---------|--------|----------|
-| **TCN** | **0.924 ± 0.458** | **-28.7%** | 95K | ❌ |
-| LSTM | 1.275 ± 0.554 | -1.6% | 73K | ❌ |
-| PINN | 1.290 ± 0.593 | -0.5% | 25K | ✅ |
-| MLP | 1.296 ± 0.605 | baseline | 25K | ❌ |
+| **TCN** | **0.924 ± 0.458** | **-28.7%** | 95K | |
+| LSTM | 1.275 ± 0.554 | -1.6% | 73K | |
+| PINN | 1.290 ± 0.593 | -0.5% | 25K | |
+| MLP | 1.296 ± 0.605 | baseline | 25K | |
 
 **Statistical Significance**:
 - TCN vs PINN: t-test p = 0.003 (highly significant)
@@ -365,8 +365,8 @@ This work was conducted as part of M.Tech thesis research. We thank the reviewer
 
 ---
 
-**Paper Length**: ~3500 words  
-**Figures**: 7 (architecture, results, ablation)  
-**Tables**: 4 (main results, data efficiency, OOD, closed-loop)  
-**Status**: Draft for workshop/conference submission  
-**Target Score**: 90/100 ✅
+**Paper Length**: ~3500 words
+**Figures**: 7 (architecture, results, ablation)
+**Tables**: 4 (main results, data efficiency, OOD, closed-loop)
+**Status**: Draft for workshop/conference submission
+**Target Score**: 90/100

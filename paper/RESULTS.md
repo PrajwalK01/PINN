@@ -8,10 +8,10 @@
 
 | Model | RMSE (m/s²) | Rel. to MLP | Parameters | Physics Prior |
 |-------|-------------|-------------|------------|---------------|
-| **TCN (Best)** | **0.924 ± 0.458** | **-28.7%** | 95K | ❌ |
-| LSTM | 1.275 ± 0.554 | -1.6% | 73K | ❌ |
-| **Residual PINN** | 1.290 ± 0.593 | -0.5% | 25K | ✅ |
-| MLP | 1.296 ± 0.605 | baseline | 25K | ❌ |
+| **TCN (Best)** | **0.924 ± 0.458** | **-28.7%** | 95K | |
+| LSTM | 1.275 ± 0.554 | -1.6% | 73K | |
+| **Residual PINN** | 1.290 ± 0.593 | -0.5% | 25K | |
+| MLP | 1.296 ± 0.605 | baseline | 25K | |
 
 **Key Observations**:
 1. TCN significantly outperforms all methods (p < 0.01)
@@ -117,13 +117,13 @@
 
 ## 4.6 Summary of Findings
 
-✅ **Confirmed**:
+ **Confirmed**:
 - Temporal structure critical for dynamics learning (TCN > all)
 - Statistical rigor necessary (high variance across seeds)
 
-❌ **Rejected**:
+ **Rejected**:
 - Physics prior provides data efficiency (PINN ≈ MLP at all data sizes)
 - Physics improves OOD robustness (similar degradation)
 
-⚠️ **Partial**:
+ **Partial**:
 - Closed-loop performance: temporal models better, but all methods struggle

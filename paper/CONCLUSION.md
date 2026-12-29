@@ -73,7 +73,7 @@ We presented a comprehensive empirical comparison of physics-informed and pure l
 
 ### 6.6 Final Thoughts
 
-This work demonstrates that **physics-informed learning is not always the answer**. For quadrotor dynamics under unobserved wind disturbances, temporal convolutions provide a simpler, more effective solution. 
+This work demonstrates that **physics-informed learning is not always the answer**. For quadrotor dynamics under unobserved wind disturbances, temporal convolutions provide a simpler, more effective solution.
 
 The key insight: **physics helps when models are accurate and disturbances are small. When disturbances dominate (wind) and dynamics are noisy, temporal modeling is more important than physics constraints.**
 
@@ -103,8 +103,8 @@ We thank the PX4 and Gazebo teams for simulation infrastructure, and the open-so
 All experiments reproducible with:
 ```bash
 git clone https://github.com/PrajwalK01/PINN
-python -m experiments.quick_run  # Basic comparison
-python -m experiments.critical_experiments  # Full suite
+python -m experiments.quick_run # Basic comparison
+python -m experiments.critical_experiments # Full suite
 ```
 
 **License**: MIT (code), CC-BY-4.0 (data, paper)

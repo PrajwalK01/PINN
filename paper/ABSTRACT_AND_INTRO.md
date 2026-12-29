@@ -29,23 +29,23 @@ This is a **negative result for physics-informed learning** - but a valuable one
 ### 1.3 Key Contributions
 
 1. **First rigorous PINN vs TCN comparison for quadrotor dynamics**
-   - 4 models × 5 data sizes × 5 dimensions × 5 seeds = 500+ experiments
-   - Statistical rigor with mean ± std, significance testing
+ - 4 models × 5 data sizes × 5 dimensions × 5 seeds = 500+ experiments
+ - Statistical rigor with mean ± std, significance testing
 
 2. **Empirical evidence that TCN > PINN for this problem**
-   - 28% lower error on one-step prediction
-   - Advantage holds across all data regimes
-   - Better closed-loop rollout stability
+ - 28% lower error on one-step prediction
+ - Advantage holds across all data regimes
+ - Better closed-loop rollout stability
 
 3. **Analysis of when/why physics helps vs hurts**
-   - Physics insufficient when wind unobserved
-   - Temporal structure more important than physics constraints
-   - Framework for architecture selection
+ - Physics insufficient when wind unobserved
+ - Temporal structure more important than physics constraints
+ - Framework for architecture selection
 
 4. **Open-source benchmark and trained models**
-   - Reproducible with fixed seeds
-   - Code, data, figures available
-   - Enables fair comparison with future work
+ - Reproducible with fixed seeds
+ - Code, data, figures available
+ - Enables fair comparison with future work
 
 ### 1.4 Why This Matters
 
@@ -73,7 +73,7 @@ This is a **negative result for physics-informed learning** - but a valuable one
 
 **Foundation**: Raissi et al. [2019] introduced PINNs for solving PDEs by encoding physics as soft constraints in loss functions.
 
-**Applications**: 
+**Applications**:
 - Fluid dynamics [Raissi 2020]
 - Structural mechanics [Haghighat 2021]
 - Robotics [Chen 2021]
@@ -92,12 +92,12 @@ This is a **negative result for physics-informed learning** - but a valuable one
 - Flexible receptive field (via dilations)
 - No vanishing gradients
 
-**Robotics Applications**: 
+**Robotics Applications**:
 - Action segmentation [Lea 2017]
 - Imitation learning [Florence 2018]
 - **Our contribution**: First application to quadrotor dynamics
 
-**vs LSTM**: 
+**vs LSTM**:
 - LSTMs: Recurrent, sequential, good for long-term dependencies
 - TCNs: Convolutional, parallel, good for local patterns
 - **Our finding**: TCN better for noisy, local dynamics

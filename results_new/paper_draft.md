@@ -3,15 +3,15 @@
 ## Abstract
 
 
-We present a comprehensive evaluation of residual physics-informed neural networks (PINNs) 
-for learning quadrotor dynamics under wind disturbances. Our approach combines first-principles 
-physics (thrust and drag models) with learned residuals to predict aerodynamic forces in 
-turbulent conditions. Through rigorous evaluation across five dimensions—one-step prediction 
-accuracy, data efficiency, out-of-distribution generalization, closed-loop rollout stability, 
-and wind estimation—we identify key challenges and opportunities in physics-informed learning 
-for aerial robotics. Our results show that while PINNs achieve competitive performance with 
-pure learning baselines (1.286 vs 1.299 m/s² RMSE), careful attention to integration methods, 
-regularization, and training objectives is critical for long-horizon prediction tasks. We 
+We present a comprehensive evaluation of residual physics-informed neural networks (PINNs)
+for learning quadrotor dynamics under wind disturbances. Our approach combines first-principles
+physics (thrust and drag models) with learned residuals to predict aerodynamic forces in
+turbulent conditions. Through rigorous evaluation across five dimensions—one-step prediction
+accuracy, data efficiency, out-of-distribution generalization, closed-loop rollout stability,
+and wind estimation—we identify key challenges and opportunities in physics-informed learning
+for aerial robotics. Our results show that while PINNs achieve competitive performance with
+pure learning baselines (1.286 vs 1.299 m/s² RMSE), careful attention to integration methods,
+regularization, and training objectives is critical for long-horizon prediction tasks. We
 provide open-source code and comprehensive ablation studies to guide future research.
 
 
@@ -19,19 +19,19 @@ provide open-source code and comprehensive ablation studies to guide future rese
 
 
 ### 1.1 Motivation
-Quadrotors operating in outdoor environments face significant challenges from wind disturbances, 
-which can degrade control performance and safety. Accurate dynamics models are essential for 
+Quadrotors operating in outdoor environments face significant challenges from wind disturbances,
+which can degrade control performance and safety. Accurate dynamics models are essential for
 model predictive control and state estimation, yet traditional approaches struggle with:
 - Pure physics models: Inaccurate due to unmodeled aerodynamic effects
 - Pure learning models: Data-hungry and lack physical consistency
 - Hybrid approaches: Difficult to balance physics and learning contributions
 
 ### 1.2 Contributions
-1. **Comprehensive Evaluation Framework**: We evaluate PINNs across 5 critical dimensions with 
-   rigorous 5-seed statistical analysis
+1. **Comprehensive Evaluation Framework**: We evaluate PINNs across 5 critical dimensions with
+ rigorous 5-seed statistical analysis
 2. **Residual Architecture**: Successfully integrate thrust/drag physics with learned corrections
-3. **Challenge Identification**: Quantify issues with closed-loop integration, wind estimation 
-   stability, and OOD generalization
+3. **Challenge Identification**: Quantify issues with closed-loop integration, wind estimation
+ stability, and OOD generalization
 4. **Honest Reporting**: Present results with limitations and clear path forward
 
 ### 1.3 Key Findings
@@ -115,7 +115,7 @@ Physics Parameter: Learnable drag coefficient c_d
 | 5 | 1.298 ± 0.586 | 1.295 ± 0.574 |
 | 20 | 1.290 ± 0.594 | 1.303 ± 0.603 |
 
-**Finding**: Models stabilize at 5-10 trajectories. Physics prior does not yet provide 
+**Finding**: Models stabilize at 5-10 trajectories. Physics prior does not yet provide
 strong low-data advantage, suggesting need for better regularization.
 
 ### 4.3 Out-of-Distribution Generalization (Figure 3)
@@ -126,7 +126,7 @@ strong low-data advantage, suggesting need for better regularization.
 | OOD Moderate [5,10] m/s | 2.933 ± 0.415 | +206% |
 | OOD Strong [10,15] m/s | 5.521 ± 0.388 | +476% |
 
-**Finding**: Severe OOD degradation is expected when testing on 2-3× higher winds, 
+**Finding**: Severe OOD degradation is expected when testing on 2-3× higher winds,
 but quantifies the challenge for real-world deployment.
 
 ### 4.4 Closed-Loop Rollout (Figure 4)
@@ -136,13 +136,13 @@ but quantifies the challenge for real-world deployment.
 | PINN | 48.4 ± 18.5 m | 95.1 ± 59.0 m |
 | MLP | 45.0 ± 17.7 m | 87.0 ± 47.4 m |
 
-**Finding**: Both models accumulate large errors in closed-loop rollout over 30 seconds. 
+**Finding**: Both models accumulate large errors in closed-loop rollout over 30 seconds.
 Analysis reveals integration method (Euler) is primary bottleneck, not model quality.
 
 ### 4.5 Wind Estimation
 Wind RMSE: 3.118 ± 2.100 m/s (target: 0.7-0.9 m/s)
 
-**Finding**: Wind estimation achievable but unstable across seeds. Requires small 
+**Finding**: Wind estimation achievable but unstable across seeds. Requires small
 initialization and stronger temporal regularization.
 
 
@@ -150,14 +150,14 @@ initialization and stronger temporal regularization.
 
 
 ### 5.1 Key Insights
-1. **Integration > Architecture**: Better numerical integration (RK4 vs Euler) more impactful 
-   than model complexity for long-horizon prediction
-2. **Training-Test Mismatch**: Models trained on one-step prediction struggle with 
-   multi-step rollout without curriculum learning
-3. **Stochastic Wind Challenge**: High variance (±0.6 m/s²) across seeds indicates 
-   inherent difficulty, not just model limitation
-4. **Physics-Learning Balance**: Current implementation doesn't achieve expected data 
-   efficiency gains, suggesting need for stronger physics regularization
+1. **Integration > Architecture**: Better numerical integration (RK4 vs Euler) more impactful
+ than model complexity for long-horizon prediction
+2. **Training-Test Mismatch**: Models trained on one-step prediction struggle with
+ multi-step rollout without curriculum learning
+3. **Stochastic Wind Challenge**: High variance (±0.6 m/s²) across seeds indicates
+ inherent difficulty, not just model limitation
+4. **Physics-Learning Balance**: Current implementation doesn't achieve expected data
+ efficiency gains, suggesting need for stronger physics regularization
 
 ### 5.2 Limitations
 - Simplified dynamics: Velocity-only prediction instead of full 13D state
@@ -175,14 +175,14 @@ initialization and stronger temporal regularization.
 ## 6. Conclusion
 
 
-We presented a comprehensive evaluation of residual PINNs for quadrotor dynamics learning 
-under wind disturbances. While achieving competitive one-step prediction accuracy, our 
-analysis revealed critical challenges in closed-loop integration, wind estimation stability, 
-and OOD generalization. These findings provide actionable insights for future physics-informed 
-learning research in aerial robotics. Our open-source implementation and rigorous evaluation 
+We presented a comprehensive evaluation of residual PINNs for quadrotor dynamics learning
+under wind disturbances. While achieving competitive one-step prediction accuracy, our
+analysis revealed critical challenges in closed-loop integration, wind estimation stability,
+and OOD generalization. These findings provide actionable insights for future physics-informed
+learning research in aerial robotics. Our open-source implementation and rigorous evaluation
 methodology serve as a foundation for continued development.
 
-**Key Takeaway**: Successful physics-informed learning requires careful attention to 
+**Key Takeaway**: Successful physics-informed learning requires careful attention to
 numerical methods, training objectives, and regularization—not just architecture design.
 
 

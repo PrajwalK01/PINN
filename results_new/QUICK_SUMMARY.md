@@ -2,29 +2,29 @@
 
 ## What We Accomplished Today
 
-### ✓ Completed
+### Completed
 1. **Experimental Infrastructure**
-   - Created `experiments/` package with modular code
-   - Implemented SimplePINN and SimpleMLP models
-   - Set up data generation pipeline
-   - Established 5-seed statistical rigor
+ - Created `experiments/` package with modular code
+ - Implemented SimplePINN and SimpleMLP models
+ - Set up data generation pipeline
+ - Established 5-seed statistical rigor
 
 2. **Core Experiments**
-   - **Phase 1**: PINN vs MLP comparison (5 seeds)
-     - PINN: 1.286 ± 0.597 m/s²
-     - MLP: 1.299 ± 0.611 m/s²
-     - Result: 1.0% improvement
-   
-   - **Phase 2**: Data efficiency (5 seeds × 5 data sizes)
-     - Tested: 1, 2, 5, 10, 20 trajectories
-     - Both models stabilize around 5-10 trajectories
-     - No significant PINN advantage yet
+ - **Phase 1**: PINN vs MLP comparison (5 seeds)
+ - PINN: 1.286 ± 0.597 m/s²
+ - MLP: 1.299 ± 0.611 m/s²
+ - Result: 1.0% improvement
+
+ - **Phase 2**: Data efficiency (5 seeds × 5 data sizes)
+ - Tested: 1, 2, 5, 10, 20 trajectories
+ - Both models stabilize around 5-10 trajectories
+ - No significant PINN advantage yet
 
 3. **Documentation**
-   - Comprehensive results document
-   - Detailed experimental setup
-   - Comparison with original results
-   - Clear next steps
+ - Comprehensive results document
+ - Detailed experimental setup
+ - Comparison with original results
+ - Clear next steps
 
 ### Current Score Estimate
 **75-80** - Core experiments done, but missing critical components
@@ -32,19 +32,19 @@
 ### Path to 95+
 
 **Must Have (20 points):**
-1. ✗ Closed-loop rollout evaluation (<1m error @ 30s)
-2. ✗ Wind estimation metrics (honest benchmarking)
-3. ✗ OOD wind generalization (<30% degradation)
+1. Closed-loop rollout evaluation (<1m error @ 30s)
+2. Wind estimation metrics (honest benchmarking)
+3. OOD wind generalization (<30% degradation)
 
 **Should Have (10 points):**
-4. ✗ Modern baseline (LSTM/TCN) comparison  
-5. ✗ Real data validation (LOO cross-validation)
-6. ✗ Publication figures (data efficiency, rollout curves)
+4. Modern baseline (LSTM/TCN) comparison
+5. Real data validation (LOO cross-validation)
+6. Publication figures (data efficiency, rollout curves)
 
 **Nice to Have (5 points):**
-7. ✗ Residual annealing implementation
-8. ✗ Physics ratio tracking
-9. ✗ Ablation studies
+7. Residual annealing implementation
+8. Physics ratio tracking
+9. Ablation studies
 
 ---
 
@@ -63,13 +63,13 @@
 ```python
 # 1. Implement rollout evaluation
 def rollout_pinn(model, x0, u_seq):
-    # Closed-loop prediction
-    # Return: x_pred, pos_error, vel_error
+ # Closed-loop prediction
+ # Return: x_pred, pos_error, vel_error
 
 # 2. Extract wind estimates
 def evaluate_wind(model, test_data):
-    # Extract w_hat from PINN
-    # Return: wind_rmse vs ground truth
+ # Extract w_hat from PINN
+ # Return: wind_rmse vs ground truth
 
 # 3. OOD generalization
 # Train on [0,5] m/s
@@ -98,20 +98,20 @@ plot_wind_estimates()
 
 ```
 results_new/
-├── quick_results.json         # Raw experimental data
-├── COMPREHENSIVE_RESULTS.md   # Full analysis document
-└── QUICK_SUMMARY.md          # This file
+├── quick_results.json # Raw experimental data
+├── COMPREHENSIVE_RESULTS.md # Full analysis document
+└── QUICK_SUMMARY.md # This file
 
 experiments/
 ├── __init__.py
-├── config.py                  # CFG with all hyperparameters
-├── models.py                  # ImprovedResidualPINN, baselines
-├── physics.py                 # Physics functions
-├── data_generation.py         # Data pipeline
-├── training.py                # Training loops
-├── evaluation.py              # Evaluation functions
-├── run_experiments.py         # Full orchestration (needs fixes)
-└── quick_run.py              # Simplified working version ✓
+├── config.py # CFG with all hyperparameters
+├── models.py # ImprovedResidualPINN, baselines
+├── physics.py # Physics functions
+├── data_generation.py # Data pipeline
+├── training.py # Training loops
+├── evaluation.py # Evaluation functions
+├── run_experiments.py # Full orchestration (needs fixes)
+└── quick_run.py # Simplified working version
 ```
 
 ---
@@ -153,6 +153,6 @@ With those three done, we'll be at 90-95 score range.
 
 ---
 
-**Status**: Foundation complete, ready for critical components  
-**Next Session Goal**: Implement rollout + wind + OOD → reach 90+  
+**Status**: Foundation complete, ready for critical components
+**Next Session Goal**: Implement rollout + wind + OOD → reach 90+
 **Timeline**: 2-3 more focused sessions to 95+

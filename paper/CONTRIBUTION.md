@@ -47,17 +47,17 @@ a = g + F_thrust/m - c_d(v - w_assumed)
 
 **TCN's Advantage**:
 1. **Temporal receptive field**: 8 timesteps (0.4s)
-   - Captures wind dynamics from velocity changes
-   - Learns drag implicitly from deceleration patterns
-   
+ - Captures wind dynamics from velocity changes
+ - Learns drag implicitly from deceleration patterns
+
 2. **Hierarchical features**:
-   - Layer 1: Instant dynamics (thrust response)
-   - Layer 2: Short-term trends (drag, wind gusts)
-   - Layer 3: Long-term patterns (wind persistence)
+ - Layer 1: Instant dynamics (thrust response)
+ - Layer 2: Short-term trends (drag, wind gusts)
+ - Layer 3: Long-term patterns (wind persistence)
 
 3. **No physics assumptions**:
-   - Learns actual aerodynamics from data
-   - Adapts to complex, nonlinear effects
+ - Learns actual aerodynamics from data
+ - Adapts to complex, nonlinear effects
 
 **Evidence**: TCN filters show wind-like patterns when visualized
 
@@ -69,11 +69,11 @@ Based on our findings and [Yin et al. 2021], physics helps when:
 
 | Condition | Our Problem | Recommendation |
 |-----------|-------------|----------------|
-| **Physics accuracy** | Poor (w=0 assumption) | ❌ Physics hurts |
-| **Data availability** | Moderate (20 traj) | ⚠️ Pure learning OK |
-| **Temporal structure** | Strong | ✅ Use TCN |
-| **Interpretability need** | Low | ⚠️ TCN acceptable |
-| **Safety-critical** | High | ✅ Consider physics |
+| **Physics accuracy** | Poor (w=0 assumption) | Physics hurts |
+| **Data availability** | Moderate (20 traj) | Pure learning OK |
+| **Temporal structure** | Strong | Use TCN |
+| **Interpretability need** | Low | TCN acceptable |
+| **Safety-critical** | High | Consider physics |
 
 **For quadrotor dynamics**: TCN is better choice unless:
 - Extremely low data (<5 trajectories) AND accurate physics
@@ -91,7 +91,7 @@ Based on our findings and [Yin et al. 2021], physics helps when:
 - **Their finding**: Physics improves long-horizon prediction
 - **Key difference**: They predict kinematics (∫∫a), we predict dynamics (a)
 
-**Our work**: Physics doesn't help for dynamics learning  
+**Our work**: Physics doesn't help for dynamics learning
 - **Our task**: Learn acceleration from (v, u, w)
 - **Our finding**: Temporal convolutions beat physics
 - **Why different**: Dynamics are noisy, local; trajectories are smooth, global
@@ -120,20 +120,20 @@ Based on our findings and [Yin et al. 2021], physics helps when:
 
 **Current Limitations**:
 1. **Closed-loop errors large** (40-95m over 30s)
-   - Integration method (Euler inadequate)
-   - Need RK4 + full 13D state dynamics
-   
+ - Integration method (Euler inadequate)
+ - Need RK4 + full 13D state dynamics
+
 2. **Simulation only**
-   - Real quadrotors have additional complexities
-   - Need hardware validation
-   
+ - Real quadrotors have additional complexities
+ - Need hardware validation
+
 3. **Simplified physics**
-   - Linear drag, no rotor dynamics
-   - Better physics might help more
-   
+ - Linear drag, no rotor dynamics
+ - Better physics might help more
+
 4. **No explicit wind estimates**
-   - TCN learns implicit wind representation
-   - Cannot extract wind for other uses
+ - TCN learns implicit wind representation
+ - Cannot extract wind for other uses
 
 **Future Directions**:
 1. **Improve integration** for closed-loop
@@ -146,14 +146,14 @@ Based on our findings and [Yin et al. 2021], physics helps when:
 
 ## 5.6 Honest Positioning
 
-### What We Claim ✅
+### What We Claim
 
 1. TCN outperforms PINN for this problem (backed by data)
 2. Physics prior insufficient without temporal modeling
 3. Rigorous comparison methodology
 4. Surprising negative result for PINN
 
-### What We DON'T Claim ❌
+### What We DON'T Claim
 
 1. Physics NEVER helps (problem-dependent)
 2. TCN always best (depends on constraints)
@@ -175,20 +175,20 @@ Based on our findings and [Yin et al. 2021], physics helps when:
 **For practitioners learning quadrotor dynamics**:
 
 1. **Use TCN** if you have:
-   - Moderate data (5+ trajectories)
-   - Noisy measurements
-   - Complex, unmodeled effects (wind)
-   - Need for accuracy over interpretability
+ - Moderate data (5+ trajectories)
+ - Noisy measurements
+ - Complex, unmodeled effects (wind)
+ - Need for accuracy over interpretability
 
 2. **Use PINN** if you have:
-   - Very limited data (<5 trajectories)
-   - Accurate physics models
-   - Safety-critical needs (interpretability)
-   - Computational constraints
+ - Very limited data (<5 trajectories)
+ - Accurate physics models
+ - Safety-critical needs (interpretability)
+ - Computational constraints
 
 3. **Use classical methods** if you have:
-   - Perfect models + system ID
-   - Need explicit wind estimates
-   - Real-time constraints (observers are fast)
+ - Perfect models + system ID
+ - Need explicit wind estimates
+ - Real-time constraints (observers are fast)
 
 **Our recommendation**: Start with TCN, add physics only if needed.

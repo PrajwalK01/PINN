@@ -8,7 +8,7 @@ We study quadrotor translational dynamics under wind disturbances:
 
 ```
 State: s = [position, velocity, quaternion, angular_velocity]
-Control: u = [thrust, roll, pitch, yaw]  
+Control: u = [thrust, roll, pitch, yaw]
 Wind: w = [w_x, w_y, w_z]
 Dynamics: dv/dt = a(v, u, w)
 ```
@@ -30,9 +30,9 @@ Dynamics: dv/dt = a(v, u, w)
 a_total = a_physics(v, u, c_d) + Δa_MLP(v, u)
 
 where:
-  a_physics = g + F_thrust/m - c_d(v - w_assumed)
-  Δa_MLP = small learned correction
-  c_d = learnable drag coefficient
+ a_physics = g + F_thrust/m - c_d(v - w_assumed)
+ Δa_MLP = small learned correction
+ c_d = learnable drag coefficient
 ```
 
 **Key Features**:
@@ -65,7 +65,7 @@ Output: a_t
 Parameters: ~73K
 ```
 
-**TCN (Temporal Convolutions)** ⭐:
+**TCN (Temporal Convolutions)** :
 ```
 Input: [(v_t, u_t) for t in window]
 Conv layers: 3 layers with dilations [1, 2, 4]
@@ -121,7 +121,7 @@ Parameters: ~95K
 **Training time**: ~5 minutes per model per seed
 **Total compute**: ~2 hours for all experiments
 
-**Reproducibility**: 
+**Reproducibility**:
 - Fixed seeds for data generation and training
 - Deterministic operations
 - Code available: github.com/PrajwalK01/PINN
