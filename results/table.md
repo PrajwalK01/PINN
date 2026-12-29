@@ -1,6 +1,6 @@
 # Experiment Results
 
-Rollout velocity RMSE (m/s)  —  strong wind + gusts, 10 min training data
+Rollout velocity RMSE (m/s) — strong wind + gusts, 10 min training data
 
 | Model | Strong RMSE (mean ± std) | Mild RMSE (mean ± std) |
 |---|---|---|
@@ -11,7 +11,7 @@ Rollout velocity RMSE (m/s)  —  strong wind + gusts, 10 min training data
 | PINN (residual) | 0.744 ± 0.006 | 0.200 ± 0.001 |
 
 
-Wind estimation RMSE (m/s)  —  strong wind test
+Wind estimation RMSE (m/s) — strong wind test
 
 | Method | Wind RMSE |
 |---|---|
@@ -25,9 +25,9 @@ Wind estimation RMSE (m/s)  —  strong wind test
 
 | Variant | Strong RMSE (mean ± std) | Wind RMSE (mean ± std) |
 |---|---|---|
-| PINN direct  λ_s=5.0 (original) | 0.887 ± 0.017 | 3.094 ± 0.009 |
-| PINN direct  λ_s=0.5 (fixed) | 0.863 ± 0.024 | 3.076 ± 0.011 |
-| PINN direct  λ_s=0.5 + kq | 0.863 ± 0.024 | 3.076 ± 0.011 |
+| PINN direct λ_s=5.0 (original) | 0.887 ± 0.017 | 3.094 ± 0.009 |
+| PINN direct λ_s=0.5 (fixed) | 0.863 ± 0.024 | 3.076 ± 0.011 |
+| PINN direct λ_s=0.5 + kq | 0.863 ± 0.024 | 3.076 ± 0.011 |
 | PINN residual (proposed) | 0.803 ± 0.007 | 1.099 ± 0.007 |
 | No physics loss | 0.908 ± 0.013 | 2.492 ± 0.020 |
 | No residual correction (pinn=direct) | 0.863 ± 0.024 | 3.076 ± 0.011 |
