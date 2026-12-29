@@ -11,14 +11,14 @@ print(f"Sim Time: {data.get('sim_t', 0):.2f}")
 
 # Check if keys exist
 if 'pinn_available' in data:
-    print(f"✓ 'pinn_available' key exists: {data['pinn_available']}")
+ print(f" 'pinn_available' key exists: {data['pinn_available']}")
 else:
-    print("✗ 'pinn_available' key missing!")
-    
+ print(" 'pinn_available' key missing!")
+
 if 'use_pinn' in data:
-    print(f"✓ 'use_pinn' key exists: {data['use_pinn']}")
+ print(f" 'use_pinn' key exists: {data['use_pinn']}")
 else:
-    print("✗ 'use_pinn' key missing!")
+ print(" 'use_pinn' key missing!")
 
 # Show metrics
 print(f"\nMetrics available: {list(data.get('metrics', {}).keys())}")
