@@ -330,3 +330,110 @@
   .wind-hud { top: 10px; left: 10px; padding: 8px 10px; }
   .wind-flow-label { top: 14px; right: 12px; font-size: 8px; }
 }
+
+
+/* ── 3D Drag Panel Styling ── */
+#drag-3d-panel .wind-stage {
+  position: relative;
+  height: 450px;
+  background: linear-gradient(135deg, #0a0f19 0%, #111827 100%);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#drag-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#drag-3d-canvas:active {
+  cursor: grabbing;
+}
+
+#drag-3d-reset {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: rgba(81, 221, 189, 0.15);
+  border: 1px solid rgba(81, 221, 189, 0.3);
+  color: #51ddbd;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+#drag-3d-reset:hover {
+  background: rgba(81, 221, 189, 0.25);
+  border-color: rgba(81, 221, 189, 0.5);
+  transform: translateY(-1px);
+}
+
+#drag-3d-status {
+  font-size: 11px;
+  color: #51ddbd;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── View Toggle Button ── */
+.panel-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.view-toggle-btn {
+  background: rgba(81, 221, 189, 0.1);
+  border: 1px solid rgba(81, 221, 189, 0.2);
+  color: #51ddbd;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.view-toggle-btn:hover {
+  background: rgba(81, 221, 189, 0.2);
+  border-color: rgba(81, 221, 189, 0.4);
+}
+
+.view-toggle-btn:active {
+  transform: scale(0.98);
+}
+
+/* ── Enhanced Legend Items ── */
+.legend-item i.legend-line.cyan {
+  background: #3dd9d9;
+}
+
+.legend-item i.legend-line.cyan::before {
+  background: #3dd9d9;
+}
+
+/* ── Responsive adjustments ── */
+@media (max-width: 1200px) {
+  #drag-3d-panel .wind-stage {
+    height: 380px;
+  }
+}
+
+@media (max-width: 768px) {
+  #drag-3d-panel .wind-stage {
+    height: 320px;
+  }
+  
+  .stat-list {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}

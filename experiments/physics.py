@@ -88,26 +88,26 @@ def fit_drag_coefficients(calm_data: dict) -> tuple:
  kq: Quadratic drag coefficient (non-negative)
  """
  with torch.no_grad():
- # Residual acceleration
- r = calm_data["am"] - GV_T - thrust_t(calm_data["u"])
- v = calm_data["vm"]
- speed = torch.norm(v, dim=-1, keepdim=True)
+  # Residual acceleration
+  r = calm_data["am"] - GV_T - thrust_t(calm_data["u"])
+  v = calm_data["vm"]
+  speed = torch.norm(v, dim=-1, keepdim=True)
 
- # Build regression matrices: [−v, −|v|*v] @ [kd, kq]ᵀ = r
- A1 = (-v).reshape(-1, 3)
- A2 = (-speed * v).reshape(-1, 3)
- b = r.reshape(-1, 3)
+  # Build regression matrices: [−v, −|v|*v] @ [kd, kq]ᵀ = r
+  A1 = (-v).reshape(-1, 3)
+  A2 = (-speed * v).reshape(-1, 3)
+  b = r.reshape(-1, 3)
 
- # Solve per axis and average
- kd_vals, kq_vals = [], []
- for axis in range(3):
- A = torch.stack([A1[:, axis], A2[:, axis]], dim=1)
- b_ax = b[:, axis:axis+1]
- x, _, _, _ = torch.linalg.lstsq(A, b_ax, rcond=None)
- kd_vals.append(float(x[0]))
- kq_vals.append(float(x[1]))
+  # Solve per axis and average
+  kd_vals, kq_vals = [], []
+  for axis in range(3):
+   A = torch.stack([A1[:, axis], A2[:, axis]], dim=1)
+   b_ax = b[:, axis:axis+1]
+   x, _, _, _ = torch.linalg.lstsq(A, b_ax, rcond=None)
+   kd_vals.append(float(x[0]))
+   kq_vals.append(float(x[1]))
 
- kd = float(np.mean(kd_vals))
- kq = max(0.0, float(np.mean(kq_vals))) # Enforce non-negative
+  kd = float(np.mean(kd_vals))
+  kq = max(0.0, float(np.mean(kq_vals))) # Enforce non-negative
 
- return kd, kq
+  return kd, kq

@@ -23,54 +23,54 @@ print(f"Using device: {DEVICE}")
 class SimplePINN(nn.Module):
  """Simplified PINN for quick experiments"""
  def __init__(self):
- super().__init__()
- self.net = nn.Sequential(
- nn.Linear(6, 128), # Input: [v(3), u(3)]
- nn.Tanh(),
- nn.Linear(128, 128),
- nn.Tanh(),
- nn.Linear(128, 3) # Output: acceleration
- )
- self.c_d = nn.Parameter(torch.tensor(0.5))
+  super().__init__()
+  self.net = nn.Sequential(
+   nn.Linear(6, 128), # Input: [v(3), u(3)]
+   nn.Tanh(),
+   nn.Linear(128, 128),
+   nn.Tanh(),
+   nn.Linear(128, 3) # Output: acceleration
+  )
+  self.c_d = nn.Parameter(torch.tensor(0.5))
 
  def forward(self, x, u):
- # x: [B, T, 3], u: [B, T, 3]
- # Flatten time dimension
- B, T = x.shape[:2]
- x_flat = x.reshape(-1, 3)
- u_flat = u.reshape(-1, 3)
+  # x: [B, T, 3], u: [B, T, 3]
+  # Flatten time dimension
+  B, T = x.shape[:2]
+  x_flat = x.reshape(-1, 3)
+  u_flat = u.reshape(-1, 3)
 
- # Concatenate features
- features = torch.cat([x_flat, u_flat], dim=-1)
+  # Concatenate features
+  features = torch.cat([x_flat, u_flat], dim=-1)
 
- # Predict acceleration
- a_pred = self.net(features)
+  # Predict acceleration
+  a_pred = self.net(features)
 
- # Reshape back
- a_pred = a_pred.reshape(B, T, 3)
+  # Reshape back
+  a_pred = a_pred.reshape(B, T, 3)
 
- return a_pred
+  return a_pred
 
 
 class SimpleMLP(nn.Module):
  """Simplified MLP baseline"""
  def __init__(self):
- super().__init__()
- self.net = nn.Sequential(
- nn.Linear(6, 128),
- nn.Tanh(),
- nn.Linear(128, 128),
- nn.Tanh(),
- nn.Linear(128, 3)
- )
+  super().__init__()
+  self.net = nn.Sequential(
+   nn.Linear(6, 128),
+   nn.Tanh(),
+   nn.Linear(128, 128),
+   nn.Tanh(),
+   nn.Linear(128, 3)
+  )
 
  def forward(self, x, u):
- B, T = x.shape[:2]
- x_flat = x.reshape(-1, 3)
- u_flat = u.reshape(-1, 3)
- features = torch.cat([x_flat, u_flat], dim=-1)
- a_pred = self.net(features)
- return a_pred.reshape(B, T, 3)
+  B, T = x.shape[:2]
+  x_flat = x.reshape(-1, 3)
+  u_flat = u.reshape(-1, 3)
+  features = torch.cat([x_flat, u_flat], dim=-1)
+  a_pred = self.net(features)
+  return a_pred.reshape(B, T, 3)
 
 
 def train_model(model, train_loader, val_loader, epochs=50, lr=2e-3):
@@ -82,42 +82,42 @@ def train_model(model, train_loader, val_loader, epochs=50, lr=2e-3):
  patience = 15
 
  for epoch in range(epochs):
- # Train
- model.train()
- train_loss = 0.0
- for x, u, a in train_loader:
- x, u, a = x.to(DEVICE), u.to(DEVICE), a.to(DEVICE)
+  # Train
+  model.train()
+  train_loss = 0.0
+  for x, u, a in train_loader:
+   x, u, a = x.to(DEVICE), u.to(DEVICE), a.to(DEVICE)
 
- optimizer.zero_grad()
- a_pred = model(x, u)
- loss = torch.mean((a_pred - a) ** 2)
- loss.backward()
- torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
- optimizer.step()
+   optimizer.zero_grad()
+   a_pred = model(x, u)
+   loss = torch.mean((a_pred - a) ** 2)
+   loss.backward()
+   torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+   optimizer.step()
 
- train_loss += loss.item()
+   train_loss += loss.item()
 
- train_loss /= len(train_loader)
+  train_loss /= len(train_loader)
 
- # Validate
- model.eval()
- val_loss = 0.0
- with torch.no_grad():
- for x, u, a in val_loader:
- x, u, a = x.to(DEVICE), u.to(DEVICE), a.to(DEVICE)
- a_pred = model(x, u)
- loss = torch.mean((a_pred - a) ** 2)
- val_loss += loss.item()
+  # Validate
+  model.eval()
+  val_loss = 0.0
+  with torch.no_grad():
+   for x, u, a in val_loader:
+    x, u, a = x.to(DEVICE), u.to(DEVICE), a.to(DEVICE)
+    a_pred = model(x, u)
+    loss = torch.mean((a_pred - a) ** 2)
+    val_loss += loss.item()
 
- val_loss /= len(val_loader)
+  val_loss /= len(val_loader)
 
- if val_loss < best_val_loss:
- best_val_loss = val_loss
- patience_counter = 0
- else:
- patience_counter += 1
- if patience_counter >= patience:
- break
+  if val_loss < best_val_loss:
+   best_val_loss = val_loss
+   patience_counter = 0
+  else:
+   patience_counter += 1
+   if patience_counter >= patience:
+    break
 
  return best_val_loss
 
@@ -129,11 +129,11 @@ def evaluate_model(model, test_loader):
  n = 0
 
  with torch.no_grad():
- for x, u, a in test_loader:
- x, u, a = x.to(DEVICE), u.to(DEVICE), a.to(DEVICE)
- a_pred = model(x, u)
- rmse += torch.sqrt(torch.mean((a_pred - a) ** 2)).item()
- n += 1
+  for x, u, a in test_loader:
+   x, u, a = x.to(DEVICE), u.to(DEVICE), a.to(DEVICE)
+   a_pred = model(x, u)
+   rmse += torch.sqrt(torch.mean((a_pred - a) ** 2)).item()
+   n += 1
 
  return rmse / n
 
@@ -153,30 +153,30 @@ def run_experiments():
  mlp_results = []
 
  for seed in [0, 1, 2, 3, 4]:
- print(f"\nSeed {seed}:")
+  print(f"\nSeed {seed}:")
 
- # Generate data
- X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test, _, _ = \
- make_dataset_split(n_train=20, n_val=5, n_test=10, seed=seed)
+  # Generate data
+  X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test, _, _ = \
+   make_dataset_split(n_train=20, n_val=5, n_test=10, seed=seed)
 
- train_loader, val_loader, test_loader = create_data_loaders(
- X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test
- )
+  train_loader, val_loader, test_loader = create_data_loaders(
+   X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test
+  )
 
- # Train PINN
- pinn = SimplePINN().to(DEVICE)
- train_model(pinn, train_loader, val_loader, epochs=50)
- pinn_rmse = evaluate_model(pinn, test_loader)
- pinn_results.append(pinn_rmse)
+  # Train PINN
+  pinn = SimplePINN().to(DEVICE)
+  train_model(pinn, train_loader, val_loader, epochs=50)
+  pinn_rmse = evaluate_model(pinn, test_loader)
+  pinn_results.append(pinn_rmse)
 
- # Train MLP
- mlp = SimpleMLP().to(DEVICE)
- train_model(mlp, train_loader, val_loader, epochs=50)
- mlp_rmse = evaluate_model(mlp, test_loader)
- mlp_results.append(mlp_rmse)
+  # Train MLP
+  mlp = SimpleMLP().to(DEVICE)
+  train_model(mlp, train_loader, val_loader, epochs=50)
+  mlp_rmse = evaluate_model(mlp, test_loader)
+  mlp_results.append(mlp_rmse)
 
- print(f" PINN RMSE: {pinn_rmse:.4f}")
- print(f" MLP RMSE: {mlp_rmse:.4f}")
+  print(f"  PINN RMSE: {pinn_rmse:.4f}")
+  print(f"  MLP RMSE: {mlp_rmse:.4f}")
 
  pinn_mean = np.mean(pinn_results)
  pinn_std = np.std(pinn_results)
@@ -199,45 +199,45 @@ def run_experiments():
  mlp_data_eff = {size: [] for size in data_sizes}
 
  for size in data_sizes:
- print(f"\nData size: {size} trajectories")
+  print(f"\nData size: {size} trajectories")
 
- for seed in [0, 1, 2, 3, 4]:
- X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test, _, _ = \
- make_dataset_split(n_train=size, n_val=5, n_test=10, seed=seed)
+  for seed in [0, 1, 2, 3, 4]:
+   X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test, _, _ = \
+    make_dataset_split(n_train=size, n_val=5, n_test=10, seed=seed)
 
- train_loader, val_loader, test_loader = create_data_loaders(
- X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test
- )
+   train_loader, val_loader, test_loader = create_data_loaders(
+    X_train, U_train, A_train, X_val, U_val, A_val, X_test, U_test, A_test
+   )
 
- # PINN
- pinn = SimplePINN().to(DEVICE)
- train_model(pinn, train_loader, val_loader, epochs=50)
- pinn_rmse = evaluate_model(pinn, test_loader)
- pinn_data_eff[size].append(pinn_rmse)
+   # PINN
+   pinn = SimplePINN().to(DEVICE)
+   train_model(pinn, train_loader, val_loader, epochs=50)
+   pinn_rmse = evaluate_model(pinn, test_loader)
+   pinn_data_eff[size].append(pinn_rmse)
 
- # MLP
- mlp = SimpleMLP().to(DEVICE)
- train_model(mlp, train_loader, val_loader, epochs=50)
- mlp_rmse = evaluate_model(mlp, test_loader)
- mlp_data_eff[size].append(mlp_rmse)
+   # MLP
+   mlp = SimpleMLP().to(DEVICE)
+   train_model(mlp, train_loader, val_loader, epochs=50)
+   mlp_rmse = evaluate_model(mlp, test_loader)
+   mlp_data_eff[size].append(mlp_rmse)
 
- p_m = np.mean(pinn_data_eff[size])
- p_s = np.std(pinn_data_eff[size])
- m_m = np.mean(mlp_data_eff[size])
- m_s = np.std(mlp_data_eff[size])
- print(f" PINN: {p_m:.4f} ± {p_s:.4f}")
- print(f" MLP: {m_m:.4f} ± {m_s:.4f}")
+  p_m = np.mean(pinn_data_eff[size])
+  p_s = np.std(pinn_data_eff[size])
+  m_m = np.mean(mlp_data_eff[size])
+  m_s = np.std(mlp_data_eff[size])
+  print(f"  PINN: {p_m:.4f} ± {p_s:.4f}")
+  print(f"  MLP: {m_m:.4f} ± {m_s:.4f}")
 
  print(f"\n" + "="*80)
  print("PHASE 2 RESULTS:")
  print(f"{'Size':<8} {'PINN RMSE':<20} {'MLP RMSE':<20}")
  print("-" * 80)
  for size in data_sizes:
- p_m = np.mean(pinn_data_eff[size])
- p_s = np.std(pinn_data_eff[size])
- m_m = np.mean(mlp_data_eff[size])
- m_s = np.std(mlp_data_eff[size])
- print(f"{size:<8} {p_m:.4f} ± {p_s:.4f} {m_m:.4f} ± {m_s:.4f}")
+  p_m = np.mean(pinn_data_eff[size])
+  p_s = np.std(pinn_data_eff[size])
+  m_m = np.mean(mlp_data_eff[size])
+  m_s = np.std(mlp_data_eff[size])
+  print(f"{size:<8} {p_m:.4f} ± {p_s:.4f}      {m_m:.4f} ± {m_s:.4f}")
  print("="*80 + "\n")
 
  # Save results
@@ -254,7 +254,7 @@ def run_experiments():
  }
 
  with open(RESULTS_DIR / "quick_results.json", 'w') as f:
- json.dump(results, f, indent=2)
+  json.dump(results, f, indent=2)
 
  print(f"\nResults saved to {RESULTS_DIR}/quick_results.json")
  print("\n" + "="*80)

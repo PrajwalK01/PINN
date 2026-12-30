@@ -78,8 +78,8 @@ class Config:
 
  @classmethod
  def get_device_info(cls):
- if cls.DEVICE.type == "cuda":
- return f"CUDA ({torch.cuda.get_device_name(0)})"
- return "CPU"
+  if cls.DEVICE.type == "cuda":
+   return f"CUDA ({torch.cuda.get_device_name(0)})"
+  return "CPU"
 
 CFG = Config()

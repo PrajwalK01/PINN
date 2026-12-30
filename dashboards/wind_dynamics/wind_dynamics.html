@@ -172,19 +172,71 @@
  <article class="panel">
  <div class="panel-head">
  <div>
- <h3>Air-speed &rarr; drag response</h3>
- <p>|a<sub>drag</sub>| vs |v &minus; w| live scatter</p>
+ <h3>Drag force time series</h3>
+ <p>Linear vs quadratic drag models over time (m/s²)</p>
  </div>
- <span class="panel-tag">linear drag</span>
+ <div class="panel-controls">
+ <button id="drag-view-toggle" class="view-toggle-btn" type="button">
+ <span id="drag-view-label">2D view</span>
+ </button>
+ </div>
  </div>
  <div class="panel-body">
  <div class="legend" style="margin-bottom:8px">
- <span class="legend-item"><i class="legend-line dashed amber"></i>model</span>
+ <span class="legend-item"><i class="legend-line blue"></i>actual</span>
+ <span class="legend-item"><i class="legend-line dashed amber"></i>linear (k₁·v)</span>
+ <span class="legend-item"><i class="legend-line cyan"></i>quadratic (k₁·v + k₂·v²)</span>
+ </div>
+ <canvas id="drag-time-series-chart" class="chart-canvas"
+ aria-label="Drag force time series">
+ </canvas>
+ </div>
+ </article>
+
+ <article class="panel">
+ <div class="panel-head">
+ <div>
+ <h3>Air-speed → drag response</h3>
+ <p>|a<sub>drag</sub>| vs |v − w| live scatter</p>
+ </div>
+ <span class="panel-tag">linear + quadratic drag</span>
+ </div>
+ <div class="panel-body">
+ <div class="legend" style="margin-bottom:8px">
+ <span class="legend-item"><i class="legend-line dashed amber"></i>linear model</span>
+ <span class="legend-item"><i class="legend-line cyan"></i>quadratic model</span>
  <span class="legend-item"><i class="legend-line blue"></i>samples</span>
  </div>
  <canvas id="drag-response-chart" class="chart-canvas"
  aria-label="Drag response scatter plot">
  </canvas>
+ </div>
+ </article>
+
+ <article class="panel" id="drag-3d-panel">
+ <div class="panel-head">
+ <div>
+ <h3>3D drag surface · velocity × time</h3>
+ <p>Interactive 3D visualization · drag to rotate · scroll to zoom</p>
+ </div>
+ <span class="badge">
+ <span class="status-dot ok"></span>
+ <span id="drag-3d-status">WebGL ready</span>
+ </span>
+ </div>
+ <div class="panel-body">
+ <div class="wind-stage">
+ <canvas id="drag-3d-canvas" class="wind-tunnel-canvas" tabindex="0"
+ aria-label="Interactive 3D drag surface plot">
+ </canvas>
+ <div class="wind-caption" style="text-align:center">
+ Drag acceleration surface · quadratic model (k₁·v + k₂·v²)
+ </div>
+ <button id="drag-3d-reset" class="wind-camera-reset" type="button">
+ Reset view
+ </button>
+ <div id="drag-3d-error" class="wind-renderer-error hidden" role="alert"></div>
+ </div>
  </div>
  </article>
 
@@ -213,6 +265,25 @@
  </footer>
 
 </main>
+<!-- Three.js r128 from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Load OrbitControls separately -->
+<script>
+// Load OrbitControls after Three.js
+(function() {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js';
+  script.onload = function() {
+    console.log('✓ OrbitControls loaded');
+    window.orbitControlsLoaded = true;
+  };
+  script.onerror = function() {
+    console.warn('OrbitControls failed to load, will work without it');
+    window.orbitControlsLoaded = false;
+  };
+  document.head.appendChild(script);
+})();
+</script>
 <script src="/static/js/wind3d.js" defer></script>
 <script src="/static/js/shared.js"></script>
 <script src="/static/js/dashboards/wind_dynamics.js"></script>

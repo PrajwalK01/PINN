@@ -16,10 +16,9 @@ RESULTS_DIR = Path("results_new")
 DEVICE = 'cpu'
 
 
-def improved_rollout(model, x0, u_seq, dt=0.05, model_type='standard'):
+def improved_rollout(model, x0, u_seq, dt=0.05, model_type='standard', method='rk4'):
  """
- Improved rollout with simple RK2 (midpoint method).
- Not perfect but much better than Euler.
+ Improved rollout with RK2 or RK4 integration.
 
  Args:
  model: Trained model
@@ -27,6 +26,7 @@ def improved_rollout(model, x0, u_seq, dt=0.05, model_type='standard'):
  u_seq: Control sequence [T, 3]
  dt: Integration timestep
  model_type: 'standard' or 'tcn/lstm' (affects input shape)
+ method: 'euler', 'rk2', or 'rk4'
 
  Returns:
  x_traj: Predicted velocities [T+1, 3]
@@ -38,37 +38,45 @@ def improved_rollout(model, x0, u_seq, dt=0.05, model_type='standard'):
  pos_traj = np.zeros((T + 1, 3))
 
  x_traj[0] = x0
- pos_traj[0] = np.array([0., 0., 0.]) # Start at origin
+ pos_traj[0] = np.array([0., 0., 0.])
+
+ def model_forward(v, u):
+ """Helper to call model"""
+ x_torch = torch.FloatTensor(v).unsqueeze(0).unsqueeze(0).to(DEVICE)
+ u_torch = torch.FloatTensor(u).unsqueeze(0).unsqueeze(0).to(DEVICE)
+ if model_type in ['tcn', 'lstm']:
+ return model(x_torch, u_torch)[0, 0].cpu().numpy()
+ else:
+ return model(x_torch, u_torch)[0, 0].cpu().numpy()
 
  with torch.no_grad():
  for t in range(T):
- # Current state
  v_t = x_traj[t]
  u_t = u_seq[t]
 
- # RK2 (Midpoint method) - better than Euler
- # k1 = f(v_t, u_t)
- x_torch = torch.FloatTensor(v_t).unsqueeze(0).unsqueeze(0).to(DEVICE)
- u_torch = torch.FloatTensor(u_t).unsqueeze(0).unsqueeze(0).to(DEVICE)
+ if method == 'euler':
+ # Euler: v_{t+1} = v_t + f(v_t, u_t) * dt
+ k1 = model_forward(v_t, u_t)
+ x_traj[t + 1] = v_t + k1 * dt
 
- if model_type in ['tcn', 'lstm']:
- k1 = model(x_torch, u_torch)[0, 0].cpu().numpy()
- else:
- k1 = model(x_torch, u_torch)[0, 0].cpu().numpy()
-
- # k2 = f(v_t + k1*dt/2, u_t)
- v_mid = v_t + k1 * dt / 2
- x_mid = torch.FloatTensor(v_mid).unsqueeze(0).unsqueeze(0).to(DEVICE)
-
- if model_type in ['tcn', 'lstm']:
- k2 = model(x_mid, u_torch)[0, 0].cpu().numpy()
- else:
- k2 = model(x_mid, u_torch)[0, 0].cpu().numpy()
-
- # Update: v_{t+1} = v_t + k2*dt
+ elif method == 'rk2':
+ # RK2 (Midpoint method)
+ k1 = model_forward(v_t, u_t)
+ k2 = model_forward(v_t + k1 * dt / 2, u_t)
  x_traj[t + 1] = v_t + k2 * dt
 
- # Integrate position: p_{t+1} = p_t + v_t*dt
+ elif method == 'rk4':
+ # RK4 (4th order Runge-Kutta) - Most accurate
+ k1 = model_forward(v_t, u_t)
+ k2 = model_forward(v_t + k1 * dt / 2, u_t)
+ k3 = model_forward(v_t + k2 * dt / 2, u_t)
+ k4 = model_forward(v_t + k3 * dt, u_t)
+ x_traj[t + 1] = v_t + (k1 + 2*k2 + 2*k3 + k4) * dt / 6
+
+ else:
+ raise ValueError(f"Unknown method: {method}")
+
+ # Integrate position: p_{t+1} = p_t + v_{t+1}*dt
  pos_traj[t + 1] = pos_traj[t] + x_traj[t + 1] * dt
 
  return x_traj, pos_traj

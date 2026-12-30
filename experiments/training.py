@@ -12,23 +12,23 @@ from .physics import physics_acceleration_t
 
 
 def residual_annealing_schedule(epoch: int) -> float:
- """Linear annealing from RESIDUAL_SCALE_INIT to RESIDUAL_SCALE_FINAL."""
- if epoch >= CFG.EPOCHS:
- return CFG.RESIDUAL_SCALE_FINAL
- alpha = epoch / CFG.EPOCHS
- return CFG.RESIDUAL_SCALE_INIT + alpha * (CFG.RESIDUAL_SCALE_FINAL - CFG.RESIDUAL_SCALE_INIT)
+  """Linear annealing from RESIDUAL_SCALE_INIT to RESIDUAL_SCALE_FINAL."""
+  if epoch >= CFG.EPOCHS:
+    return CFG.RESIDUAL_SCALE_FINAL
+  alpha = epoch / CFG.EPOCHS
+  return CFG.RESIDUAL_SCALE_INIT + alpha * (CFG.RESIDUAL_SCALE_FINAL - CFG.RESIDUAL_SCALE_INIT)
 
 
 def compute_temporal_wind_loss(wind_pred: torch.Tensor) -> torch.Tensor:
- """
- Temporal consistency loss: penalize sudden wind changes.
- wind_pred: [batch, seq, 3]
- Returns: scalar loss
- """
- if wind_pred.shape[1] < 2:
- return torch.tensor(0.0, device=wind_pred.device)
- wind_diff = wind_pred[:, 1:, :] - wind_pred[:, :-1, :]
- return torch.mean(wind_diff ** 2)
+  """
+  Temporal consistency loss: penalize sudden wind changes.
+  wind_pred: [batch, seq, 3]
+  Returns: scalar loss
+  """
+  if wind_pred.shape[1] < 2:
+    return torch.tensor(0.0, device=wind_pred.device)
+  wind_diff = wind_pred[:, 1:, :] - wind_pred[:, :-1, :]
+  return torch.mean(wind_diff ** 2)
 
 
 def train_improved_residual_pinn(
