@@ -3,7 +3,7 @@
 ## Organized Folders
 
 ```
-PINN_project_package/
+PINN/
 ├── Core Application
 │ ├── app.py # Main Flask server
 │ ├── pinn_quadrotor.py # PINN model training

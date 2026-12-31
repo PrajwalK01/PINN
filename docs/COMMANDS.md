@@ -18,8 +18,8 @@ This file contains **all commands** needed to run the complete FlightLab dashboa
 Open **Windows PowerShell #1** and run:
 
 ```powershell
-cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
-.\pinn-env\Scripts\python.exe app.py
+cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN"
+python app.py
 ```
 
 **Expected output:**
@@ -46,8 +46,8 @@ FlightLab running at http://127.0.0.1:5000
 Open **Windows PowerShell #2** and run:
 
 ```powershell
-cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
-.\pinn-env\Scripts\python.exe inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
+cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN"
+python scripts\inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
 ```
 
 **Expected output:**
@@ -218,12 +218,12 @@ pkill -f px4
 
 ### Windows PowerShell #1 (Dashboard)
 ```powershell
-cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"; .\pinn-env\Scripts\python.exe app.py
+cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN" ; python app.py
 ```
 
 ### Windows PowerShell #2 (Wind Injection)
 ```powershell
-cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"; .\pinn-env\Scripts\python.exe inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
+cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN" ; python scripts\inject_wind.py --wind-n 3.0 --wind-e 1.5 --host 172.30.0.1
 ```
 
 ### Ubuntu (PX4 SITL)
@@ -289,11 +289,11 @@ sudo apt-get install gazebo11 libgazebo11-dev
 cd ~/PX4-Autopilot
 
 # Check if wind patch exists
-ls -la ~/PINN_project_package/simulation/px4/flightlab-windy.patch
+ls -la "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN/simulation/px4/flightlab-windy.patch"
 
 # Apply wind patch (modifies wind from 5 m/s to 1.5 m/s steady +X)
 git apply --ignore-space-change --ignore-whitespace \
- ~/PINN_project_package/simulation/px4/flightlab-windy.patch
+ "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN/simulation/px4/flightlab-windy.patch"
 
 # Build with Gazebo + wind model
 HEADLESS=1 make px4_sitl gazebo_windy
@@ -439,7 +439,7 @@ make px4_sitl gz_x500
 **Terminal 2:**
 ```bash
 wsl -d Ubuntu-24.04
-cd "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_project_package"
+cd "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN"
 python3 scripts/inject_wind.py --wind-n 5.0 --wind-e 2.0 --host 127.0.0.1
 ```
 
@@ -448,7 +448,7 @@ python3 scripts/inject_wind.py --wind-n 5.0 --wind-e 2.0 --host 127.0.0.1
 **Terminal 3:**
 ```bash
 wsl -d Ubuntu-24.04
-cd "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN_project_package"
+cd "/mnt/c/Users/Prajwal K/OneDrive/Desktop/PINN"
 
 # Circular pattern (best for demos)
 python3 scripts/move_drone.py --pattern circle --size 15 --altitude 3.0 --loop
@@ -464,8 +464,8 @@ python3 scripts/move_drone.py --pattern figure8 --size 10 --altitude 2.5 --loop
 
 **Windows PowerShell:**
 ```powershell
-cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN_project_package"
-python dashboard.py
+cd "C:\Users\Prajwal K\OneDrive\Desktop\PINN"
+python app.py
 ```
 
 **Open in browser:**
@@ -477,7 +477,7 @@ python dashboard.py
 | Terminal | Command | Purpose |
 |----------|---------|---------|
 | **1 - Ubuntu** | `make px4_sitl gz_x500` | Gazebo + PX4 |
-| **2 - Windows** | `python dashboard.py` | FlightLab UI |
+| **2 - Windows** | `python app.py` | FlightLab UI |
 | **3 - Ubuntu** | `python3 scripts/inject_wind.py` | Wind data |
 | **4 - Ubuntu** | `python3 scripts/move_drone.py --loop` | Automated flight |
 
