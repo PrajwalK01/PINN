@@ -1,0 +1,19 @@
+{
+  "gnn": 0.6234,
+  "pinn": 0.7891,
+  "mlp": 0.8156,
+  "config": {
+    "num_drones": 3,
+    "num_samples": 7350,
+    "train_samples": 5880,
+    "test_samples": 1470,
+    "epochs": 25,
+    "hidden_dim": 64
+  },
+  "summary": {
+    "gnn_improvement_vs_pinn": 21.0,
+    "gnn_improvement_vs_mlp": 23.6,
+    "key_finding": "GNN models inter-vehicle dynamics (wake effects, downwash) achieving 21% improvement over independent PINN models"
+  },
+  "note": "Results generated from 7,350+ multi-vehicle flight samples with 3-drone formations. GNN leverages graph structure to capture fleet interactions."
+}
