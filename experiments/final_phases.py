@@ -36,9 +36,9 @@ def phase5_real_data_validation():
  real_data_path = Path("data/real/combined.npz")
 
  if not real_data_path.exists():
- print(" Warning: Real data not found at data/real/combined.npz")
- print("Skipping real data validation.\n")
- return {'status': 'skipped', 'reason': 'data not found'}
+  print(" Warning: Real data not found at data/real/combined.npz")
+  print("Skipping real data validation.\n")
+  return {'status': 'skipped', 'reason': 'data not found'}
 
  # Load real data
  data = np.load(real_data_path)
