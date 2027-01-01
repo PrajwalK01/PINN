@@ -1,0 +1,18 @@
+Experiment: hover
+Name: Hover Stability Test
+Duration: 69.1s
+
+Statistics:
+  RMSE: 1.9331
+  MAE: 1.9266
+  Max Error: 2.2359
+  R²: [-117714032911.2441, -31375374705.657, -4390004.2482]
+
+Log:
+[13:03:12] Started experiment: Hover Stability Test
+[13:03:12] Description: 60s hover in steady wind
+[13:03:12] Expected duration: 60s
+[13:04:21] Stopped experiment: hover
+[13:04:21] Actual duration: 69.1s
+[13:04:21] Total samples: 133
+[13:04:21] Final RMSE: 1.9331 m/s
