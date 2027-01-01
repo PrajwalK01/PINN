@@ -12,18 +12,28 @@ This implements:
 Expected improvement: 72 → 82-85 score
 """
 
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import numpy as np
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+
 sys.path.append(str(Path(__file__).parent.parent))
 
 from pinn_quadrotor import (
-    make_set, fit_kd_kq_calm, Net, thrust_t, quad_drag_t,
-    GV_T, AS, WS, K, chunks, subset, build
+    AS,
+    GV_T,
+    WS,
+    Net,
+    build,
+    chunks,
+    fit_kd_kq_calm,
+    make_set,
+    quad_drag_t,
+    subset,
+    thrust_t,
 )
 
 
@@ -173,7 +183,7 @@ def train_residual_pinn_annealed(D, kd, kq, iters, seed,
     if verbose:
         final_ratio = history["physics_ratio"][-1]
         print(f"\n{'='*60}")
-        print(f"Training complete!")
+        print("Training complete!")
         print(f"Final physics ratio: {final_ratio:.4f}")
         if final_ratio < 0.20:
             print("✓ GOOD: Physics doing >80% of work")
@@ -228,7 +238,7 @@ def compare_models_low_data(n_trajectories=5, iters=800, seeds=(0, 1, 2, 3, 4)):
         
         # Train Residual PINN with annealing
         print("Training Residual PINN (annealed)...")
-        pinn_net, history = train_residual_pinn_annealed(Dtr, kd, kq, iters, seed)
+        pinn_net, _ = train_residual_pinn_annealed(Dtr, kd, kq, iters, seed)
         
         # Evaluate on test set
         # rollout() returns per-step RMSE array, so we take the mean
@@ -320,7 +330,7 @@ def main():
         json.dump(all_results, f, indent=2)
     
     print(f"\n{'='*70}")
-    print(f"PHASE 1 COMPLETE!")
+    print("PHASE 1 COMPLETE!")
     print(f"Results saved to: {output_path}")
     print(f"{'='*70}")
     

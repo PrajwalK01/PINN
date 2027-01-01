@@ -3,10 +3,13 @@ Advanced Turbulence Modeling - Dryden and Von KÃ¡rmÃ¡n Models
 Implements realistic atmospheric turbulence for quadrotor simulation
 """
 
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
+
 import numpy as np
 from scipy import signal
-from dataclasses import dataclass
-from typing import Tuple, Optional
 
 
 @dataclass
@@ -19,9 +22,9 @@ class TurbulenceParams:
     
     # MIL-F-8785C turbulence intensities (m/s)
     # POE: 10^-2 (severe), 10^-4 (moderate), 0.5 (light)
-    sigma_w: Optional[float] = None  # Computed from wind_speed_20ft
-    sigma_u: Optional[float] = None
-    sigma_v: Optional[float] = None
+    sigma_w: Optional[float] = None  # Computed from wind_speed_20ft  # noqa: UP045
+    sigma_u: Optional[float] = None  # noqa: UP045
+    sigma_v: Optional[float] = None  # noqa: UP045
     
     # Dryden scale lengths (m)
     Lu: float = 1750.0  # Longitudinal
@@ -79,7 +82,7 @@ class DrydenTurbulenceModel:
         self.params.sigma_u = max(self.params.sigma_u, 0.1)
         self.params.sigma_v = max(self.params.sigma_v, 0.1)
         
-    def _design_u_filter(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _design_u_filter(self) -> tuple[np.ndarray, np.ndarray]:
         """Design longitudinal (u) turbulence shaping filter"""
         sigma = self.params.sigma_u
         L = self.params.Lu
@@ -92,7 +95,7 @@ class DrydenTurbulenceModel:
         
         return signal.bilinear(num, den, fs=1/self.dt)
         
-    def _design_v_filter(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _design_v_filter(self) -> tuple[np.ndarray, np.ndarray]:
         """Design lateral (v) turbulence shaping filter"""
         sigma = self.params.sigma_v
         L = self.params.Lv
@@ -105,7 +108,7 @@ class DrydenTurbulenceModel:
         
         return signal.bilinear(num, den, fs=1/self.dt)
         
-    def _design_w_filter(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _design_w_filter(self) -> tuple[np.ndarray, np.ndarray]:
         """Design vertical (w) turbulence shaping filter"""
         sigma = self.params.sigma_w
         L = self.params.Lw
@@ -188,7 +191,7 @@ class VonKarmanTurbulenceModel:
         self.params.sigma_u = max(self.params.sigma_u, 0.1)
         self.params.sigma_v = max(self.params.sigma_v, 0.1)
         
-    def _design_vk_u_filter(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _design_vk_u_filter(self) -> tuple[np.ndarray, np.ndarray]:
         """Design Von KÃ¡rmÃ¡n longitudinal filter (3rd order approximation)"""
         sigma = self.params.sigma_u
         L = self.params.Lu
@@ -203,7 +206,7 @@ class VonKarmanTurbulenceModel:
         
         return signal.bilinear(num, den, fs=1/self.dt)
         
-    def _design_vk_v_filter(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _design_vk_v_filter(self) -> tuple[np.ndarray, np.ndarray]:
         """Design Von KÃ¡rmÃ¡n lateral filter"""
         sigma = self.params.sigma_v
         L = self.params.Lv
@@ -216,7 +219,7 @@ class VonKarmanTurbulenceModel:
         
         return signal.bilinear(num, den, fs=1/self.dt)
         
-    def _design_vk_w_filter(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _design_vk_w_filter(self) -> tuple[np.ndarray, np.ndarray]:
         """Design Von KÃ¡rmÃ¡n vertical filter"""
         return self._design_vk_v_filter()  # Same structure as lateral
         
@@ -242,7 +245,9 @@ class VonKarmanTurbulenceModel:
 class TurbulenceSimulator:
     """High-level interface for turbulence simulation"""
     
-    def __init__(self, model_type: str = 'dryden', params: Optional[TurbulenceParams] = None, dt: float = 0.01):
+    def __init__(
+        self, model_type: str = 'dryden', params: Optional[TurbulenceParams] = None, dt: float = 0.01  # noqa: UP045
+    ):
         """
         Initialize turbulence simulator
         
@@ -413,11 +418,11 @@ def demo_turbulence():
     print("\n" + "="*70)
     print("TURBULENCE STATISTICS")
     print("="*70)
-    print(f"\nDryden Model:")
+    print("\nDryden Model:")
     print(f"  Ïƒ_u = {params.sigma_u:.3f} m/s")
     print(f"  Ïƒ_v = {params.sigma_v:.3f} m/s")
     print(f"  Ïƒ_w = {params.sigma_w:.3f} m/s")
-    print(f"\nActual Standard Deviations:")
+    print("\nActual Standard Deviations:")
     print(f"  Dryden:    u={np.std(dryden_wind[:,0]):.3f}, v={np.std(dryden_wind[:,1]):.3f}, w={np.std(dryden_wind[:,2]):.3f}")
     print(f"  Von KÃ¡rmÃ¡n: u={np.std(vonkarman_wind[:,0]):.3f}, v={np.std(vonkarman_wind[:,1]):.3f}, w={np.std(vonkarman_wind[:,2]):.3f}")
 

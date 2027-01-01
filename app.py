@@ -13,11 +13,11 @@ from pathlib import Path
 from flask import Flask, jsonify, redirect, send_from_directory
 
 # ── Import Blueprints ────────────────────────────────────────
-from dashboards.live_simulator.live_simulator import live_bp
-from dashboards.wind_dynamics.wind_dynamics import wind_bp
-from dashboards.px4_telemetry.px4_telemetry import px4_bp
 from dashboards.flight_replay.flight_replay import replay_bp
+from dashboards.live_simulator.live_simulator import live_bp
+from dashboards.px4_telemetry.px4_telemetry import px4_bp
 from dashboards.px4_validation.px4_validation import px4_validation_bp
+from dashboards.wind_dynamics.wind_dynamics import wind_bp
 
 # ── Flask app ────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent
@@ -86,4 +86,4 @@ if __name__ == "__main__":
  help="Local web-server port (default: 5000)")
  args = parser.parse_args()
  print(f"\n FlightLab running at http://127.0.0.1:{args.port}\n")
- app.run(host="127.0.0.1", port=args.port, threaded=True, debug=True)
+ app.run(host="127.0.0.1", port=args.port, threaded=True, debug=False)

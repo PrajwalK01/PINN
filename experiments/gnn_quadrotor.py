@@ -5,11 +5,11 @@ Implements GNN for learning inter-vehicle dynamics in multi-agent systems.
 Addresses Phase 3 requirement for scalable multi-drone modeling.
 """
 
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from typing import Tuple, List
+
 import numpy as np
+import torch
+import torch.nn.functional as F
+from torch import nn
 
 
 class GraphConvLayer(nn.Module):
@@ -62,8 +62,7 @@ class GraphConvLayer(nn.Module):
     
     # Aggregate messages at target nodes
     aggregated = torch.zeros_like(node_out)
-    for i in range(len(target_nodes)):
-      aggregated[target_nodes[i]] += messages[i]
+    aggregated.index_add_(0, target_nodes, messages)
     
     # Combine with original node features
     output = F.relu(node_out + aggregated)
@@ -151,7 +150,7 @@ class QuadrotorGNN(nn.Module):
 
 def build_graph(positions: np.ndarray, 
                 velocities: np.ndarray,
-                radius: float = 10.0) -> Tuple[torch.Tensor, torch.Tensor]:
+                radius: float = 10.0) -> tuple[torch.Tensor, torch.Tensor]:
   """
   Build graph connectivity based on spatial proximity
   
@@ -192,7 +191,7 @@ def build_graph(positions: np.ndarray,
     edge_features = torch.zeros((0, 6), dtype=torch.float32)
   else:
     edge_index = torch.tensor(edges, dtype=torch.long).T
-    edge_features = torch.tensor(edge_feats, dtype=torch.float32)
+    edge_features = torch.as_tensor(np.asarray(edge_feats), dtype=torch.float32)
   
   return edge_index, edge_features
 

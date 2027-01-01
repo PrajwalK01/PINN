@@ -1,7 +1,8 @@
 """Data generation for quadrotor flight simulations"""
+
 import numpy as np
 import torch
-from typing import Dict
+
 from experiments.config import CFG
 from experiments.physics import GV_NP, thrust_np
 
@@ -73,7 +74,7 @@ def make_controls(n: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def simulate_trajectory(n: int, rng: np.random.Generator, wind_std: float,
- gusts: bool = False) -> Dict[str, np.ndarray]:
+ gusts: bool = False) -> dict[str, np.ndarray]:
  """
  Simulate one quadrotor trajectory with true physics.
 
@@ -130,7 +131,7 @@ def simulate_trajectory(n: int, rng: np.random.Generator, wind_std: float,
 
 
 def make_dataset(n_traj: int, n_steps: int, seed: int, wind_std: float,
- gusts: bool = False) -> Dict[str, torch.Tensor]:
+ gusts: bool = False) -> dict[str, torch.Tensor]:
  """
  Generate dataset of multiple trajectories.
 
@@ -177,7 +178,7 @@ def build_features(v: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
  return torch.cat([v / CFG.VS, u_norm], dim=-1)
 
 
-def build_windowed_dataset(D: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:
+def build_windowed_dataset(D: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
  """
  Pre-compute windowed features for efficient training.
 
@@ -211,7 +212,7 @@ def build_windowed_dataset(D: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor
  return D_out
 
 
-def subset_dataset(D: Dict[str, torch.Tensor], n_traj: int) -> Dict[str, torch.Tensor]:
+def subset_dataset(D: dict[str, torch.Tensor], n_traj: int) -> dict[str, torch.Tensor]:
  """Take first n_traj trajectories from dataset"""
  return {k: v[:n_traj] for k, v in D.items()}
 

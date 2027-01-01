@@ -161,7 +161,7 @@ def main():
         except KeyboardInterrupt:
             print(f"\nStopped after {count} packets.")
             break
-        except Exception as e:
+        except OSError as e:
             print(f"Error: {e}")
             time.sleep(1)
 

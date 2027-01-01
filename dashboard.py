@@ -18,8 +18,7 @@ from pyulog import ULog
 from pyulog.exceptions import ULogException
 
 # Advanced turbulence modeling
-from turbulence_model import TurbulenceSimulator, TurbulenceParams
-
+from turbulence_model import TurbulenceParams, TurbulenceSimulator
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -89,7 +88,7 @@ class FlightDemo:
             try:
                 self.turbulence_sim = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
                 self.turbulence_sim.set_mean_wind(self.wind)
-            except Exception as e:
+            except (TypeError, ValueError, RuntimeError) as e:
                 print(f"Warning: Failed to initialize turbulence model: {e}")
                 self.use_turbulence = False
                 self.turbulence_sim = TurbulenceSimulator("dryden", turb_params, dt=DT)
@@ -97,12 +96,12 @@ class FlightDemo:
 
     def set_controls(self, controls):
         if not isinstance(controls, dict):
-            raise ValueError("Request body must be a JSON object")
+            raise TypeError("Request body must be a JSON object")
         unknown = set(controls) - {"reset", "wind_speed", "mass_kg", "comp", "gust", "use_turbulence", "turbulence_type", "use_pinn"}
         if unknown:
             raise ValueError(f"Unknown control field(s): {', '.join(sorted(unknown))}")
         if "reset" in controls and not isinstance(controls["reset"], bool):
-            raise ValueError("reset must be a boolean")
+            raise TypeError("reset must be a boolean")
         with self.lock:
             if controls.get("reset"):
                 self.reset()
@@ -162,7 +161,7 @@ class FlightDemo:
                 try:
                     self.turbulence_sim = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
                     self.turbulence_sim.set_mean_wind(self.wind)
-                except Exception as e:
+                except (TypeError, ValueError, RuntimeError) as e:
                     print(f"Warning: Failed to switch turbulence model: {e}")
                     # Keep existing model
 
@@ -338,16 +337,18 @@ class LiveMavlinkTelemetry:
         }
 
     def start(self, port, host="127.0.0.1"):
-        if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
+        if isinstance(port, bool) or not isinstance(port, int):
+            raise TypeError("UDP port must be an integer")
+        if not 1024 <= port <= 65535:
             raise ValueError("UDP port must be an integer from 1024 to 65535")
         if not isinstance(host, str):
-            raise ValueError("Listen address must be an IP address")
+            raise TypeError("Listen address must be an IP address")
         try:
             address = ipaddress.ip_address(host.strip())
         except ValueError as exc:
             raise ValueError("Listen address must be a valid local IPv4 address") from exc
         if not isinstance(address, ipaddress.IPv4Address):
-            raise ValueError("Listen address must be IPv4")
+            raise TypeError("Listen address must be IPv4")
         if address.is_unspecified or address.is_multicast or address.is_reserved:
             raise ValueError("Listen address must be a specific loopback or private IP address")
         if not address.is_loopback and not address.is_private:
@@ -860,7 +861,7 @@ def control():
     controls = request.get_json(silent=True)
     try:
         demo.set_controls(controls)
-    except ValueError as exc:
+    except (TypeError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
     return jsonify({"ok": True})
 
@@ -877,7 +878,7 @@ def px4_connect():
         return jsonify({"error": "Request body must contain an integer 'port' and optional IP 'host'"}), 400
     try:
         state = px4_telemetry.start(payload["port"], payload.get("host", "127.0.0.1"))
-    except ValueError as exc:
+    except (TypeError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
     return jsonify(state)
 

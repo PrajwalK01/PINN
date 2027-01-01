@@ -5,16 +5,16 @@ Generates synthetic data for multiple quadrotors flying in formation
 to train and evaluate the GNN model.
 """
 
-import numpy as np
-import torch
 from pathlib import Path
-from typing import Tuple, List, Dict
+
+import numpy as np
 
 
 def simulate_formation_flight(num_drones: int = 3,
                                duration: float = 10.0,
                                dt: float = 0.01,
-                               formation_type: str = 'line') -> Dict:
+                               formation_type: str = 'line',
+                               seed: int = 0) -> dict:
   """
   Simulate multiple drones flying in formation
   
@@ -27,7 +27,16 @@ def simulate_formation_flight(num_drones: int = 3,
   Returns:
     dict with 'positions', 'velocities', 'controls', 'accelerations'
   """
+  if num_drones < 1:
+    raise ValueError("num_drones must be positive")
+  if duration <= 0 or dt <= 0:
+    raise ValueError("duration and dt must be positive")
+  if formation_type not in {'line', 'triangle', 'square'}:
+    raise ValueError(f"unknown formation_type: {formation_type}")
+  rng = np.random.default_rng(seed)
   num_steps = int(duration / dt)
+  if num_steps <= 10:
+    raise ValueError("duration must produce more than 10 timesteps")
   
   # Initialize arrays
   positions = np.zeros((num_steps, num_drones, 3))
@@ -57,62 +66,88 @@ def simulate_formation_flight(num_drones: int = 3,
       col = i % grid_size
       offsets.append([col * 2.0, row * 2.0, 0])
     offsets = np.array(offsets)
-  else:
-    offsets = np.zeros((num_drones, 3))
   
-  # Leader trajectory (sinusoidal)
-  t = np.linspace(0, duration, num_steps)
-  leader_pos_x = 5.0 * np.sin(0.5 * t)
-  leader_pos_y = 2.0 * t
-  leader_pos_z = 1.0 * np.cos(0.5 * t)
-  
-  leader_vel_x = 2.5 * np.cos(0.5 * t)
-  leader_vel_y = 2.0 * np.ones_like(t)
-  leader_vel_z = -0.5 * np.sin(0.5 * t)
-  
-  # Set positions and velocities for all drones
+  # Desired formation trajectory (sinusoidal leader plus smooth follower motion).
+  t = np.arange(num_steps) * dt
+  phase = rng.uniform(-np.pi, np.pi)
+  speed_scale = rng.uniform(0.9, 1.1)
+  leader_pos_x = 5.0 * np.sin(0.5 * speed_scale * t + phase)
+  leader_pos_y = 2.0 * speed_scale * t
+  leader_pos_z = 1.0 * np.cos(0.5 * speed_scale * t + phase)
+
+  leader_vel_x = 2.5 * speed_scale * np.cos(0.5 * speed_scale * t + phase)
+  leader_vel_y = 2.0 * speed_scale * np.ones_like(t)
+  leader_vel_z = -0.5 * speed_scale * np.sin(0.5 * speed_scale * t + phase)
+  leader_acc_x = -1.25 * speed_scale**2 * np.sin(0.5 * speed_scale * t + phase)
+  leader_acc_y = np.zeros_like(t)
+  leader_acc_z = -0.25 * speed_scale**2 * np.cos(0.5 * speed_scale * t + phase)
+  desired_positions = np.zeros_like(positions)
+  desired_velocities = np.zeros_like(velocities)
+  desired_accelerations = np.zeros_like(accelerations)
+
+  # Set desired states and feed them through tracking and wake dynamics.
   for i in range(num_drones):
-    positions[:, i, 0] = leader_pos_x + offsets[i, 0]
-    positions[:, i, 1] = leader_pos_y + offsets[i, 1]
-    positions[:, i, 2] = leader_pos_z + offsets[i, 2]
+    desired_positions[:, i, 0] = leader_pos_x + offsets[i, 0]
+    desired_positions[:, i, 1] = leader_pos_y + offsets[i, 1]
+    desired_positions[:, i, 2] = leader_pos_z + offsets[i, 2]
     
-    velocities[:, i, 0] = leader_vel_x
-    velocities[:, i, 1] = leader_vel_y
-    velocities[:, i, 2] = leader_vel_z
+    desired_velocities[:, i, 0] = leader_vel_x
+    desired_velocities[:, i, 1] = leader_vel_y
+    desired_velocities[:, i, 2] = leader_vel_z
+    desired_accelerations[:, i, 0] = leader_acc_x
+    desired_accelerations[:, i, 1] = leader_acc_y
+    desired_accelerations[:, i, 2] = leader_acc_z
     
-    # Add small perturbations for followers
     if i > 0:
-      positions[:, i] += 0.2 * np.random.randn(num_steps, 3)
-      velocities[:, i] += 0.1 * np.random.randn(num_steps, 3)
-  
-  # Compute accelerations (finite differences)
-  for i in range(num_drones):
-    accelerations[1:, i] = (velocities[1:, i] - velocities[:-1, i]) / dt
-    accelerations[0, i] = accelerations[1, i]
-  
-  # Generate controls (simplified)
-  g = 9.81
-  mass = 1.0
-  for i in range(num_drones):
-    # Thrust to counteract gravity + acceleration
-    thrust = mass * (g + accelerations[:, i, 2])
-    controls[:, i, 0] = thrust
-    controls[:, i, 1:] = 0.1 * np.random.randn(num_steps, 3)  # Small angular rates
-  
-  # Add aerodynamic interactions (simplified wake effect)
+      follower_phase = rng.uniform(-np.pi, np.pi)
+      offset = 0.05 * np.sin(0.7 * t + follower_phase)
+      offset_velocity = 0.035 * np.cos(0.7 * t + follower_phase)
+      offset_acceleration = -0.0245 * np.sin(0.7 * t + follower_phase)
+      desired_positions[:, i, 0] += offset
+      desired_velocities[:, i, 0] += offset_velocity
+      desired_accelerations[:, i, 0] += offset_acceleration
+
+  positions[0] = desired_positions[0]
+  velocities[0] = desired_velocities[0]
+  gravity = 9.81
+  kp = 1.5
+  kd = 2.0
   for step in range(num_steps):
+    tracking_acceleration = (
+      desired_accelerations[step]
+      + kp * (desired_positions[step] - positions[step])
+      + kd * (desired_velocities[step] - velocities[step])
+    )
+    wake_acceleration = np.zeros((num_drones, 3))
     for i in range(num_drones):
-      # Check if any drone is ahead and close
       for j in range(num_drones):
         if i != j:
           rel_pos = positions[step, j] - positions[step, i]
           distance = np.linalg.norm(rel_pos)
-          
-          # If j is ahead of i and close, i experiences wake turbulence
           if rel_pos[1] > 0 and distance < 3.0:
-            # Downwash effect
-            wake_effect = -0.5 * np.exp(-distance) * np.array([0, 0, 1])
-            accelerations[step, i] += wake_effect
+            wake_acceleration[i, 2] -= 0.5 * np.exp(-distance)
+
+    accelerations[step] = tracking_acceleration + wake_acceleration
+    thrust_vector = tracking_acceleration.copy()
+    thrust_vector[:, 2] += gravity
+    thrust_magnitude = np.linalg.norm(thrust_vector, axis=1)
+    if np.any(thrust_magnitude <= 1e-8):
+      raise FloatingPointError("generated thrust magnitude is too small")
+    controls[step, :, 0] = thrust_magnitude
+    controls[step, :, 1] = -np.arcsin(
+      np.clip(thrust_vector[:, 1] / thrust_magnitude, -1.0, 1.0)
+    )
+    controls[step, :, 2] = np.arctan2(
+      thrust_vector[:, 0], thrust_vector[:, 2]
+    )
+
+    if step + 1 < num_steps:
+      velocities[step + 1] = velocities[step] + accelerations[step] * dt
+      positions[step + 1] = (
+        positions[step]
+        + velocities[step] * dt
+        + 0.5 * accelerations[step] * dt**2
+      )
   
   return {
     'positions': positions,
@@ -125,83 +160,87 @@ def simulate_formation_flight(num_drones: int = 3,
   }
 
 
-def prepare_gnn_dataset(trajectories: List[Dict],
-                        window_size: int = 10) -> Tuple:
+def prepare_gnn_dataset(trajectories: list[dict],
+                        window_size: int = 10) -> tuple:
   """
-  Prepare dataset for GNN training
+  Build per-timestep graph samples and retain each sample's trajectory ID.
   
   Args:
     trajectories: List of trajectory dicts from simulate_formation_flight
-    window_size: Temporal window size
+    window_size: Number of initial timesteps to skip as warm-up
   
   Returns:
     node_features_list: List of [num_samples, num_drones, feature_dim]
     edge_indices_list: List of edge connectivity
     edge_features_list: List of edge features
     targets_list: List of target accelerations [num_samples, num_drones, 3]
+    trajectory_ids: Trajectory index for every graph sample
   """
+  if window_size < 0:
+    raise ValueError("window_size must be non-negative")
   node_features_list = []
   edge_indices_list = []
   edge_features_list = []
   targets_list = []
-  
-  for traj in trajectories:
+  trajectory_ids = []
+
+  for trajectory_id, traj in enumerate(trajectories):
     positions = traj['positions']
     velocities = traj['velocities']
     controls = traj['controls']
     accelerations = traj['accelerations']
     num_drones = traj['num_drones']
-    
     num_steps = len(positions)
-    
-    # Create samples with sliding window
+    if window_size >= num_steps:
+      raise ValueError("warm-up window must be shorter than each trajectory")
+
     for t in range(window_size, num_steps):
-      # Node features: [pos(3), vel(3), u(4)]
-      node_feats = np.concatenate([
-        positions[t],      # [num_drones, 3]
-        velocities[t],     # [num_drones, 3]
-        controls[t]        # [num_drones, 4]
-      ], axis=1)  # [num_drones, 10]
-      
-      # Build graph connectivity (fully connected within radius)
+      node_feats = np.concatenate(
+        [positions[t], velocities[t], controls[t]],
+        axis=1,
+      )
       edge_index = []
       edge_feats = []
-      
-      radius = 10.0  # meters
+      radius = 10.0
       for i in range(num_drones):
         for j in range(num_drones):
           if i != j:
             rel_pos = positions[t, j] - positions[t, i]
             distance = np.linalg.norm(rel_pos)
-            
             if distance < radius:
               edge_index.append([i, j])
               rel_vel = velocities[t, j] - velocities[t, i]
-              edge_feat = np.concatenate([rel_pos, rel_vel])
-              edge_feats.append(edge_feat)
-      
-      if len(edge_index) > 0:
-        edge_index = np.array(edge_index).T  # [2, num_edges]
-        edge_feats = np.array(edge_feats)    # [num_edges, 6]
+              edge_feats.append(np.concatenate([rel_pos, rel_vel]))
+
+      if edge_index:
+        edge_index = np.asarray(edge_index, dtype=np.int64).T
+        edge_feats = np.asarray(edge_feats, dtype=np.float64)
       else:
         edge_index = np.zeros((2, 0), dtype=np.int64)
-        edge_feats = np.zeros((0, 6))
-      
-      # Target: acceleration at time t
-      target = accelerations[t]  # [num_drones, 3]
-      
+        edge_feats = np.zeros((0, 6), dtype=np.float64)
+
       node_features_list.append(node_feats)
       edge_indices_list.append(edge_index)
       edge_features_list.append(edge_feats)
-      targets_list.append(target)
-  
-  return node_features_list, edge_indices_list, edge_features_list, targets_list
+      targets_list.append(accelerations[t])
+      trajectory_ids.append(trajectory_id)
+
+  if not node_features_list:
+    raise ValueError("no graph samples were generated")
+  return (
+    node_features_list,
+    edge_indices_list,
+    edge_features_list,
+    targets_list,
+    trajectory_ids,
+  )
 
 
 def generate_dataset(num_trajectories: int = 20,
                      num_drones: int = 3,
                      duration: float = 10.0,
-                     output_dir: str = "data/multi_vehicle") -> Dict:
+                     output_dir: str = "data/multi_vehicle",
+                     seed: int = 0) -> dict:
   """
   Generate complete multi-vehicle dataset
   
@@ -215,6 +254,8 @@ def generate_dataset(num_trajectories: int = 20,
     Dataset dictionary
   """
   print(f"Generating {num_trajectories} trajectories with {num_drones} drones each...")
+  if num_trajectories < 2:
+    raise ValueError("at least two trajectories are required")
   
   trajectories = []
   formation_types = ['line', 'triangle', 'square']
@@ -224,7 +265,8 @@ def generate_dataset(num_trajectories: int = 20,
     traj = simulate_formation_flight(
       num_drones=num_drones,
       duration=duration,
-      formation_type=formation
+      formation_type=formation,
+      seed=seed + i,
     )
     trajectories.append(traj)
     
@@ -233,7 +275,13 @@ def generate_dataset(num_trajectories: int = 20,
   
   # Prepare GNN dataset
   print("Preparing GNN dataset...")
-  node_features, edge_indices, edge_features, targets = prepare_gnn_dataset(trajectories)
+  (
+    node_features,
+    edge_indices,
+    edge_features,
+    targets,
+    trajectory_ids,
+  ) = prepare_gnn_dataset(trajectories)
   
   print(f"  Total samples: {len(node_features)}")
   print(f"  Node features shape: {node_features[0].shape}")
@@ -248,30 +296,30 @@ def generate_dataset(num_trajectories: int = 20,
     'edge_indices': edge_indices,
     'edge_features': edge_features,
     'targets': targets,
+    'trajectory_ids': trajectory_ids,
     'num_drones': num_drones,
     'num_trajectories': num_trajectories
   }
   
   save_path = output_path / f"multi_vehicle_{num_drones}drones_{num_trajectories}traj.npz"
-  
-  # Convert lists to arrays for saving (note: variable-size edges require special handling)
-  np.savez(save_path,
-           num_drones=num_drones,
-           num_trajectories=num_trajectories,
-           num_samples=len(node_features))
-  
-  # Save individual samples
-  for i, (nf, ei, ef, tgt) in enumerate(zip(node_features, edge_indices, edge_features, targets)):
-    sample_path = output_path / f"sample_{i:05d}.npz"
-    np.savez(sample_path,
-             node_features=nf,
-             edge_index=ei,
-             edge_features=ef,
-             target=tgt)
+  archive = {
+    'num_drones': np.asarray(num_drones),
+    'num_trajectories': np.asarray(num_trajectories),
+    'seed': np.asarray(seed),
+    'warmup_steps': np.asarray(10),
+    'dt': np.asarray(trajectories[0]['dt']),
+  }
+  for i, trajectory in enumerate(trajectories):
+    for key in ('positions', 'velocities', 'controls', 'accelerations'):
+      archive[f'trajectory_{i:04d}_{key}'] = trajectory[key]
+    archive[f'trajectory_{i:04d}_formation_type'] = np.asarray(
+      trajectory['formation_type']
+    )
+  np.savez_compressed(save_path, **archive)
   
   print(f"\nDataset saved to: {output_path}")
   print(f"  Main file: {save_path}")
-  print(f"  {len(node_features)} sample files")
+  print(f"  {num_trajectories} trajectory records")
   
   return dataset
 
@@ -284,15 +332,15 @@ if __name__ == '__main__':
   
   # 2 drones
   print("\n1. Generating 2-drone dataset...")
-  generate_dataset(num_trajectories=10, num_drones=2, duration=5.0)
+  generate_dataset(num_trajectories=10, num_drones=2, duration=5.0, seed=20)
   
   # 3 drones
   print("\n2. Generating 3-drone dataset...")
-  generate_dataset(num_trajectories=15, num_drones=3, duration=5.0)
+  generate_dataset(num_trajectories=15, num_drones=3, duration=5.0, seed=30)
   
   # 4 drones
   print("\n3. Generating 4-drone dataset...")
-  generate_dataset(num_trajectories=10, num_drones=4, duration=5.0)
+  generate_dataset(num_trajectories=10, num_drones=4, duration=5.0, seed=40)
   
   print("\n" + "="*80)
   print("DATA GENERATION COMPLETE")

@@ -1,8 +1,10 @@
 """Improved model architectures with Phase 1 enhancements"""
+
 import torch
-import torch.nn as nn
-from typing import Tuple
+from torch import nn
+
 from experiments.config import CFG
+
 
 class ImprovedResidualPINN(nn.Module):
  """
@@ -40,7 +42,7 @@ class ImprovedResidualPINN(nn.Module):
   # Statistics tracking
   self.physics_ratios = []
 
- def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+ def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
   """
   Args:
    x: Windowed features [B, T, K*6] or [B, K*6]
@@ -122,8 +124,10 @@ class TCNBaseline(nn.Module):
  Uses dilated causal convolutions for temporal modeling
  """
 
- def __init__(self, num_channels=[64, 128, 128], kernel_size=3):
+ def __init__(self, num_channels=None, kernel_size=3):
   super().__init__()
+  if num_channels is None:
+   num_channels = (64, 128, 128)
 
   layers = []
   num_levels = len(num_channels)

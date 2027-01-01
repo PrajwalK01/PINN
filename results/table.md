@@ -1,4 +1,6 @@
-# Experiment Results
+# ARCHIVED: Historical Experiment Results
+
+These tables are retained for audit history only; their run configurations and metric reductions are not fully reproducible from the archived sources. Do not cite as current results. The authoritative draft and readiness status are [the manuscript](../paper/Prajwal_PINN_IEEE_ICRA.tex) and [the submission checklist](../paper/SUBMISSION_CHECKLIST.md).
 
 Rollout velocity RMSE (m/s) — strong wind + gusts, 10 min training data
 
@@ -33,9 +35,15 @@ Wind estimation RMSE (m/s) — strong wind test
 | No residual correction (pinn=direct) | 0.863 ± 0.024 | 3.076 ± 0.011 |
 
 
-## Real Flight Data Results (LOO cross-validation)
+## Historical Real-Flight Output (Protocol Not Verified)
 
-Trained and evaluated on 11 real PX4 quadrotor flights (kd=0.321, kq=0.000)
+The following archived table reports 11 values per method, but its run
+configuration and fold provenance are not preserved. It is not the same
+protocol as the later three-fold/two-seed pilot. The historical LOO code
+used a residual-only PINN output; the current runner corrects this by
+adding the physical acceleration term. Neither archived protocol is a
+validated head-to-head result, and both are excluded from the current
+manuscript.
 
 | Model | Strong RMSE (mean +/- std) |
 |---|---|

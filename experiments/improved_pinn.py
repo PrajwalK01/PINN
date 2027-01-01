@@ -2,18 +2,18 @@
 REAL Improved Residual PINN - Forces physics to do actual work
 This is what we should have done from the start.
 """
-import torch
-import torch.nn as nn
-import numpy as np
-from pathlib import Path
 import json
 import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
 
 # Add parent directory to path
 sys.path.append(str(Path(__file__).parent.parent))
 
-from experiments.config import CFG
-from experiments.data_generation import make_dataset_split, create_data_loaders
+from experiments.data_generation import create_data_loaders, make_dataset_split
 from experiments.physics import physics_acceleration_t
 
 RESULTS_DIR = Path("results_new")
@@ -262,7 +262,7 @@ def run_strong_residual_experiments(n_seeds=5):
     with open(RESULTS_DIR / "strong_residual_results.json", 'w') as f:
         json.dump(results, f, indent=2)
 
-    print(f"\nResults saved to: results_new/strong_residual_results.json")
+    print("\nResults saved to: results_new/strong_residual_results.json")
     print("="*80 + "\n")
 
     return results

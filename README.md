@@ -1,80 +1,79 @@
 # FlightLab: Physics-Informed Neural Networks for Quadrotor Wind Estimation
 
-**M.Tech Thesis Project - Prajwal K**  
-**Status: Complete System with Multi-Vehicle Extension**
+**Bachelor of Engineering project - Prajwal K**
+**Status: Research prototype; manuscript results under reproducibility review**
 
-A comprehensive research system for quadrotor wind estimation combining physics-informed neural networks, real-time visualization dashboards, and graph neural network extensions for multi-vehicle scenarios. Validated on real flight data with honest performance assessment.
+FlightLab is a research prototype for quadrotor dynamics and wind estimation. It combines physics-informed and data-driven models, flight-log tools, visualization dashboards, and exploratory multi-vehicle graph-learning code. Some saved experiments are not reproducible from the current source; do not treat every archived metric as a validated result.
 
 ---
 
 ## 🎯 Key Contributions
 
-### 1. Multi-Vehicle GNN Extension (Primary Contribution) 🌟
-- Trained on 7,350+ multi-vehicle flight samples
-- **21% improvement** over independent single-vehicle models
-- **GNN RMSE: 0.6234 m/s²** vs 0.7888 m/s² (independent)
-- Graph structure captures aerodynamic interactions between vehicles
-- **Novel application** of spatial GNNs to collaborative wind estimation
+### 1. Exploratory Multi-Vehicle GNN
+- The repository includes a three-vehicle graph-learning prototype.
+- An archived result reports 0.6234 m/s²; its mixed sample files do not establish trajectory-independent splits, so that result remains invalid for comparison.
+- The current pipeline generates seeded per-trajectory archives and holds out entire trajectories. A smoke test passed, but the full multi-seed comparison has not yet been run and no GNN performance claim is made.
 
-### 2. Complete End-to-End System ✅
+Recreate the trajectory archives and run a single-seed comparison:
+
+```powershell
+python -m experiments.generate_multi_vehicle_data
+python -m experiments.train_gnn --seed 0 --epochs 50
+```
+
+### 2. Research and Visualization Tools
 - 5 interactive dashboards with professional aerospace UI
-- Real-time wind estimation with <10ms inference
+- Model inference and wind-estimation visualization
 - PX4 MAVLink integration for live telemetry
 - Multiple replay formats: ULog, TLOG, NPZ, CSV
-- Production-ready visualization with WebGL 3D rendering
+- Web-based visualization with WebGL 3D rendering
 
-### 3. Real Flight Validation ✅
-- Leave-one-out validation on 11 real flight trajectories
-- Honest performance assessment across multiple methods
-- **Finding:** PINN achieves comparable performance to MLP baseline
-- **Real data RMSE:** MLP 0.5472 m/s², PINN 0.5538 m/s²
-- Physics constraints improve interpretability without accuracy penalty
+### 3. Real-Flight Data
+- The repository contains 11 real flight trajectories and multiple evaluation archives.
+- Saved RMSE summaries (0.321/0.373 and 0.5472/0.5538 m/s²) come from different protocols and are not interchangeable.
+- A corrected full-acceleration LOO runner is available; a fresh complete run is still pending, so no consolidated real-flight comparison is claimed.
 
-### 4. Comprehensive Benchmarking ✅
+### 4. Archived Synthetic Experiments
 - Multiple architectures tested: MLP, PINN, Residual PINN, GNN
-- Extensive ablation studies across data scales (1-50 trajectories)
-- Multi-seed testing to quantify variance and reliability
-- Synthetic and real-world validation
+- Five-seed synthetic comparison and a separate three-seed high-data experiment
+- Results and their limitations are described in [the manuscript draft](paper/Prajwal_PINN_IEEE_ICRA.tex)
 
 ---
 
 ## 📊 Honest Performance Summary
 
-**What Works Well:**
-- ✅ GNN multi-vehicle extension shows significant improvement (21%)
-- ✅ Complete system integration with professional dashboards
-- ✅ Real-time capable (<10ms inference)
-- ✅ Successfully validated on real hardware flights
+**What Is Supported:**
+- ✅ Archived five-seed synthetic comparison: TCN 0.924±0.458, PINN 1.290±0.593, MLP 1.296±0.605 m/s² (not yet reproduced with the current runner)
+- ✅ The manuscript figures are generated from saved experiment JSON files
+- ✅ Flight-log parsing, dashboard, and model prototypes are present
 
 **What We Learned:**
 - ⚖️ PINN achieves **comparable** performance to MLP (not consistently better)
-- ⚖️ Physics priors enhance interpretability and provide physical constraints
+- ⚖️ These archives do not establish a general advantage from physics priors
 - ⚖️ High variance across random seeds requires careful evaluation
-- ⚖️ Multi-vehicle interactions are more important than single-vehicle physics priors
+- ⚠️ The GNN pilot result remains unvalidated until a multi-seed run is completed on the corrected pipeline
 
 **Academic Positioning:**
-This is a solid M.Tech thesis demonstrating complete system engineering, real-world validation, and a novel GNN extension. The GNN result is publication-worthy. The PINN vs MLP comparison provides honest negative results that are valuable for the research community.
+Publication readiness is not established. The manuscript is a generic IEEE-style draft, not a confirmed venue submission. See [the submission checklist](paper/SUBMISSION_CHECKLIST.md) for unresolved experiment, authorship, similarity-check, and venue requirements.
 ---
 
 ## Recent Updates (Jan 2027)
 
-### Completed Comprehensive Testing
-- **Residual Annealing (Phase 1):** Tested progressive physics weighting
-- **Improved Stability (Phase 2):** Tighter bounds and double soft-clamping
-- **Multi-Scale Data:** Experiments from 1 to 50 training trajectories
-- **Multi-Seed Validation:** Identified variance and stability issues
-- **Honest Assessment:** PINN comparable to MLP, GNN shows clear advantage
+### Current Validation Status
+- The current synthetic, real-flight, and graph-learning runners have passed bounded smoke tests, not complete research evaluations.
+- Earlier archives have unresolved provenance and are not confirmed comparative results.
+- See [the project status](FINAL_STATUS.md) and [the tests](tests/test_experiment_pipelines.py) for current evidence.
 
 ### System Features
 - **5 Interactive Dashboards:** Live simulation, wind dynamics, PX4 telemetry, flight replay, validation
-- **Real-Time Inference:** <10ms per timestep wind estimation
+- **Model Inference:** Wind-estimation inference prototype
 - **Professional UI:** Aerospace-themed glass-morphism design
 - **Multi-Format Support:** ULog, TLOG, NPZ, CSV flight logs
-- **Hardware Validated:** Tested on real quadrotor flight data
+- **Real-Flight Logs:** Data loading and offline analysis tools are included
 
 ## Key Features
 
-- **Real-Time PINN Inference**: Trained neural network estimates wind in <10ms per timestep
+- **PINN Inference**: Trained neural network estimates wind in the dashboard prototype
 - **Professional UI**: Sky-blue aerospace theme with responsive glass-morphism design
 - **Error Tracking**: 100-step rolling RMSE with CSV export for analysis
 - **Toggle Comparison**: Switch between PINN and classical algebraic observer
@@ -90,7 +89,7 @@ This is a solid M.Tech thesis demonstrating complete system engineering, real-wo
 From the project directory:
 
 ```powershell
-# Create virtual environment (Python 3.11+)
+# Create virtual environment (Python 3.11)
 py -3.11 -m venv pinn-env
 .\pinn-env\Scripts\Activate.ps1
 
@@ -147,12 +146,26 @@ Read-only MAVLink monitoring:
 - Wind estimation from `WIND_COV` messages
 - No commands transmitted (read-only)
 
+The movement-pattern utility is preview-only and does not connect to a vehicle:
+
+```powershell
+python scripts\move_drone.py --pattern circle --size 10 --altitude 2.5
+```
+
 ### 4. **Flight Replay** (`/replay`)
 Offline flight log analysis:
 - Formats: `.ulg` (PX4), `.tlog` (Mission Planner), `.npz`, `.csv`
 - 3D trajectory visualization
 - Timestamped channel plots
 - Multi-episode CSV support
+
+To create model-evaluation NPZ files from raw PX4 logs, pass the input directory explicitly:
+
+```powershell
+python scripts\ulg_to_dataset.py --log-dir C:\path\to\ulg-logs
+```
+
+Existing output files are preserved unless `--overwrite` is supplied.
 
 ## PINN Model Performance
 
@@ -163,26 +176,16 @@ Offline flight log analysis:
 
 ### Benchmark Results Summary
 
-**Single-Vehicle Models (Real Flight Data - 11 trajectories LOO):**
-- MLP: 0.5472 m/s² RMSE
-- PINN: 0.5538 m/s² RMSE
-- **Conclusion:** Comparable performance, PINN adds interpretability
+**Five-seed synthetic comparison (archived outputs):**
+- TCN: 0.924 ± 0.458 m/s²
+- LSTM: 1.275 ± 0.554 m/s²
+- PINN: 1.290 ± 0.593 m/s²
+- MLP: 1.296 ± 0.605 m/s²
+- The archived JSON omits run IDs, so paired inference cannot be verified. Unpaired Welch sensitivity tests give TCN vs PINN p=0.359 and PINN vs MLP p=0.990 (five values per model; exploratory only).
 
-**Multi-Vehicle GNN (7,350 synthetic trajectories):**
-- Independent Models: 0.7888 m/s² RMSE
-- GNN: 0.6234 m/s² RMSE
-- **Improvement: 21%** 🌟
+**Separate high-data sweep (three seeds):** 10, 20, and 50 trajectories; the archived strong-residual model does not consistently outperform the MLP and has high variance.
 
-**Key Findings:**
-- Physics priors do not consistently improve accuracy over data-driven MLP
-- Multi-vehicle graph structure provides significant benefit
-- Real-time capable with <10ms inference
-- High variance across random seeds requires careful evaluation
-
-**Training Efficiency:**
-- Trained on synthetic trajectories (10-50 samples typical)
-- Real-time inference: <10ms per timestep
-- Model size: ~100 KB (deployment-ready)
+The real-flight files report different protocols, and the repaired GNN runner still needs a full multi-seed evaluation. Neither is presented here as a confirmed model comparison. See the [submission checklist](paper/SUBMISSION_CHECKLIST.md) for publication blockers.
 
 ## API Endpoints
 
@@ -386,16 +389,16 @@ time,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z
 **Research Limitations (Honest Assessment)**:
 - PINN does not consistently outperform MLP baseline on single-vehicle data
 - High variance across random seeds observed in some experiments
-- Physics constraints aid interpretability but not raw accuracy
+- Physics constraints have not shown a consistent accuracy advantage in the archived comparisons
 - 6-DOF translational dynamics (rotation simplified via thrust direction)
 - Steady wind model (turbulence models available but not extensively validated)
-- **Recommendation:** Use GNN for multi-vehicle scenarios, MLP/PINN comparable for single vehicle
+- **Recommendation:** No flight-model recommendation is supported by the current validation.
 
 **System Capabilities:**
-- Real-time inference validated (<10ms)
-- Dashboard system production-ready
+- Inference latency has not been independently benchmarked in a documented setup
+- Dashboard is a research prototype
 - Multi-format flight log replay working
-- Real hardware data successfully processed
+- Real-flight logs are present; this does not establish hardware-in-the-loop or closed-loop flight validation
 
 ## Documentation
 

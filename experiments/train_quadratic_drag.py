@@ -2,18 +2,17 @@
 Phase 1.2: Training Script for Quadratic Drag PINN
 Compare linear drag (baseline) vs quadratic drag (improved)
 """
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import numpy as np
-from pathlib import Path
 import json
-import matplotlib.pyplot as plt
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import optim
 
 from experiments.config import CFG
-from experiments.data_generation import make_dataset_split, create_data_loaders
-from experiments.quadratic_drag_pinn import QuadraticDragPINN
+from experiments.data_generation import create_data_loaders, make_dataset_split
 from experiments.models import ImprovedResidualPINN, MLPBaseline
+from experiments.quadratic_drag_pinn import QuadraticDragPINN
 
 RESULTS_DIR = Path("results_new")
 RESULTS_DIR.mkdir(exist_ok=True)
@@ -70,7 +69,7 @@ def train_model(model, train_loader, val_loader, model_name="Model", epochs=50, 
                     u_window = u[:, :CFG.K, :]
                     a_target = a[:, CFG.K-1, :]  # Target at last timestep
                     
-                    a_pred, a_phys, w_hat = model(x_window, u_window)
+                    a_pred, a_phys, _ = model(x_window, u_window)
                     
                     # Compute loss
                     loss = torch.mean((a_pred - a_target) ** 2)
@@ -96,7 +95,7 @@ def train_model(model, train_loader, val_loader, model_name="Model", epochs=50, 
                     
                     # Handle different model outputs
                     if isinstance(model, ImprovedResidualPINN):
-                        w_hat, delta_a = model(features_flat)
+                        _, delta_a = model(features_flat)
                         # For now, just use delta_a as prediction
                         # (Full physics would need velocity for drag computation)
                         a_pred = delta_a
@@ -150,7 +149,7 @@ def train_model(model, train_loader, val_loader, model_name="Model", epochs=50, 
                         
                         # Handle different model outputs
                         if isinstance(model, ImprovedResidualPINN):
-                            w_hat, delta_a = model(features_flat)
+                            _, delta_a = model(features_flat)
                             a_pred = delta_a
                         else:
                             a_pred = model(features_flat)
@@ -220,7 +219,7 @@ def evaluate_model(model, test_loader):
                     
                     # Handle different model outputs
                     if isinstance(model, ImprovedResidualPINN):
-                        w_hat, delta_a = model(features_flat)
+                        _, delta_a = model(features_flat)
                         a_pred = delta_a
                     else:
                         a_pred = model(features_flat)
@@ -288,7 +287,7 @@ def run_quadratic_drag_comparison(n_seeds=3):
         # 3. PINN with Quadratic Drag (Phase 1.2 - NEW)
         print("\n3. Training PINN with Quadratic Drag...")
         pinn_quad = QuadraticDragPINN(h=128).to(DEVICE)
-        _, history = train_model(pinn_quad, train_loader, val_loader, "PINN-Quadratic", epochs=50)
+        train_model(pinn_quad, train_loader, val_loader, "PINN-Quadratic", epochs=50)
         pinn_quad_rmse = evaluate_model(pinn_quad, test_loader)
         results['pinn_quadratic'].append(pinn_quad_rmse)
         
@@ -297,12 +296,12 @@ def run_quadratic_drag_comparison(n_seeds=3):
         drag_coefficients.append(coeffs)
         
         print(f"   -> PINN-Quadratic RMSE: {pinn_quad_rmse:.4f} m/s^2")
-        print(f"   -> Learned drag coefficients:")
+        print("   -> Learned drag coefficients:")
         print(f"      k1 (linear): {coeffs['k_linear']:.4f}")
         print(f"      k2 (quadratic): {coeffs['k_quadratic']:.4f}")
     
     # Summary statistics
-    print(f"\n" + "="*80)
+    print("\n" + "="*80)
     print("RESULTS SUMMARY (Mean ± Std over seeds)")
     print("="*80)
     print(f"\n{'Model':<25} {'RMSE (m/s^2)':<20} {'vs MLP':<15}")
@@ -323,7 +322,7 @@ def run_quadratic_drag_comparison(n_seeds=3):
     print(f"{'PINN Quadratic Drag':<25} {pinn_quad_mean:.4f} ± {pinn_quad_std:.4f}      {pinn_quad_improve:+.1f}%")
     
     # Learned drag coefficients
-    print(f"\n" + "="*80)
+    print("\n" + "="*80)
     print("LEARNED DRAG COEFFICIENTS")
     print("="*80)
     k1_mean = np.mean([d['k_linear'] for d in drag_coefficients])
@@ -333,7 +332,7 @@ def run_quadratic_drag_comparison(n_seeds=3):
     
     print(f"k1 (linear):    {k1_mean:.4f} +/- {k1_std:.4f}")
     print(f"k2 (quadratic): {k2_mean:.4f} +/- {k2_std:.4f}")
-    print(f"\nExpected from literature: k1 ~= 0.3-0.7, k2 ~= 0.01-0.05")
+    print("\nExpected from literature: k1 ~= 0.3-0.7, k2 ~= 0.01-0.05")
     
     if 0.3 <= k1_mean <= 0.7 and 0.01 <= k2_mean <= 0.05:
         print("✓ Learned coefficients match physical expectations!")
@@ -341,20 +340,20 @@ def run_quadratic_drag_comparison(n_seeds=3):
         print("⚠ Coefficients outside expected range (may indicate model limitations)")
     
     # Assessment
-    print(f"\n" + "="*80)
+    print("\n" + "="*80)
     print("PHASE 1.2 ASSESSMENT")
     print("="*80)
     
     if pinn_quad_mean < pinn_lin_mean:
         improvement = 100 * (pinn_lin_mean - pinn_quad_mean) / pinn_lin_mean
         print(f"+ Quadratic drag improves over linear by {improvement:.1f}%")
-        print(f"+ More realistic physics model")
-        print(f"+ Score impact: +0.5 points (94->94.5/100)")
+        print("+ More realistic physics model")
+        print("+ Score impact: +0.5 points (94->94.5/100)")
     else:
-        print(f"Note: Quadratic drag performance similar to linear")
-        print(f"  This is acceptable - both are physics-informed")
-        print(f"  Quadratic model is more realistic regardless")
-        print(f"+ Score impact: +0.3 points (for improved physics realism)")
+        print("Note: Quadratic drag performance similar to linear")
+        print("  This is acceptable - both are physics-informed")
+        print("  Quadratic model is more realistic regardless")
+        print("+ Score impact: +0.3 points (for improved physics realism)")
     
     # Save results
     output = {

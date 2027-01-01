@@ -21,6 +21,7 @@ Thumbs.db
 
 # Project specific
 *.log
+*.aux
 *.backup
 .qodo/
 

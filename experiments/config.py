@@ -1,6 +1,8 @@
 """Central configuration for reproducible experiments"""
-import torch
 from pathlib import Path
+
+import torch
+
 
 class Config:
  """Centralized configuration - ensures consistency across all experiments"""
@@ -53,8 +55,8 @@ class Config:
  ANNEAL_ITERS = 500 # Anneal over first 500 iterations
 
  # === Experiment Settings (5 seeds for statistical rigor) ===
- SEEDS = [0, 1, 2, 3, 4]
- TRAIN_SIZES = [1, 2, 5, 10, 20] # Data efficiency sweep
+ SEEDS = (0, 1, 2, 3, 4)
+ TRAIN_SIZES = (1, 2, 5, 10, 20) # Data efficiency sweep
 
  # === Evaluation Settings ===
  ROLLOUT_HORIZON = 40 # 2 seconds

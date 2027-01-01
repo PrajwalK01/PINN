@@ -1,6 +1,7 @@
 """Physics functions for quadrotor dynamics"""
 import numpy as np
 import torch
+
 from experiments.config import CFG
 
 # Global tensors

@@ -3,9 +3,10 @@ Quick Phase 1 Test - Fast version to verify implementation works
 Runs with 2 seeds and fewer iterations for quick feedback
 """
 
-from residual_annealing_pinn import compare_models_low_data
-from pathlib import Path
 import json
+from pathlib import Path
+
+from residual_annealing_pinn import compare_models_low_data
 
 print("\nQUICK PHASE 1 TEST (2 seeds, 400 iterations)")
 print("="*60)

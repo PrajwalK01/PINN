@@ -1,3 +1,7 @@
+# ARCHIVED: Obsolete Commit Instructions and Unsupported Claims
+
+Do not run the commit/push commands or use the claims below. The GNN, real-flight, readiness, and thesis-score claims were not reproducible. Current guidance is in [FINAL_STATUS.md](FINAL_STATUS.md), and the manuscript blockers are in [paper/SUBMISSION_CHECKLIST.md](paper/SUBMISSION_CHECKLIST.md).
+
 # Git Commit - Honest Assessment Update
 
 ## Run these commands in PowerShell:

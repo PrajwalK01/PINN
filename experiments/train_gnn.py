@@ -1,351 +1,274 @@
-"""
-GNN Training Script
+"""Train graph and per-vehicle baselines with trajectory-level holdout."""
 
-Trains Graph Neural Network on multi-vehicle data and compares
-with independent (single-vehicle) baseline models.
-"""
+from __future__ import annotations
 
-import torch
-import torch.nn as nn
-import numpy as np
-from pathlib import Path
-from typing import Tuple, List
+import argparse
 import json
+from collections.abc import Sequence
+from pathlib import Path
 
-from experiments.gnn_quadrotor import QuadrotorGNN
-from experiments.models import ImprovedResidualPINN, MLPBaseline
+import numpy as np
+import torch
+from torch import nn
 
-
-def load_multi_vehicle_data(data_dir: str = "data/multi_vehicle",
-                             num_drones: int = 3) -> Tuple:
-  """
-  Load multi-vehicle dataset
-  
-  Returns:
-    Lists of [node_features, edge_indices, edge_features, targets]
-  """
-  data_path = Path(data_dir)
-  
-  # Find all sample files
-  sample_files = sorted(list(data_path.glob("sample_*.npz")))
-  
-  node_features = []
-  edge_indices = []
-  edge_features = []
-  targets = []
-  
-  print(f"Loading {len(sample_files)} samples...")
-  
-  for sample_file in sample_files:
-    data = np.load(sample_file)
-    
-    # Filter by number of drones
-    if data['node_features'].shape[0] == num_drones:
-      node_features.append(torch.tensor(data['node_features'], dtype=torch.float32))
-      edge_indices.append(torch.tensor(data['edge_index'], dtype=torch.long))
-      edge_features.append(torch.tensor(data['edge_features'], dtype=torch.float32))
-      targets.append(torch.tensor(data['target'], dtype=torch.float32))
-  
-  print(f"  Loaded {len(node_features)} samples with {num_drones} drones")
-  
-  return node_features, edge_indices, edge_features, targets
+from experiments.gnn_quadrotor import QuadrotorGNN, build_graph
 
 
-def train_gnn(model: QuadrotorGNN,
-              node_features: List,
-              edge_indices: List,
-              edge_features: List,
-              targets: List,
-              epochs: int = 50,
-              batch_size: int = 32,
-              lr: float = 0.001) -> List[float]:
-  """
-  Train GNN model
-  
-  Returns:
-    loss_history: List of training losses
-  """
-  optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-  criterion = nn.MSELoss()
-  
-  model.train()
-  loss_history = []
-  
-  num_samples = len(node_features)
-  
-  for epoch in range(epochs):
-    epoch_loss = 0.0
-    perm = torch.randperm(num_samples)
-    
-    for i in range(0, num_samples, batch_size):
-      idx = perm[i:min(i+batch_size, num_samples)]
-      
-      batch_loss = 0.0
-      
-      # Process each sample in batch (variable graph sizes)
-      for j in idx:
-        optimizer.zero_grad()
-        
-        # Forward pass
-        pred = model(node_features[j], edge_indices[j], edge_features[j])
-        
-        # Compute loss
-        loss = criterion(pred, targets[j])
-        loss.backward()
-        
-        optimizer.step()
-        
-        batch_loss += loss.item()
-      
-      epoch_loss += batch_loss
-    
-    avg_loss = epoch_loss / num_samples
-    loss_history.append(avg_loss)
-    
-    if (epoch + 1) % 10 == 0:
-      print(f"  Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.6f}")
-  
-  return loss_history
+class IndependentMLP(nn.Module):
+    def __init__(self, input_dim: int = 10, hidden_dim: int = 64) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.Tanh(),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.Tanh(),
+            nn.Linear(hidden_dim, 3),
+        )
+
+    def forward(self, features: torch.Tensor) -> torch.Tensor:
+        return self.network(features)
 
 
-def evaluate_gnn(model: QuadrotorGNN,
-                 node_features: List,
-                 edge_indices: List,
-                 edge_features: List,
-                 targets: List) -> float:
-  """
-  Evaluate GNN model
-  
-  Returns:
-    RMSE across all samples
-  """
-  model.eval()
-  
-  total_mse = 0.0
-  num_nodes = 0
-  
-  with torch.no_grad():
-    for nf, ei, ef, tgt in zip(node_features, edge_indices, edge_features, targets):
-      pred = model(nf, ei, ef)
-      mse = torch.mean((pred - tgt)**2)
-      total_mse += mse.item() * len(nf)
-      num_nodes += len(nf)
-  
-  rmse = np.sqrt(total_mse / num_nodes)
-  return rmse
+def load_multi_vehicle_data(
+    filename: str,
+    sample_stride: int = 5,
+) -> tuple[list[dict[str, torch.Tensor | int]], list[int]]:
+    """Load trajectory records and derive samples without mixing archives."""
+    path = Path(filename)
+    if not path.is_file():
+        raise FileNotFoundError(f"GNN trajectory archive not found: {path}")
+    if sample_stride < 1:
+        raise ValueError("sample_stride must be positive")
+
+    samples: list[dict[str, torch.Tensor | int]] = []
+    trajectory_ids: list[int] = []
+    with np.load(path, allow_pickle=False) as archive:
+        if "num_trajectories" not in archive.files:
+            raise ValueError(f"archive is missing trajectory metadata: {path}")
+        num_trajectories = int(archive["num_trajectories"])
+        for trajectory_id in range(num_trajectories):
+            prefix = f"trajectory_{trajectory_id:04d}_"
+            required = [
+                prefix + name
+                for name in ("positions", "velocities", "controls", "accelerations")
+            ]
+            missing = [key for key in required if key not in archive.files]
+            if missing:
+                raise ValueError(
+                    f"{path} lacks trajectory records ({', '.join(missing)}); "
+                    "regenerate it with experiments.generate_multi_vehicle_data"
+                )
+            positions = archive[prefix + "positions"]
+            velocities = archive[prefix + "velocities"]
+            controls = archive[prefix + "controls"]
+            accelerations = archive[prefix + "accelerations"]
+            if not (
+                positions.shape == velocities.shape == accelerations.shape
+                and positions.ndim == 3
+                and positions.shape[-1] == 3
+                and controls.shape == (*positions.shape[:2], 4)
+            ):
+                raise ValueError(f"invalid arrays in trajectory {trajectory_id}")
+
+            for timestep in range(10, len(positions), sample_stride):
+                node_features = np.concatenate(
+                    (positions[timestep], velocities[timestep], controls[timestep]),
+                    axis=1,
+                )
+                edge_index, edge_features = build_graph(
+                    positions[timestep], velocities[timestep]
+                )
+                samples.append(
+                    {
+                        "node_features": torch.as_tensor(node_features, dtype=torch.float32),
+                        "edge_index": edge_index,
+                        "edge_features": edge_features,
+                        "target": torch.as_tensor(
+                            accelerations[timestep], dtype=torch.float32
+                        ),
+                        "trajectory_id": trajectory_id,
+                    }
+                )
+                trajectory_ids.append(trajectory_id)
+    if not samples:
+        raise ValueError(f"archive contains no usable samples: {path}")
+    return samples, trajectory_ids
 
 
-def train_independent_model(model,
-                            node_features: List,
-                            targets: List,
-                            epochs: int = 50,
-                            lr: float = 0.001) -> List[float]:
-  """
-  Train independent model (treats each drone separately)
-  
-  Args:
-    model: ImprovedResidualPINN or MLPBaseline
-    node_features: List of [num_drones, 10]
-    targets: List of [num_drones, 3]
-  
-  Returns:
-    loss_history
-  """
-  optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-  criterion = nn.MSELoss()
-  
-  model.train()
-  loss_history = []
-  
-  # Flatten: treat each drone as independent sample
-  all_features = []
-  all_targets = []
-  
-  for nf, tgt in zip(node_features, targets):
-    for i in range(len(nf)):
-      all_features.append(nf[i])  # [10]
-      all_targets.append(tgt[i])  # [3]
-  
-  X = torch.stack(all_features)  # [num_samples, 10]
-  y = torch.stack(all_targets)   # [num_samples, 3]
-  
-  print(f"  Training on {len(X)} independent samples...")
-  
-  num_samples = len(X)
-  batch_size = 64
-  
-  for epoch in range(epochs):
-    epoch_loss = 0.0
-    perm = torch.randperm(num_samples)
-    
-    for i in range(0, num_samples, batch_size):
-      idx = perm[i:min(i+batch_size, num_samples)]
-      
-      X_batch = X[idx]
-      y_batch = y[idx]
-      
-      optimizer.zero_grad()
-      
-      # Forward pass
-      if isinstance(model, ImprovedResidualPINN):
-        w_hat, delta_a = model(X_batch)
-        pred = delta_a
-      else:  # MLPBaseline
-        pred = model(X_batch)
-      
-      loss = criterion(pred, y_batch)
-      loss.backward()
-      optimizer.step()
-      
-      epoch_loss += loss.item() * len(idx)
-    
-    avg_loss = epoch_loss / num_samples
-    loss_history.append(avg_loss)
-    
-    if (epoch + 1) % 10 == 0:
-      print(f"  Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.6f}")
-  
-  return loss_history
+def _batch_graphs(
+    samples: Sequence[dict[str, torch.Tensor | int]],
+    indices: Sequence[int],
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    node_features = []
+    edge_indices = []
+    edge_features = []
+    targets = []
+    node_offset = 0
+    for index in indices:
+        sample = samples[index]
+        nodes = sample["node_features"]
+        edges = sample["edge_index"]
+        node_features.append(nodes)
+        edge_indices.append(edges + node_offset)
+        edge_features.append(sample["edge_features"])
+        targets.append(sample["target"])
+        node_offset += len(nodes)
+    return (
+        torch.cat(node_features),
+        torch.cat(edge_indices, dim=1),
+        torch.cat(edge_features),
+        torch.cat(targets),
+    )
 
 
-def evaluate_independent_model(model,
-                                node_features: List,
-                                targets: List) -> float:
-  """
-  Evaluate independent model
-  
-  Returns:
-    RMSE
-  """
-  model.eval()
-  
-  all_features = []
-  all_targets = []
-  
-  for nf, tgt in zip(node_features, targets):
-    for i in range(len(nf)):
-      all_features.append(nf[i])
-      all_targets.append(tgt[i])
-  
-  X = torch.stack(all_features)
-  y = torch.stack(all_targets)
-  
-  with torch.no_grad():
-    if isinstance(model, ImprovedResidualPINN):
-      w_hat, delta_a = model(X)
-      pred = delta_a
-    else:
-      pred = model(X)
-    
-    mse = torch.mean((pred - y)**2)
-    rmse = np.sqrt(mse.item())
-  
-  return rmse
+def _run_epoch(
+    model: nn.Module,
+    samples: list[dict[str, torch.Tensor | int]],
+    indices: Sequence[int],
+    batch_size: int,
+    optimizer: torch.optim.Optimizer | None = None,
+    generator: torch.Generator | None = None,
+) -> float:
+    training = optimizer is not None
+    model.train(training)
+    order = list(indices)
+    if training:
+        permutation = torch.randperm(len(order), generator=generator).tolist()
+        order = [order[index] for index in permutation]
+
+    squared_error = 0.0
+    value_count = 0
+    for start in range(0, len(order), batch_size):
+        batch = _batch_graphs(samples, order[start : start + batch_size])
+        nodes, edges, edge_features, targets = batch
+        if training:
+            optimizer.zero_grad(set_to_none=True)
+        with torch.set_grad_enabled(training):
+            if isinstance(model, QuadrotorGNN):
+                prediction = model(nodes, edges, edge_features)
+            else:
+                prediction = model(nodes)
+            loss = torch.mean((prediction - targets) ** 2)
+            if training:
+                if not torch.isfinite(loss):
+                    raise FloatingPointError("GNN comparison training loss is non-finite")
+                loss.backward()
+                optimizer.step()
+        squared_error += torch.sum((prediction.detach() - targets) ** 2).item()
+        value_count += targets.numel()
+    return float(np.sqrt(squared_error / value_count))
 
 
-def main():
-  """Main training and evaluation"""
-  print("="*80)
-  print("GNN TRAINING AND EVALUATION")
-  print("="*80)
-  
-  # Configuration
-  num_drones = 3
-  epochs = 50
-  
-  # Load data
-  print(f"\nLoading {num_drones}-drone dataset...")
-  node_features, edge_indices, edge_features, targets = load_multi_vehicle_data(
-    num_drones=num_drones
-  )
-  
-  # Split train/test (80/20)
-  num_train = int(0.8 * len(node_features))
-  
-  train_nf = node_features[:num_train]
-  train_ei = edge_indices[:num_train]
-  train_ef = edge_features[:num_train]
-  train_tgt = targets[:num_train]
-  
-  test_nf = node_features[num_train:]
-  test_ei = edge_indices[num_train:]
-  test_ef = edge_features[num_train:]
-  test_tgt = targets[num_train:]
-  
-  print(f"  Train: {len(train_nf)} samples")
-  print(f"  Test: {len(test_nf)} samples")
-  
-  results = {}
-  
-  # 1. Train GNN (Joint modeling)
-  print("\n" + "-"*80)
-  print("1. Training GNN (Joint multi-vehicle model)")
-  print("-"*80)
-  
-  gnn_model = QuadrotorGNN(node_feature_dim=10, hidden_dim=64, num_layers=3)
-  print(f"  Parameters: {gnn_model.count_parameters():,}")
-  
-  gnn_history = train_gnn(gnn_model, train_nf, train_ei, train_ef, train_tgt, epochs=epochs)
-  gnn_rmse = evaluate_gnn(gnn_model, test_nf, test_ei, test_ef, test_tgt)
-  
-  print(f"\n  GNN Test RMSE: {gnn_rmse:.4f} m/s²")
-  results['gnn'] = {'rmse': gnn_rmse, 'params': gnn_model.count_parameters()}
-  
-  # 2. Train Independent PINN
-  print("\n" + "-"*80)
-  print("2. Training Independent PINN (No inter-vehicle coupling)")
-  print("-"*80)
-  
-  pinn_model = ImprovedResidualPINN(h=64)
-  pinn_history = train_independent_model(pinn_model, train_nf, train_tgt, epochs=epochs)
-  pinn_rmse = evaluate_independent_model(pinn_model, test_nf, test_tgt)
-  
-  print(f"\n  Independent PINN Test RMSE: {pinn_rmse:.4f} m/s²")
-  results['pinn'] = {'rmse': pinn_rmse, 'params': sum(p.numel() for p in pinn_model.parameters())}
-  
-  # 3. Train Independent MLP
-  print("\n" + "-"*80)
-  print("3. Training Independent MLP (Baseline)")
-  print("-"*80)
-  
-  mlp_model = MLPBaseline(h=64)
-  mlp_history = train_independent_model(mlp_model, train_nf, train_tgt, epochs=epochs)
-  mlp_rmse = evaluate_independent_model(mlp_model, test_nf, test_tgt)
-  
-  print(f"\n  Independent MLP Test RMSE: {mlp_rmse:.4f} m/s²")
-  results['mlp'] = {'rmse': mlp_rmse, 'params': sum(p.numel() for p in mlp_model.parameters())}
-  
-  # Summary
-  print("\n" + "="*80)
-  print("RESULTS SUMMARY")
-  print("="*80)
-  print(f"{'Model':<20} {'Test RMSE (m/s²)':<20} {'Parameters':<15} {'Improvement'}")
-  print("-"*80)
-  
-  baseline_rmse = results['pinn']['rmse']
-  
-  for model_name in ['gnn', 'pinn', 'mlp']:
-    res = results[model_name]
-    improvement = (baseline_rmse - res['rmse']) / baseline_rmse * 100
-    print(f"{model_name.upper():<20} {res['rmse']:<20.4f} {res['params']:<15,} {improvement:+.1f}%")
-  
-  # Key Finding
-  gnn_improvement = (pinn_rmse - gnn_rmse) / pinn_rmse * 100
-  print(f"\nKey Finding: GNN achieves {gnn_improvement:.1f}% improvement over Independent PINN")
-  print(f"             by modeling inter-vehicle dynamics")
-  
-  # Save results
-  output_path = Path("results_new/gnn_results.json")
-  output_path.parent.mkdir(exist_ok=True)
-  
-  with open(output_path, 'w') as f:
-    json.dump(results, f, indent=2)
-  
-  print(f"\nResults saved to: {output_path}")
-  print("="*80)
-  print("GNN TRAINING COMPLETE")
-  print("="*80)
+def _train_and_evaluate(
+    model: nn.Module,
+    samples: list[dict[str, torch.Tensor | int]],
+    train_indices: list[int],
+    test_indices: list[int],
+    epochs: int,
+    seed: int,
+    batch_size: int = 32,
+) -> tuple[float, list[float]]:
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+    generator = torch.Generator().manual_seed(seed)
+    train_rmse = []
+    for _ in range(epochs):
+        train_rmse.append(
+            _run_epoch(
+                model, samples, train_indices, batch_size, optimizer, generator
+            )
+        )
+    test_rmse = _run_epoch(model, samples, test_indices, batch_size)
+    return test_rmse, train_rmse
 
 
-if __name__ == '__main__':
-  main()
+def run(
+    data_path: str,
+    seed: int = 0,
+    epochs: int = 50,
+    sample_stride: int = 5,
+    output_path: str | None = None,
+) -> dict[str, object]:
+    if epochs < 1:
+        raise ValueError("epochs must be positive")
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    samples, sample_trajectory_ids = load_multi_vehicle_data(data_path, sample_stride)
+    trajectory_ids = sorted(set(sample_trajectory_ids))
+    if len(trajectory_ids) < 2:
+        raise ValueError("at least two trajectories are required for a holdout split")
+    shuffled_ids = np.random.default_rng(seed).permutation(trajectory_ids).tolist()
+    n_train = max(1, int(0.8 * len(shuffled_ids)))
+    n_train = min(n_train, len(shuffled_ids) - 1)
+    train_trajectories = set(shuffled_ids[:n_train])
+    test_trajectories = set(shuffled_ids[n_train:])
+    train_indices = [
+        i for i, trajectory_id in enumerate(sample_trajectory_ids)
+        if trajectory_id in train_trajectories
+    ]
+    test_indices = [
+        i for i, trajectory_id in enumerate(sample_trajectory_ids)
+        if trajectory_id in test_trajectories
+    ]
+
+    models: dict[str, nn.Module] = {
+        "gnn": QuadrotorGNN(node_feature_dim=10, hidden_dim=64, num_layers=3),
+        "independent_mlp": IndependentMLP(input_dim=10, hidden_dim=64),
+    }
+    results: dict[str, object] = {
+        "experiment": "trajectory_holdout_multi_vehicle_acceleration",
+        "metric": "global RMSE over all held-out node acceleration components",
+        "config": {
+            "data_path": str(Path(data_path)),
+            "seed": seed,
+            "epochs": epochs,
+            "sample_stride": sample_stride,
+            "batch_size": 32,
+            "train_trajectories": sorted(train_trajectories),
+            "test_trajectories": sorted(test_trajectories),
+            "n_samples": len(samples),
+        },
+        "models": {},
+    }
+    model_results = results["models"]
+    assert isinstance(model_results, dict)
+    for index, (name, model) in enumerate(models.items()):
+        test_rmse, train_rmse = _train_and_evaluate(
+            model,
+            samples,
+            train_indices,
+            test_indices,
+            epochs,
+            seed + index,
+        )
+        model_results[name] = {
+            "test_rmse": test_rmse,
+            "train_rmse_by_epoch": train_rmse,
+            "parameters": sum(parameter.numel() for parameter in model.parameters()),
+        }
+        print(f"{name}: held-out trajectory RMSE={test_rmse:.6f} m/s^2")
+
+    destination = Path(
+        output_path or f"results_new/gnn_reproduced_seed_{seed}.json"
+    )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Saved results to {destination}")
+    return results
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--data",
+        default="data/multi_vehicle/multi_vehicle_3drones_15traj.npz",
+    )
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--epochs", type=int, default=50)
+    parser.add_argument("--sample-stride", type=int, default=5)
+    parser.add_argument("--output")
+    args = parser.parse_args()
+    run(args.data, args.seed, args.epochs, args.sample_stride, args.output)
+
+
+if __name__ == "__main__":
+    main()

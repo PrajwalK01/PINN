@@ -1,25 +1,26 @@
 """px4_validation.py â€” PX4 + PINN Validation Dashboard Backend."""
-import json
 import math
 import os
+import pickle
+
+# Import PINN model
+import sys
 import threading
 import time
 from collections import deque
 from pathlib import Path
+from typing import ClassVar
 
 import numpy as np
 import torch
 from flask import Blueprint, jsonify, render_template, request, send_file
 
-# Import PINN model
-import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from pinn_quadrotor import Net as PINNNet
-
 # Import PX4 telemetry â€” MUST use the same module path as app.py to share the instance.
 # app.py uses: from dashboards.px4_telemetry.px4_telemetry import px4_bp
 # Using sys.path trick creates a SECOND disconnected instance â€” wrong.
 from dashboards.px4_telemetry.px4_telemetry import _telemetry as px4_telemetry
+from pinn_quadrotor import Net as PINNNet
 
 
 def load_pinn_model():
@@ -50,7 +51,7 @@ def load_pinn_model():
         print(f"âœ“ PINN model loaded successfully from {model_path}")
         return model, scales
     
-    except Exception as e:
+    except (OSError, EOFError, KeyError, RuntimeError, TypeError, ValueError, pickle.UnpicklingError) as e:
         print(f"ERROR loading PINN model: {e}")
         return None, None
 
@@ -190,9 +191,9 @@ class ValidationSession:
                 
                 return wind.tolist()
         
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, IndexError, KeyError, AttributeError) as e:
             print(f"ERROR in PINN inference: {e}")
-            return [0.0, 0.0, 0.0]
+            raise RuntimeError("PINN wind inference failed") from e
 
     def _compute_classical_wind(self, velocity):
         """Classical low-pass filtered disturbance observer."""
@@ -395,20 +396,13 @@ def validation_state():
     # Sync with PX4 on-demand (only when API is called)
     try:
         px4_state = px4_telemetry.snapshot()
-        connected = px4_state.get("connected", False)
-        velocity  = px4_state.get("velocity")
-        wind      = px4_state.get("wind")
-        attitude  = px4_state.get("attitude_deg")
-        print(f"DEBUG validation: connected={connected} vel={velocity is not None} "
-              f"wind={wind} att={attitude is not None}")
-        if connected:
-            _validation_session.update(px4_state)
-        elif velocity is not None and attitude is not None:
-            # Still update even if heartbeat timed out but we have recent data
-            _validation_session.update(px4_state)
-    except Exception as e:
-        print(f"WARNING: validation sync error: {e}")
-        print(f"WARNING: Could not sync with PX4: {e}")
+    except (OSError, RuntimeError) as exc:
+        return jsonify({"error": f"Could not read PX4 telemetry: {exc}"}), 503
+    connected = px4_state.get("connected", False)
+    velocity = px4_state.get("velocity")
+    attitude = px4_state.get("attitude_deg")
+    if connected or (velocity is not None and attitude is not None):
+        _validation_session.update(px4_state)
     
     return jsonify(_validation_session.get_snapshot())
 
@@ -425,7 +419,7 @@ def validation_control():
         if "use_pinn" in data:
             _validation_session.use_pinn = bool(data["use_pinn"])
         
-        if "reset" in data and data["reset"]:
+        if data.get("reset"):
             _validation_session.reset()
     
     return jsonify(_validation_session.get_snapshot())
@@ -454,10 +448,7 @@ def validation_export():
             download_name=f"px4_validation_{int(time.time())}.csv"
         )
     finally:
-        try:
-            os.unlink(path)
-        except:
-            pass
+        Path(path).unlink(missing_ok=True)
 
 
 @px4_validation_bp.get("/api/validation/detailed_stats")
@@ -493,7 +484,7 @@ def validation_detailed_stats():
 class ExperimentRunner:
     """Manages automated validation experiments."""
     
-    EXPERIMENTS = {
+    EXPERIMENTS: ClassVar[dict] = {
         "hover": {
             "name": "Hover Stability Test",
             "description": "60s hover in steady wind",
@@ -555,13 +546,14 @@ class ExperimentRunner:
     def start_experiment(self, experiment_id):
         """Start an automated experiment."""
         with self.lock:
-            if experiment_id not in self.EXPERIMENTS:
+            try:
+                experiment = self.EXPERIMENTS[experiment_id]
+            except KeyError:
                 return {"error": f"Unknown experiment: {experiment_id}"}
             
             if self.current_experiment is not None:
                 return {"error": "An experiment is already running"}
             
-            experiment = self.EXPERIMENTS[experiment_id]
             self.current_experiment = experiment_id
             self.start_time = time.time()
             self.experiment_log = []
@@ -664,17 +656,16 @@ class ExperimentRunner:
             f.write(f"Experiment: {experiment_id}\n")
             f.write(f"Name: {self.EXPERIMENTS[experiment_id]['name']}\n")
             f.write(f"Duration: {duration:.1f}s\n")
-            f.write(f"\n")
-            f.write(f"Statistics:\n")
+            f.write("\n")
+            f.write("Statistics:\n")
             if stats:
                 f.write(f"  RMSE: {stats.get('rmse', 'N/A')}\n")
                 f.write(f"  MAE: {stats.get('mae', 'N/A')}\n")
                 f.write(f"  Max Error: {stats.get('max_error', 'N/A')}\n")
                 f.write(f"  RÂ²: {stats.get('r_squared', 'N/A')}\n")
-            f.write(f"\n")
-            f.write(f"Log:\n")
-            for line in self.experiment_log:
-                f.write(f"{line}\n")
+            f.write("\n")
+            f.write("Log:\n")
+            f.writelines(f"{line}\n" for line in self.experiment_log)
         
         return str(log_path)
 

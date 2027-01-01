@@ -1,4 +1,6 @@
-# FlightLab Upgrade - Quick Summary
+# ARCHIVED: FlightLab Upgrade - Quick Summary
+
+This note contains superseded estimates, targets, and implementation plans. Its score estimates and reported metrics have not been independently reproduced from the current source, and the old scripts it references are no longer the validated experiment entrypoints. Do not cite this document as evidence. Current status and reproducibility limits are in [README.md](../README.md) and [the submission checklist](../paper/SUBMISSION_CHECKLIST.md).
 
 ## What We Accomplished Today
 

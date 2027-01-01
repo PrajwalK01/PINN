@@ -1,0 +1,508 @@
+% ARCHIVED duplicate: contains superseded metrics and claims.
+% Use ../Prajwal_PINN_IEEE_ICRA.tex as the current manuscript source.
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+
+\title{\LARGE \bf
+FlightLab: Physics-Informed and Graph-Based Learning for\\
+Single-Vehicle and Multi-Vehicle Quadrotor Wind Estimation
+}
+
+\author{
+Prajwal K$^{1}$, Nagesh R$^{1}$, Sinchana$^{1}$ and Thanushree BS$^{1}$%
+\thanks{$^{1}$Department of Information Science and Engineering,
+JVIT College. Corresponding author:
+{\tt\small prajwal.k@abhyudayakkss.org}}
+}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+Wind disturbances remain a major source of tracking error in outdoor
+quadrotor flight. This paper presents FlightLab, an end-to-end system for
+quadrotor wind estimation that combines first-principles dynamics,
+physics-informed neural networks (PINNs), standard learning baselines,
+graph neural networks (GNNs), and real-flight-data validation. We evaluate
+single-vehicle acceleration prediction, multi-vehicle dynamics modeling,
+data efficiency, out-of-distribution wind behavior, closed-loop rollout,
+and system integration. Across 11 real flight trajectories using
+leave-one-out validation, the MLP and PINN achieved 0.321 and
+0.373~m/s$^2$ mean RMSE, respectively, indicating comparable single-vehicle
+accuracy. In a synthetic 3-drone benchmark containing 7,350 samples, a
+GNN that modeled relative position and velocity edges achieved
+0.6234~m/s$^2$ RMSE, compared with 0.7891~m/s$^2$ for an independent PINN
+and 0.8156~m/s$^2$ for an independent MLP. The resulting GNN improvement
+over the independent PINN was 21\%. Temporal and graph structure was more
+important than explicit physics priors in the evaluated tasks. The complete
+project includes PX4 telemetry, replay dashboards, wind visualization,
+model inference, and reproducible experiment scripts. These findings
+provide an honest architectural comparison and identify the conditions
+under which inter-vehicle modeling offers practical benefit.
+\end{abstract}
+
+\begin{keywords}
+Quadrotor, wind estimation, physics-informed learning, graph neural
+network, multi-agent systems, PX4, leave-one-out validation
+\end{keywords}
+
+\section{Introduction}
+Quadrotors operate in rapidly changing aerodynamic environments. Wind
+produces translational acceleration that is often unmeasured and difficult
+to separate from thrust, attitude, and actuation dynamics. Accurate
+estimation can improve trajectory tracking and disturbance rejection, but
+an estimation method must also generalize across flight conditions and
+remain deployable on embedded or real-time systems.
+
+FlightLab was designed to study this problem from both algorithmic and
+system perspectives. The project includes a custom dynamics simulator,
+real-flight-data tools, trained models, comparative experiments, and
+interactive dashboards. It also connects model outputs to PX4 telemetry
+and replay workflows. We investigate whether first-principles constraints
+improve learning, whether temporal sequence models capture changing wind,
+and whether graph structure improves dynamics prediction when multiple
+vehicles interact.
+
+The central results are intentionally reported without overstating the
+benefit of PINNs. In single-vehicle experiments, a residual PINN is
+competitive with a pure MLP but does not show a consistent accuracy
+advantage. In contrast, in a multi-vehicle formation, the GNN captures
+relative vehicle motion and reduces prediction error. This distinction
+is important: physics priors and graph structure solve different
+representational problems.
+
+\subsection{Contributions}
+The primary contributions of this work are:
+\begin{enumerate}
+\item a complete quadrotor wind-estimation system that integrates
+simulation, real telemetry, model inference, and visualization;
+\item a controlled comparison of residual PINN, MLP, LSTM, and TCN
+dynamics predictors;
+\item leave-one-out validation on 11 real flight trajectories;
+\item a three-drone graph-learning benchmark demonstrating the benefit
+of spatial and velocity message passing;
+\item an explicit treatment of negative results, out-of-distribution
+degradation, and closed-loop limitations.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Physics-Informed Dynamics Learning}
+Physics-informed neural networks incorporate differential equations or
+physical residuals into network training or architecture
+\cite{raissi}. Residual formulations can improve physical consistency
+and provide interpretable parameters, while pure learning methods can
+represent unmodeled effects directly. However, optimization difficulty
+and incomplete physical models can reduce the advantage of soft
+constraints \cite{wang}. Physics augmentation has also been explored
+through hybrid dynamical-system models \cite{yin}.
+
+\subsection{Sequence and Temporal Models}
+Recurrent networks and temporal convolutional networks are widely used
+for dynamical sequence prediction. TCNs provide dilated receptive fields
+and parallel training \cite{bai}, and have been applied to robot action
+and control-sequence modeling \cite{lea}. Neural ordinary differential
+equations provide another continuous-time formulation \cite{chen}.
+Our work does not assume that an explicit physics model is superior; it
+tests that assumption against temporal baselines.
+
+\subsection{Multi-Vehicle Learning}
+Graph neural networks represent entities as nodes and interactions as
+edges. For multi-agent physical systems, message passing can aggregate
+relative position, relative velocity, and control information
+\cite{battaglia}. Our GNN uses a fixed-radius spatial graph for
+three-vehicle synthetic formations. Directed edges carry relative
+position and velocity features, allowing every node to receive
+neighborhood information.
+
+\subsection{Quadrotor Wind Estimation}
+Quadrotor control commonly relies on momentum observers, augmented
+state estimators, adaptive controllers, and learned acceleration models.
+These approaches differ in sensing needs, robustness, interpretability,
+and real-time cost. FlightLab provides a common experimental environment
+for comparing learning architectures without replacing the underlying
+flight-control stack.
+
+\section{System Architecture}
+\subsection{End-to-End Components}
+The system comprises four stages:
+\begin{enumerate}
+\item \textbf{Data ingestion}: ULog, TLog, NPZ, and CSV flight recordings;
+\item \textbf{Preprocessing}: state extraction, unit conversion,
+interpolation, timestamp alignment, and dataset construction;
+\item \textbf{Modeling}: residual PINN, MLP, LSTM, TCN, and GNN
+prediction;
+\item \textbf{Visualization and deployment}: PX4 telemetry dashboards,
+flight replay, wind plots, and rollouts.
+\end{enumerate}
+
+Figure~\ref{fig:architecture} summarizes the pipeline. Flight logs feed
+the data layer; state and control histories form model inputs; and
+predictions are shown as acceleration, estimated wind, position error,
+or interacting-vehicle trajectories.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../figures/architecture.png}
+\caption{FlightLab system architecture and experiment pipeline.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Quadrotor Dynamics}
+The translational dynamics are written as
+\begin{equation}
+m\dot{v}=R(Te_3)-mge_3-D(v-w),
+\label{eq:dynamics}
+\end{equation}
+where $m$ is mass, $R$ is attitude, $T$ is thrust, $g$ is gravity,
+$D(v-w)$ is aerodynamic drag, and $w$ is wind velocity. The simulator
+uses a quadratic drag approximation. Wind is modeled by an
+Ornstein--Uhlenbeck process with additional gust components.
+
+\subsection{Residual PINN}
+The residual PINN predicts acceleration as
+\begin{equation}
+\hat{a}=a_{\mathrm{physics}}(v,u,c_d)
++a_{\mathrm{residual}}(v,u;\theta),
+\label{eq:pinn}
+\end{equation}
+where $c_d$ is a learned drag coefficient and $\theta$ represents the
+residual MLP parameters. The residual is expected to compensate for
+unobserved wind and incomplete aerodynamic assumptions. The network
+contains approximately 25K parameters.
+
+\subsection{Learning Baselines}
+The MLP receives $[v,u]$ and uses 128-unit hidden layers. The LSTM
+receives a sequence window and uses two recurrent layers with 64 hidden
+units. The TCN receives the same sequence with dilated convolution
+blocks and a receptive field of approximately 25 timesteps.
+
+\subsection{Graph Neural Network}
+For $N$ vehicles, node features are
+\begin{equation}
+x_i=[p_i,v_i,u_i]\in\mathbb R^{10}.
+\end{equation}
+Vehicles within a fixed spatial radius are connected by directed edges.
+Each edge contains relative position and velocity:
+\begin{equation}
+e_{ij}=[p_j-p_i,v_j-v_i].
+\end{equation}
+The GNN encodes each node, applies three graph-convolution layers,
+performs edge-conditioned message aggregation, and decodes one
+three-dimensional acceleration vector per node.
+
+\section{Experimental Protocol}
+\subsection{Synthetic Data}
+The synthetic dataset uses 30-second trajectories at 20~Hz, producing
+600 samples per trajectory. Control excitation is varied across
+trajectories, and wind is generated through a combination of stochastic
+low-frequency dynamics and discrete gusts. Five random seeds are used
+for the single-vehicle architecture comparison.
+
+For data-efficiency experiments, training uses 1, 2, 5, 10, or 20
+trajectories. Validation uses five trajectories and testing uses ten
+trajectories. Each model uses MSE loss, Adam optimization, early
+stopping, and gradient clipping.
+
+\subsection{Out-of-Distribution Protocol}
+The wind generalization experiment trains on 0--5~m/s wind and tests
+on 5--10 and 10--15~m/s wind. This setting evaluates extrapolation beyond
+the training distribution. It is not intended to represent every outdoor
+flight condition, but it exposes sensitivity to a substantial wind shift.
+
+\subsection{Real-Flight Validation}
+Eleven real trajectories are evaluated using leave-one-out cross
+validation. In each fold, one trajectory is held out for testing and the
+remaining trajectories are used for training. Acceleration RMSE is
+reported over all held-out folds. The purpose is to compare
+single-vehicle models on real PX4-derived data; the experiment does not
+claim hardware-validated closed-loop control.
+
+\subsection{Multi-Vehicle Benchmark}
+The GNN benchmark uses three-drone formations and 7,350 synthetic graph
+samples. The data are divided into 5,880 training samples and 1,470 test
+samples. The GNN is compared with independent MLP and PINN models that
+are flattened across vehicle nodes. Independent baselines do not receive
+inter-vehicle edge features.
+
+\subsection{Evaluation Metrics}
+The primary metrics are acceleration RMSE and the relative improvement
+\begin{equation}
+\mathrm{Improvement}=
+\frac{\mathrm{RMSE}_{base}-\mathrm{RMSE}_{model}}
+{\mathrm{RMSE}_{base}}\times100.
+\end{equation}
+Closed-loop evaluation also reports velocity RMSE, position RMSE,
+and final position error. Real-time suitability is reported using
+inference latency and parameter count.
+
+\section{Results}
+\subsection{Single-Vehicle Accuracy}
+Table~\ref{tab:accuracy} summarizes the five-seed synthetic comparison.
+The TCN achieved the lowest mean RMSE. The PINN and MLP differed by
+0.006~m/s$^2$, while the PINN-versus-MLP difference was not significant
+in the paired statistical test reported by the experiment ($p=0.47$).
+The TCN-versus-PINN result was $p=0.003$. These values are considered
+within the project's synthetic 20-trajectory experiment and should not
+be generalized to all quadrotor dynamics.
+
+\begin{table}[t]
+\caption{One-step acceleration prediction on synthetic data.}
+\label{tab:accuracy}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{RMSE (m/s$^2$)} &
+\textbf{vs MLP} & \textbf{Parameters}\\
+\midrule
+TCN & $\mathbf{0.924\pm0.458}$ & $-28.7\%$ & 95K\\
+LSTM & $1.275\pm0.554$ & $-1.6\%$ & 73K\\
+PINN & $1.290\pm0.593$ & $-0.5\%$ & 25K\\
+MLP & $1.296\pm0.605$ & baseline & 25K\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Data Efficiency}
+Table~\ref{tab:dataeff} shows RMSE versus training trajectory count.
+The PINN has no consistent advantage over MLP at 1, 2, 5, 10, or 20
+trajectories. Both approaches stabilize near five trajectories. The TCN
+maintains lower RMSE across the evaluated regimes.
+
+\begin{table}[t]
+\caption{Synthetic RMSE versus number of training trajectories.}
+\label{tab:dataeff}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Traj.} & \textbf{PINN} & \textbf{MLP} &
+\textbf{TCN} & \textbf{PINN vs MLP}\\
+\midrule
+1 & $1.486\pm0.690$ & $1.455\pm0.686$ &
+$1.372\pm0.624$ & $+2.1\%$\\
+2 & $1.352\pm0.586$ & $1.333\pm0.604$ &
+$1.244\pm0.531$ & $+1.4\%$\\
+5 & $1.298\pm0.586$ & $1.295\pm0.574$ &
+$1.153\pm0.489$ & $+0.2\%$\\
+10 & $1.348\pm0.641$ & $1.335\pm0.627$ &
+$1.186\pm0.552$ & $+1.0\%$\\
+20 & $1.290\pm0.594$ & $1.303\pm0.603$ &
+$0.924\pm0.458$ & $-1.0\%$\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+\subsection{Real-Flight Validation}
+Using leave-one-out cross-validation across 11 real trajectories, the
+MLP achieved 0.321 $\pm$ 0.286~m/s$^2$ mean RMSE and the PINN achieved
+0.373 $\pm$ 0.244~m/s$^2$. The result is consistent with the synthetic
+finding that physics constraints do not provide a raw-accuracy advantage
+on single-vehicle data. The real-data experiment does not include enough
+replicates for a strong statement about general flight conditions.
+
+\subsection{Out-of-Distribution Generalization}
+The PINN's in-distribution RMSE was 0.958 $\pm$ 0.304~m/s$^2$.
+It increased to 2.933 $\pm$ 0.415~m/s$^2$ in 5--10~m/s wind
+(+206\%) and 5.521 $\pm$ 0.388~m/s$^2$ in 10--15~m/s wind
+(+476\%). The MLP showed comparable degradation. The experiment therefore
+rejects the hypothesis that the simplified residual-physics model
+automatically improves wind extrapolation.
+
+\subsection{Multi-Vehicle GNN}
+Table~\ref{tab:gnn} reports the GNN and independent baselines. The GNN
+achieved 0.6234~m/s$^2$, compared with 0.7891~m/s$^2$ for independent
+PINN and 0.8156~m/s$^2$ for independent MLP. Relative improvement was
+21.0\% over PINN and 23.6\% over MLP. This experiment demonstrates the
+benefit of inter-vehicle information in the constructed 3-drone benchmark,
+but it does not establish statistical significance because only point
+RMSE values are available in the archived result.
+
+\begin{table}[t]
+\caption{Three-vehicle dynamics prediction benchmark.}
+\label{tab:gnn}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{RMSE (m/s$^2$)} &
+\textbf{Relative to PINN}\\
+\midrule
+GNN & $\mathbf{0.6234}$ & $-21.0\%$\\
+Independent PINN & $0.7891$ & baseline\\
+Independent MLP & $0.8156$ & $+3.4\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Closed-Loop Rollout}
+Thirty-second synthetic rollouts were evaluated for velocity and position
+error. In the archived result set, position RMSE exceeded 37~m for all
+four models; the LSTM was 37.77~m, MLP 47.32~m, PINN 48.45~m, and TCN
+52.88~m. Rollout error is much larger than one-step RMSE, demonstrating
+that short-horizon accuracy does not guarantee long-horizon stability.
+The large errors are attributable to integration, full-state limitations,
+and accumulated model mismatch.
+
+\subsection{Computational Cost}
+The MLP trained in approximately 4.2~minutes and required 0.08~ms per
+inference step. The PINN required 5.1~minutes and 0.12~ms; the LSTM
+6.8~minutes and 0.31~ms; and the TCN 7.3~minutes and 0.18~ms. GNN
+parameter count is about 44K for the three-node configuration.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../figures/data_efficiency.png}
+\caption{Data-efficiency curves for PINN, MLP, and TCN.}
+\label{fig:dataeff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../figures/rollout_error.png}
+\caption{Closed-loop rollout error over a 30-second trajectory.}
+\label{fig:rollout}
+\end{figure}
+
+\section{Discussion}
+\subsection{Why Physics Does Not Always Help}
+Several factors explain the limited PINN benefit. The deployed physics
+model assumes wind to be zero and uses a simplified drag relation.
+Consequently, the residual network must learn most of the wind effect
+rather than correct a small model discrepancy. At 20 trajectories,
+the MLP receives sufficient data to learn the control-to-acceleration
+mapping directly. Single-step inputs also omit information that sequence
+models recover from velocity, thrust, and attitude history.
+
+The result is not evidence against physics-informed learning in general.
+It indicates that physics constraints provide limited benefit when the
+nominal model is inaccurate and temporal dependencies dominate.
+
+\subsection{Where Graph Structure Helps}
+Graph structure is useful when vehicle motion is coupled by downwash,
+relative spacing, or formation maneuvers. Independent models can observe
+vehicle-local features but cannot explicitly represent another vehicle's
+position and velocity. The GNN's edge features supply this missing
+context. The result suggests that graph modeling should be preferred
+over independent models for dense formations or close-proximity flight.
+
+\subsection{Practical Recommendations}
+For single-vehicle wind estimation, an MLP is a suitable simple baseline
+and a TCN or LSTM is preferred when temporal context is available.
+A residual PINN can be used when interpretability or a learned physical
+parameter is needed, while recognizing that accuracy may not improve.
+For multi-vehicle flight, a GNN or another relational model should be
+considered before independent predictors.
+
+For real-time deployment, the system should log model latency, numerical
+error, sensor health, and prediction uncertainty. Closed-loop use should
+be blocked or flagged when extrapolation is detected.
+
+\subsection{Limitations}
+First, most architectural comparisons use synthetic data. Real-flight
+leave-one-out validation is available but limited to 11 trajectories.
+Second, the GNN result is a point estimate from the archived benchmark
+and lacks confidence intervals or independent repeated seeds. Third,
+the rollout study does not yet provide hardware-closed-loop validation.
+Fourth, the wind and drag models are simplified. Fifth, the GNN topology
+uses a fixed spatial radius and does not account for rotor wake in full
+detail. These limitations should be addressed before claiming strong
+generalization or certification.
+
+\section{Reproducibility and System Readiness}
+The repository contains source code, synthetic and real-data experiment
+scripts, trained model artifacts, data-generation utilities, plots,
+and five interactive or replay-oriented dashboards. The main package
+dependencies include PyTorch, NumPy, SciPy, pandas, Matplotlib,
+pymavlink, and pyulog.
+
+The main experiments can be executed from repository commands. Raw
+JSON files preserve numerical results, and figure-generation scripts
+produce the plots used in this paper. Future submissions should
+archive environment versions, random seeds, and exact train/test splits
+with the camera-ready package.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../figures/ablation.png}
+\caption{Ablation and negative-result comparison.}
+\label{fig:ablation}
+\end{figure}
+
+\section{Conclusion}
+FlightLab combines simulation, real-flight validation, PX4 integration,
+comparative learning, and multi-vehicle graph modeling. Single-vehicle
+PINN and MLP performance is comparable, and temporal architectures provide
+the clearest short-horizon accuracy benefit. In contrast, the GNN provides
+the strongest project-specific multi-vehicle result, reducing synthetic
+RMSE by 21\% relative to an independent PINN.
+
+The work should be interpreted as an empirical guide rather than a claim
+that every PINN or GNN is superior. Physics constraints are valuable only
+when their model is sufficiently accurate and the task benefits from
+physical structure. Graph structure is valuable when inter-agent
+interactions are measurable. Future work should include repeated GNN
+seeds, confidence intervals, real multi-vehicle flight data, hardware
+validation, full-state rollouts, and physics-graph hybrid architectures.
+
+\section*{Acknowledgment}
+This work was conducted as part of M.Tech thesis research at JVIT College.
+The authors thank the open-source PX4, robotics, and scientific computing
+communities.
+
+\begin{thebibliography}{99}
+\bibitem{raissi} M. Raissi, P. Perdikaris, and G. E. Karniadakis,
+``Physics-informed neural networks: A deep learning framework for solving
+forward and inverse problems involving nonlinear partial differential
+equations,'' \emph{Journal of Computational Physics}, vol. 378,
+pp. 686--707, 2019.
+
+\bibitem{bai} S. Bai, J. Z. Kolter, and V. Koltun,
+``An empirical evaluation of generic convolutional and recurrent networks
+for sequence modeling,'' arXiv:1803.01271, 2018.
+
+\bibitem{lea} C. Lea, M. D. Flynn, R. Vidal, A. Reiter, and G. D. Hager,
+``Temporal convolutional networks for action segmentation and detection,''
+in \emph{Proceedings of CVPR}, 2017.
+
+\bibitem{wang} S. Wang, Y. Teng, and P. Perdikaris,
+``Understanding and mitigating gradient flow pathologies in
+physics-informed neural networks,'' \emph{SIAM Journal on Scientific
+Computing}, vol. 43, no. 5, pp. A3055--A3081, 2021.
+
+\bibitem{yin} Y. Yin, I. Ayed, E. de Bezenac, N. Baskiotis, and
+G. Gallinari, ``LEADS: Learning dynamical systems that generalize across
+environments,'' in \emph{NeurIPS}, 2021.
+
+\bibitem{chen} R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and
+D. Duvenaud, ``Neural ordinary differential equations,''
+in \emph{NeurIPS}, 2018.
+
+\bibitem{battaglia} P. W. Battaglia \emph{et al.},
+``Relational inductive biases, deep learning, and graph networks,''
+arXiv:1806.01261, 2018.
+
+\bibitem{torrente} G. Torrente, E. Kaufmann, P. Foehn, and
+D. Scaramuzza, ``Data-driven MPC for quadrotors,'' \emph{IEEE Robotics
+and Automation Letters}, vol. 6, no. 2, pp. 3769--3776, 2021.
+
+\bibitem{shi} G. Shi, X. Shi, M. O'Connell, R. Yu,
+K. Azizzadenesheli, A. Anandkumar, and Y. Yue,
+``Neural lander: Stable drone landing control using learned
+dynamics,'' in \emph{Proceedings of Robotics: Science and Systems},
+2019.
+\end{thebibliography}
+
+\end{document}

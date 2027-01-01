@@ -1,3 +1,7 @@
+# ARCHIVED: Superseded Paper Draft; Contains Unverified Claims
+
+Do not use this draft's claims for publication. The current manuscript is [paper/Prajwal_PINN_IEEE_ICRA.tex](../paper/Prajwal_PINN_IEEE_ICRA.tex); remaining verification tasks are in [paper/SUBMISSION_CHECKLIST.md](../paper/SUBMISSION_CHECKLIST.md).
+
 # Comparative Analysis of Learning-Based Methods for Quadrotor Dynamics: When Does Physics Help?
 
 **Phase 1 Enhanced Version - With RK4 Integration and Quadratic Drag**

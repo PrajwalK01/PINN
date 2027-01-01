@@ -1,4 +1,6 @@
-# FlightLab PINN Research Upgrade - FINAL RESULTS
+# ARCHIVED: FlightLab PINN Research Upgrade - FINAL RESULTS
+
+This is a historical, unverified report. Its scores, experimental claims, and readiness projections were not reproduced from the current source, and the old scripts it references are no longer the validated experiment entrypoints. Do not cite this document as evidence. Current status and reproducibility limits are in [README.md](../README.md) and [the submission checklist](../paper/SUBMISSION_CHECKLIST.md).
 
 **Date**: December 27, 2024
 **Goal**: Upgrade from ~76 to 95+ for publication

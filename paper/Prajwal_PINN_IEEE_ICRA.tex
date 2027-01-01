@@ -1,0 +1,443 @@
+\documentclass[letterpaper,10pt]{ieeeconf}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+
+\title{\LARGE \bf
+FlightLab: Physics-Informed and Temporal Learning for\\
+Quadrotor Dynamics Under Wind Disturbances
+}
+
+\author{
+Prajwal K$^{1}$, Nagesh R$^{1}$, Sinchana$^{1}$ and Thanushree BS$^{1}$%
+\thanks{$^{1}$Department of Information Science and Engineering,
+JVIT College. Corresponding author:
+{\tt\small prajwal.k@abhyudayakkss.org}}
+}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+Wind disturbances remain a major source of tracking error in outdoor
+quadrotor flight. This paper describes FlightLab, a quadrotor dynamics
+learning and visualization project, and audits the evidence available for
+its model comparisons. Archived five-seed synthetic results report
+run-vector means of 1.290, 1.296, 1.275, and 0.924~m/s$^2$ for a
+residual physics-informed neural network (PINN), multilayer perceptron
+(MLP), long short-term memory network (LSTM), and temporal convolutional
+network (TCN), respectively. The archive omits run identifiers, so pairing
+cannot be verified. An unpaired Welch sensitivity analysis gives
+$p=0.359$ for TCN versus PINN and $p=0.990$ for PINN versus MLP; with five
+values per model, these tests are exploratory only. A separate
+three-seed high-data experiment does not show a consistent advantage for
+its strong residual model over an MLP. The repository also contains
+corrected real-flight and multi-vehicle runners, but their full
+multi-seed evaluations remain pending and the old saved protocols do not
+support publication-grade quantitative claims.
+We describe these as project capabilities and identify the work needed
+before submission.
+\end{abstract}
+
+\section{Introduction}
+Quadrotors operate in rapidly changing aerodynamic environments. Wind
+produces translational acceleration that is often unmeasured and difficult
+to separate from thrust, attitude, and actuation dynamics. Accurate
+estimation can improve trajectory tracking and disturbance rejection, but
+an estimation method must also generalize across flight conditions and
+remain deployable on embedded or real-time systems.
+
+FlightLab was designed to study this problem from both algorithmic and
+system perspectives. The project includes a custom dynamics simulator,
+real-flight-data tools, trained models, comparative experiments, and
+interactive dashboards. It also connects model outputs to PX4 telemetry
+and replay workflows. We investigate whether first-principles constraints
+improve learning, whether temporal sequence models capture changing wind,
+and whether graph structure improves dynamics prediction when multiple
+vehicles interact.
+
+The results are intentionally reported without overstating the benefit
+of PINNs. In the archived five-seed synthetic comparison, a residual
+PINN and MLP had similar mean error, while a TCN had lower mean error.
+Additional archived experiments include real-flight data and a
+multi-vehicle graph model, but code-to-result provenance and evaluation
+splits are incomplete for those experiments. We do not use their
+numerical results to support the conclusions of this paper.
+
+\subsection{Contributions}
+The primary contributions of this work are:
+\begin{enumerate}
+\item a software prototype for quadrotor wind-estimation experiments that integrates
+simulation, real telemetry, model inference, and visualization;
+\item an archived five-seed synthetic comparison of residual PINN, MLP,
+LSTM, and TCN result files;
+\item an audit of 11 real-flight trajectories and the limitations of
+their incompatible evaluation archives;
+\item an exploratory implementation of a graph neural network for
+multi-vehicle dynamics, with validation limitations documented;
+\item a transparent account of negative findings and reproducibility
+gaps.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Physics-Informed Dynamics Learning}
+Physics-informed neural networks incorporate differential equations or
+physical residuals into network training or architecture
+\cite{raissi}. Physics-inspired temporal learning has also been
+studied for quadrotor dynamics and model-predictive tracking
+\cite{saviolo}. PI-WAN combines temporal convolutions with
+wind-adaptive physical constraints for quadrotor dynamics \cite{piwan}.
+These closely related works establish that combining physics and
+temporal modeling is not, by itself, a novel claim of this study.
+Residual approaches also augment incomplete physical models with learned
+components \cite{aphynity}; optimization difficulty and model mismatch
+remain important limitations \cite{wang}.
+
+\subsection{Sequence and Temporal Models}
+Recurrent networks and temporal convolutional networks are widely used
+for dynamical sequence prediction. TCNs provide dilated receptive fields
+and parallel training \cite{bai}, and have been applied to robot action
+and control-sequence modeling \cite{lea}. Neural ordinary differential
+equations provide another continuous-time formulation \cite{chen}.
+Our work does not assume that an explicit physics model is superior; it
+tests that assumption against temporal baselines.
+
+\subsection{Multi-Vehicle Learning}
+Graph neural networks represent entities as nodes and interactions as
+edges; message passing has been used for learned physical simulation
+\cite{battaglia}. The repository contains a GNN prototype using local
+vehicle features and relative position/velocity edges. The archived
+7,350-sample pilot files are mixed across configurations and do not
+preserve trajectory IDs, so their quantitative result is excluded. The
+current generator and trainer use seeded per-trajectory archives and
+trajectory-level holdouts; a full multi-seed evaluation has not yet been
+completed.
+
+\subsection{Quadrotor Wind Estimation}
+Quadrotor control commonly relies on momentum observers, augmented
+state estimators, adaptive controllers, and learned acceleration models.
+These approaches differ in sensing needs, robustness, interpretability,
+and real-time cost. FlightLab provides a common experimental environment
+for comparing learning architectures without replacing the underlying
+flight-control stack.
+
+\section{System Architecture}
+\subsection{End-to-End Components}
+The system comprises four stages:
+\begin{enumerate}
+\item \textbf{Data ingestion}: ULog, TLog, NPZ, and CSV flight recordings;
+\item \textbf{Preprocessing}: state extraction, unit conversion,
+interpolation, timestamp alignment, and dataset construction;
+\item \textbf{Modeling}: residual PINN, MLP, LSTM, TCN, and GNN
+prediction;
+\item \textbf{Visualization and deployment}: PX4 telemetry dashboards,
+flight replay, wind plots, and rollouts.
+\end{enumerate}
+
+Figure~\ref{fig:architecture} summarizes the implemented software
+pipeline. Flight logs feed
+the data layer; state and control histories form model inputs; and
+predictions are shown as acceleration, estimated wind, position error,
+or interacting-vehicle trajectories.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/flightlab_system.png}
+\caption{Implemented FlightLab system capabilities and data flow.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Quadrotor Dynamics}
+The translational dynamics are written as
+\begin{equation}
+m\dot{v}=R(Te_3)-mge_3-D(v-w),
+\label{eq:dynamics}
+\end{equation}
+where $m$ is mass, $R$ is attitude, $T$ is thrust, $g$ is gravity,
+$D(v-w)$ is aerodynamic drag, and $w$ is wind velocity. The simulator
+uses a quadratic drag approximation. Wind is modeled by an
+Ornstein--Uhlenbeck process with additional gust components.
+
+\subsection{Residual PINN}
+In the current reproducible runner, the residual model predicts wind and
+an acceleration correction from the feature history $X$:
+\begin{equation}
+\left(\hat{w},\Delta a\right)=f_{\theta}(X),\qquad
+\hat{a}=a_{\mathrm{physics}}(v,u,\hat{w};k_d,k_q)
+\Delta a,
+\label{eq:pinn}
+\end{equation}
+where $k_d$ and $k_q$ are fixed nominal coefficients from the experiment
+configuration; they are not learned. The residual correction is scaled
+by the configured annealing schedule. The checked encoder contains
+approximately 25K parameters. The exact model configuration and metric
+reduction used for the archived five-seed vectors cannot be recovered, so
+this equation documents the current runner rather than asserting exact
+source provenance for those historical values.
+
+\subsection{Learning Baselines}
+Model definitions vary across the repository's experiment scripts. The
+five-seed results reported below are therefore described by their saved
+experiment labels, rather than assigning unverified architecture
+details to that result file. In the reusable model module, the MLP and
+residual encoder use a ten-step, six-feature history; the LSTM uses a
+single recurrent layer with 64 hidden units; and the TCN uses three
+dilated convolution layers. These definitions are not confirmed as the
+exact architectures that produced every archived result.
+
+\subsection{Graph Neural Network Prototype}
+The current executable graph-model pipeline uses ten node features
+(position, velocity, and four control values) and six edge features
+(relative position and velocity). The generator stores trajectory data
+separately, and the trainer holds out complete trajectories. This
+corrected code path is distinct from the mixed archived sample files;
+its full multi-seed benchmark remains pending, so no quantitative GNN
+claim is made.
+For $N$ vehicles, node features are
+\begin{equation}
+x_i=[p_i,v_i,u_i]\in\mathbb R^{10}.
+\end{equation}
+Vehicles within a fixed spatial radius are connected by directed edges.
+Each edge contains relative position and velocity:
+\begin{equation}
+e_{ij}=[p_j-p_i,v_j-v_i].
+\end{equation}
+The GNN encodes each node, applies three graph-convolution layers,
+performs edge-conditioned message aggregation, and decodes one
+three-dimensional acceleration vector per node.
+
+\section{Experimental Protocol}
+\subsection{Synthetic Data}
+The synthetic dataset uses 30-second trajectories at 20~Hz, producing
+600 samples per trajectory. Control excitation is varied across
+trajectories, and wind is generated through a combination of stochastic
+low-frequency dynamics and discrete gusts. Five random seeds are used
+for the single-vehicle architecture comparison.
+
+The repository contains separate synthetic data-size sweeps with
+different configurations. The high-data table below reports the
+script-backed 10, 20, and 50 trajectory experiment; no results from
+other data sizes are claimed here. The checked high-data script uses
+three runs per model and reports mean and population standard deviation.
+
+\subsection{Real-Flight Data}
+The repository contains 11 real flight trajectories, each with 600
+timesteps, in \texttt{data/real/combined.npz}. It also contains multiple
+real-data evaluation outputs from different protocols: one archived
+summary has 11 fold values per model, while a later quick pilot uses
+three folds and two seeds. These outputs are not directly comparable.
+The current LOO runner explicitly combines the PINN's physical and
+residual acceleration predictions and does not use the archive's PX4
+wind estimates as ground truth. It has passed a one-seed,
+one-epoch-per-fold smoke test only; a full multi-seed evaluation is
+pending. No single real-flight model RMSE is presented here as a
+validated comparison.
+
+\subsection{Multi-Vehicle Prototype}
+The repository contains an archived three-drone graph dataset and a
+corrected generator/trainer that retain trajectory identity and use
+trajectory-level holdouts. The old 7,350-sample archive does not preserve
+consistent configuration or trajectory metadata and cannot support an
+independent comparison. The corrected pipeline passed a small
+one-epoch smoke test; a full multi-seed run is still required. No GNN
+accuracy table is included.
+
+\subsection{Evaluation Metrics}
+For new runs, the primary metric is global acceleration RMSE over all
+predicted samples and axes:
+\begin{equation}
+\mathrm{RMSE}=
+\sqrt{\frac{1}{N}\sum_{i=1}^{N}(a_i-\hat{a}_i)^2}.
+\end{equation}
+The archived high-data script instead reports the unweighted arithmetic
+mean of per-batch RMSE values; a short final batch receives the same
+weight as a full batch. Its table therefore labels these values as mean
+batch RMSE. The reported spread is the population standard deviation
+across three saved runs. No new significance test was performed for
+that sweep.
+
+\section{Results}
+\subsection{Single-Vehicle Accuracy}
+Table~\ref{tab:accuracy} summarizes the five values stored for each
+model in \texttt{results\_new/all\_phases\_complete.json}. The archive
+does not preserve run identifiers, enough source/configuration
+information to verify the original metric reduction, or enough detail to
+reproduce these values exactly. The TCN had
+the lowest mean RMSE. Recomputed unadjusted, paired, two-sided t-tests
+are not justified because run pairing is undocumented. Treating the
+saved model vectors as independent, unpaired two-sided Welch tests give
+$p=0.359$ for TCN versus PINN and $p=0.990$ for PINN versus MLP. The
+five-value sample is small, and no multiple-comparison correction was
+applied. These are exploratory sensitivity results, not confirmatory
+inference.
+
+\begin{table}[t]
+\caption{Archived reported one-step acceleration RMSE on synthetic data; the original metric reduction is unverified.}
+\label{tab:accuracy}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Reported RMSE (m/s$^2$)} & \textbf{Runs}\\
+\midrule
+TCN & $\mathbf{0.924\pm0.458}$ & 5\\
+LSTM & $1.275\pm0.554$ & 5\\
+PINN & $1.290\pm0.593$ & 5\\
+MLP & $1.296\pm0.605$ & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{High-Data Sweep}
+Table~\ref{tab:dataeff} reports the separate, script-backed high-data
+experiment in \path{results_new/high_data_results.json}. It evaluates
+10, 20, and 50 trajectories with three seeds. The strong residual model
+does not consistently outperform the MLP; variability is large relative
+to the mean differences. This setup differs from the five-seed
+comparison and should not be pooled with it.
+
+\begin{table}[t]
+\caption{Archived high-data experiment; mean batch RMSE and population standard deviation over three runs.}
+\label{tab:dataeff}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccc}
+\toprule
+\textbf{Traj.} & \textbf{MLP mean batch RMSE} & \textbf{Strong residual mean batch RMSE}\\
+\midrule
+10 & $0.966\pm0.542$ & $1.037\pm1.092$\\
+20 & $0.931\pm0.496$ & $1.036\pm1.091$\\
+50 & $0.952\pm0.550$ & $0.971\pm1.007$\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+\subsection{Real-Flight and Graph Results}
+The 11-trajectory dataset and GNN prototype are part of the project, but
+we omit a consolidated real-flight or GNN accuracy claim. The available
+real-flight summaries represent different protocols; the corrected LOO
+and GNN code paths have not completed their publication-scale runs.
+Reporting a single archived value would conflate protocols or imply a
+validated comparison that the repository does not currently establish.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/high_data_results.png}
+\caption{Archived high-data experiment; points show mean batch RMSE and error bars show population standard deviation over three saved runs.}
+\label{fig:dataeff}
+\end{figure}
+
+\section{Discussion}
+\subsection{Why Physics Does Not Always Help}
+The archived five-seed comparison shows a lower mean error for the TCN
+than for the residual PINN, while the PINN and MLP means are close. The
+separate high-data sweep has high run-to-run variation and does not
+establish a stable PINN advantage. These results do not demonstrate that
+physics-informed learning is generally ineffective; they only describe
+the archived experiments and their limitations.
+
+\subsection{Where Graph Structure Helps}
+The historical graph archive lacks a reproducible trajectory-level split
+and a matching baseline. The current pipeline has corrected these
+implementation gaps, but its full evaluation is pending. No performance
+conclusion about graph structure is drawn here.
+
+\subsection{Practical Recommendations}
+The archived results suggest that temporal models merit comparison when
+history is available, and that physics constraints should be tested
+against plain learning baselines. They are not sufficient to recommend a
+specific model for operational flight.
+
+\subsection{Limitations}
+The archived synthetic five-seed result file is available, but the new
+runner has passed only a one-seed, one-epoch smoke test and has not
+reproduced the archived vectors. Two archived real-data reports use
+different validation protocols; the corrected full-acceleration LOO
+runner also needs its complete multi-seed run. The GNN code now uses
+trajectory-level splits, but the mixed historical sample files remain
+unsuitable and the corrected benchmark needs a full multi-seed run. The
+rollout archive has no documented horizon or matching evaluation entry
+point, so it is excluded from current quantitative claims. Most model
+comparisons are therefore exploratory and need source-to-result
+reproduction before they can support a publication claim.
+
+\section{Reproducibility and Project Status}
+The repository contains source code, experiment scripts, trained model
+artifacts, data-generation utilities, and dashboard modules. The new
+manuscript figures are generated from archived JSON files by
+\path{experiments/generate_paper_figures.py}. Before
+submission, each reported table must have a runnable script, fixed
+environment, completed runs, seeds, and train/test split manifest.
+
+\section{Conclusion}
+The archived synthetic comparison reports a lower mean one-step
+acceleration RMSE for the TCN than for the residual PINN, while the
+PINN and MLP are similar. The separate high-data sweep does not show a
+consistent residual-model advantage. Because the real-data, rollout, and
+GNN evaluation provenance is incomplete, those results are not used to
+support quantitative conclusions. The rollout pilot is excluded because
+its horizon and source are undocumented. The next research step is to
+complete the corrected runners, retain exact splits and seeds, and
+replace unsupported pilot results with reproducible experiments before
+publication.
+
+\section*{Acknowledgment}
+This work was conducted as part of a Bachelor of Engineering project in
+Information Science and Engineering at JVIT College.
+The authors thank the open-source PX4, robotics, and scientific computing
+communities.
+
+\begin{thebibliography}{99}
+\bibitem{raissi} M. Raissi, P. Perdikaris, and G. E. Karniadakis,
+``Physics-informed neural networks: A deep learning framework for solving
+forward and inverse problems involving nonlinear partial differential
+equations,'' \emph{Journal of Computational Physics}, vol. 378,
+pp. 686--707, 2019.
+
+\bibitem{bai} S. Bai, J. Z. Kolter, and V. Koltun,
+``An empirical evaluation of generic convolutional and recurrent networks
+for sequence modeling,'' arXiv:1803.01271, 2018.
+
+\bibitem{lea} C. Lea, M. D. Flynn, R. Vidal, A. Reiter, and G. D. Hager,
+``Temporal convolutional networks for action segmentation and detection,''
+in \emph{Proceedings of CVPR}, 2017.
+
+\bibitem{wang} S. Wang, Y. Teng, and P. Perdikaris,
+``Understanding and mitigating gradient flow pathologies in
+physics-informed neural networks,'' \emph{SIAM Journal on Scientific
+Computing}, vol. 43, no. 5, pp. A3055--A3081, 2021.
+
+\bibitem{aphynity} Y. Yin, V. Le Guen, J. Dona, E. de B\'{e}zenac,
+I. Ayed, N. Thome, and P. Gallinari, ``Augmenting physical models with
+deep networks for complex dynamics forecasting,'' \emph{Journal of
+Statistical Mechanics: Theory and Experiment}, vol. 2021, no. 12,
+art. 124012, 2021, doi: 10.1088/1742-5468/ac3ae5.
+
+\bibitem{chen} R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and
+D. Duvenaud, ``Neural ordinary differential equations,''
+in \emph{NeurIPS}, 2018.
+
+\bibitem{battaglia} P. W. Battaglia \emph{et al.},
+``Relational inductive biases, deep learning, and graph networks,''
+arXiv:1806.01261, 2018.
+
+\bibitem{saviolo} A. Saviolo, G. Li, and G. Loianno,
+``Physics-inspired temporal learning of quadrotor dynamics for accurate
+model predictive trajectory tracking,'' arXiv:2206.03305, 2022.
+
+\bibitem{piwan} M. Wang, B. Wang, Y. Niu, and C. Wang,
+``PI-WAN: A physics-informed wind-adaptive network for quadrotor dynamics
+prediction in unknown environments,'' in \emph{Proc. IEEE/RSJ
+International Conference on Intelligent Robots and Systems}, 2025,
+pp. 5413--5419, doi: 10.1109/IROS60139.2025.11247234.
+\end{thebibliography}
+
+\end{document}

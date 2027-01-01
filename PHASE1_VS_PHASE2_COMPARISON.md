@@ -1,3 +1,7 @@
+# ARCHIVED: Historical Experiment Note; Not Current Paper Guidance
+
+This note predates the manuscript audit and contains unvalidated GNN and thesis-score claims. Do not use those claims; see [FINAL_STATUS.md](FINAL_STATUS.md).
+
 # Phase 1 vs Phase 2 Comparison
 
 ## Phase 1 Results (Completed)

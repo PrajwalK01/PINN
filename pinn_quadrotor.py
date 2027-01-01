@@ -17,11 +17,16 @@ Run:  python pinn_quadrotor.py            (full experiment, ~10 min)
       python pinn_quadrotor.py --quick    (fast smoke test, ~1 min)
 Outputs go to ./results and ./figures
 """
-import argparse, json, os, time
+import argparse
+import json
+import os
+import time
+
+import matplotlib
 import numpy as np
 import torch
-import torch.nn as nn
-import matplotlib
+from torch import nn
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -96,8 +101,14 @@ def simulate(n, rng, wind_std, gusts=False):
         a[t] = GV + thrust_np(u[t]) - KD_TRUE*va - KQ_TRUE*np.linalg.norm(va)*va
         if t < n - 1:
             v[t+1] = v[t] + a[t]*DT
-    return dict(v=v, vm=v + rng.normal(0, SIG_V, v.shape), u=u, a=a,
-                am=a + rng.normal(0, SIG_A, a.shape), w=w)
+    return {
+        "v": v,
+        "vm": v + rng.normal(0, SIG_V, v.shape),
+        "u": u,
+        "a": a,
+        "am": a + rng.normal(0, SIG_A, a.shape),
+        "w": w,
+    }
 
 
 def make_set(nt, n, seed, wind_std, gusts=False):
@@ -380,7 +391,10 @@ def _run_real_data_experiment(iters=800, seeds=(0, 1, 2)):
     t0 = time.time()
     real_path = pathlib.Path(__file__).parent / "data" / "real" / "combined.npz"
     if not real_path.exists():
-        print(f"ERROR: {real_path} not found. Run ulg_to_dataset.py first.")
+        print(
+            f"ERROR: {real_path} not found. Extract PX4 logs with "
+            "`python scripts/ulg_to_dataset.py --log-dir <log-directory>` first."
+        )
         return
 
     print(f"\n{'='*60}")
@@ -404,8 +418,6 @@ def _run_real_data_experiment(iters=800, seeds=(0, 1, 2)):
         'am': to_torch(raw['am']),
         'w':  to_torch(raw['w']),
     }
-    D_full = build(D_full_raw)
-
     # Fit kd and kq from the real data calm-ish segments
     # Use a subset that looks calm (low velocity variance)
     calm_real = {k: v[:2] for k, v in D_full_raw.items()}
@@ -442,7 +454,7 @@ def _run_real_data_experiment(iters=800, seeds=(0, 1, 2)):
 
     # Save and report
     real_summary = {}
-    print(f"\n=== REAL DATA RESULTS (LOO cross-validation) ===")
+    print("\n=== REAL DATA RESULTS (LOO cross-validation) ===")
     for m in kinds:
         vals = loo_results[m]
         mean, std = np.mean(vals), np.std(vals)
@@ -464,7 +476,7 @@ def _run_real_data_experiment(iters=800, seeds=(0, 1, 2)):
             v = real_summary[m]
             f.write(f"| {lab[m]} | {v['mean']:.3f} +/- {v['std']:.3f} |\n")
 
-    print(f"\nResults saved to results/real_data_results.json")
+    print("\nResults saved to results/real_data_results.json")
     print(f"Done in {time.time()-t0:.0f}s")
 
 
@@ -620,19 +632,21 @@ def main():
                 "std":  float(np.std(vals)),
             }
 
-    json.dump({
-        "kd_sysid": kd, "kq_sysid": kq,
-        "sizes_min": [s*0.5 for s in sizes],
-        "R":       {str(k): v for k, v in R.items()},
-        "summary": summary,
-        "ablation": abl,
-        "wind":    wind_cmp,
-    }, open("results/results.json", "w"), indent=2)
+    with open("results/results.json", "w", encoding="utf-8") as results_file:
+        json.dump({
+            "kd_sysid": kd, "kq_sysid": kq,
+            "sizes_min": [s*0.5 for s in sizes],
+            "R": {str(k): v for k, v in R.items()},
+            "summary": summary,
+            "ablation": abl,
+            "wind": wind_cmp,
+        }, results_file, indent=2)
 
-    json.dump(all_loss_histories,
-              open("results/loss_curves.json", "w"), indent=2)
+    with open("results/loss_curves.json", "w", encoding="utf-8") as loss_file:
+        json.dump(all_loss_histories, loss_file, indent=2)
 
-    json.dump(abl, open("results/ablation_extended.json", "w"), indent=2)
+    with open("results/ablation_extended.json", "w", encoding="utf-8") as ablation_file:
+        json.dump(abl, ablation_file, indent=2)
 
     # ---- figures
     mins = [s*0.5 for s in sizes]
@@ -642,7 +656,7 @@ def main():
             "pinn": "PINN (direct)", "pinn_res": "PINN (residual)"}
 
     # 1. Data-efficiency curves (mild + strong)
-    fig, ax = plt.subplots(1, 2, figsize=(12, 4))
+    _, ax = plt.subplots(1, 2, figsize=(12, 4))
     for a_, key, ttl in zip(ax, ["mild_avg", "strong_avg"],
                              ["Mild wind (seen range)",
                               "Strong wind + gusts (unseen)"]):
@@ -674,7 +688,7 @@ def main():
 
     # 3. Wind estimation comparison
     t_ax = np.arange(K-1, n)*DT
-    fig, ax = plt.subplots(3, 1, figsize=(8, 6), sharex=True)
+    _, ax = plt.subplots(3, 1, figsize=(8, 6), sharex=True)
     for k, nm in enumerate("xyz"):
         ax[k].plot(t_ax, test_strong["W"][0, :, k],  "k",        label="True wind",   lw=1.5)
         ax[k].plot(t_ax, w_pinnr[0, :, k],           "navy",     label="PINN res",    lw=1.5)
@@ -693,8 +707,8 @@ def main():
                  "tab:blue" if "direct" in k.lower() and "proposed" not in k else
                  "navy" if "proposed" in k else
                  "gray" for k in abl_names]
-    fig, ax = plt.subplots(figsize=(9, 4))
-    bars = ax.bar(range(len(abl_names)), abl_rmse, color=colors_ab, alpha=0.85)
+    _, ax = plt.subplots(figsize=(9, 4))
+    ax.bar(range(len(abl_names)), abl_rmse, color=colors_ab, alpha=0.85)
     ax.errorbar(range(len(abl_names)), abl_rmse, yerr=abl_std,
                 fmt="none", color="black", capsize=4, linewidth=1.5)
     ax.set_xticks(range(len(abl_names)))
@@ -708,7 +722,7 @@ def main():
     if all_loss_histories:
         loss_kinds_to_plot = [m for m in ["mlp", "pinn", "pinn_res"]
                               if m in all_loss_histories]
-        fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+        _, axes = plt.subplots(2, 2, figsize=(10, 7))
         panels = [("total", "Total loss"),
                   ("data",  "Data loss  MSE(a_pred, a_meas)"),
                   ("physics","Physics residual  |Î”a| or |res|Â²"),
@@ -727,7 +741,7 @@ def main():
     # ---- rewrite table.md with all models + Â± std
     s_big = max(sizes)
     with open("results/table.md", "w", encoding="utf-8") as f:
-        f.write(f"# Experiment Results\n\n")
+        f.write("# Experiment Results\n\n")
         f.write(f"Rollout velocity RMSE (m/s)  â€”  strong wind + gusts, "
                 f"{s_big*0.5:.0f} min training data\n\n")
         f.write("| Model | Strong RMSE (mean Â± std) | Mild RMSE (mean Â± std) |\n")

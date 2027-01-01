@@ -3,14 +3,20 @@ Quick Phase 2 test - 1 trajectory only with 2 seeds
 """
 import sys
 from pathlib import Path
+
 sys.path.append(str(Path(__file__).parent.parent))
 
-import torch
-import numpy as np
 import json
 
-from experiments.data_generation import make_dataset_split, create_data_loaders
-from experiments.improved_pinn import StrongResidualPINN, train_strong_residual_pinn, evaluate_model_rmse
+import numpy as np
+import torch
+
+from experiments.data_generation import create_data_loaders, make_dataset_split
+from experiments.improved_pinn import (
+    StrongResidualPINN,
+    evaluate_model_rmse,
+    train_strong_residual_pinn,
+)
 
 DEVICE = 'cpu'
 
@@ -55,7 +61,7 @@ rmses = [r['rmse'] for r in results]
 ratios = [r['ratio'] for r in results]
 
 print(f"\n{'='*70}")
-print(f"PHASE 2 RESULTS (1 trajectory, 2 seeds):")
+print("PHASE 2 RESULTS (1 trajectory, 2 seeds):")
 print(f"RMSE: {np.mean(rmses):.4f} ± {np.std(rmses):.4f}")
 print(f"Physics Ratio: {np.mean(ratios):.4f}")
 print(f"{'='*70}")
@@ -72,6 +78,6 @@ output = {
 with open("results_new/quick_phase2_test.json", 'w') as f:
     json.dump(output, f, indent=2)
 
-print(f"\nSaved to: results_new/quick_phase2_test.json")
+print("\nSaved to: results_new/quick_phase2_test.json")
 print("\nIf this works without errors, run full Phase 2:")
 print("python experiments/improved_pinn.py")

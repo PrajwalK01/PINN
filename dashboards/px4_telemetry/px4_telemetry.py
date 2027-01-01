@@ -92,16 +92,18 @@ class LiveMavlinkTelemetry:
         }
 
     def start(self, port, host="127.0.0.1"):
-        if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
+        if isinstance(port, bool) or not isinstance(port, int):
+            raise TypeError("UDP port must be an integer")
+        if not 1024 <= port <= 65535:
             raise ValueError("UDP port must be an integer from 1024 to 65535")
         if not isinstance(host, str):
-            raise ValueError("Listen address must be an IP address")
+            raise TypeError("Listen address must be an IP address")
         try:
             address = ipaddress.ip_address(host.strip())
         except ValueError as exc:
             raise ValueError("Listen address must be a valid local IPv4 address") from exc
         if not isinstance(address, ipaddress.IPv4Address):
-            raise ValueError("Listen address must be IPv4")
+            raise TypeError("Listen address must be IPv4")
         if address.is_unspecified or address.is_multicast or address.is_reserved:
             raise ValueError("Listen address must be a specific loopback or private IP address")
         if not address.is_loopback and not address.is_private:

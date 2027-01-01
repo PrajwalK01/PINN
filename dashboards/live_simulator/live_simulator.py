@@ -1,17 +1,18 @@
 """live_simulator.py â€” FlightDemo simulator + /api/state and /api/control routes."""
 import math
-import threading
 import os
+import pickle
+import threading
 from collections import deque
 
 import numpy as np
 import torch
-import torch.nn as nn
 from flask import Blueprint, jsonify, request
+from torch import nn
 
 # Import turbulence model
 try:
-    from turbulence_model import TurbulenceSimulator, TurbulenceParams
+    from turbulence_model import TurbulenceParams, TurbulenceSimulator
     TURBULENCE_AVAILABLE = True
 except ImportError:
     TURBULENCE_AVAILABLE = False
@@ -73,7 +74,7 @@ def load_pinn_model():
         print(f"  Trained on {checkpoint['training_config']['n_trajectories']} trajectories")
         print(f"  Window size: {checkpoint['model_config']['window_size']}")
         return model, scales
-    except Exception as e:
+    except (OSError, EOFError, KeyError, RuntimeError, TypeError, ValueError, pickle.UnpicklingError) as e:
         print(f"âœ— Failed to load PINN model: {e}")
         return None, None
 
@@ -104,7 +105,7 @@ class FlightDemo:
                     wingspan_m=0.65
                 )
                 self.turbulence_sim = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
-            except Exception as e:
+            except (TypeError, ValueError, RuntimeError) as e:
                 print(f"Warning: Failed to initialize turbulence: {e}")
                 self.turbulence_sim = None
         else:
@@ -166,7 +167,7 @@ class FlightDemo:
                 try:
                     self.turbulence_sim.reset()
                     self.turbulence_sim.set_mean_wind(self.wind)
-                except Exception as e:
+                except (TypeError, ValueError, RuntimeError) as e:
                     print(f"Warning: Failed to reset turbulence: {e}")
     
     def compute_features(self, velocity, thrust_control):
@@ -218,9 +219,9 @@ class FlightDemo:
             self.pinn_inference_times.append(inference_time_ms)
             
             return wind_est
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, IndexError, KeyError, AttributeError) as e:
             print(f"PINN inference error: {e}")
-            return self.wind.copy()
+            raise RuntimeError("PINN wind inference failed") from e
     
     def estimate_wind_classical(self, measured_accel, drag_coefficient):
         """Classical algebraic observer."""
@@ -229,12 +230,12 @@ class FlightDemo:
 
     def set_controls(self, controls):
         if not isinstance(controls, dict):
-            raise ValueError("Request body must be a JSON object")
+            raise TypeError("Request body must be a JSON object")
         unknown = set(controls) - {"reset", "wind_speed", "mass_kg", "comp", "gust", "use_pinn", "use_turbulence", "turbulence_type"}
         if unknown:
             raise ValueError(f"Unknown control field(s): {', '.join(sorted(unknown))}")
         if "reset" in controls and not isinstance(controls["reset"], bool):
-            raise ValueError("reset must be a boolean")
+            raise TypeError("reset must be a boolean")
         with self.lock:
             if controls.get("reset"):
                 self.reset()
@@ -275,13 +276,7 @@ class FlightDemo:
             if controls.get("gust"):
                 if self.use_turbulence and hasattr(self, 'turbulence_sim') and self.turbulence_sim is not None:
                     # Inject gust through turbulence model
-                    try:
-                        self.turbulence_sim.inject_gust(amplitude=3.0, duration=2.0)
-                    except Exception as e:
-                        print(f"Warning: Failed to inject gust via turbulence: {e}")
-                        # Fallback to traditional gust
-                        self.gust_vector  = np.array([1.5 * max(self.wind_speed, 0.5), 0.0, 0.0])
-                        self.gust_elapsed = 0.0
+                    self.turbulence_sim.inject_gust(amplitude=3.0, duration=2.0)
                 else:
                     # Traditional gust
                     self.gust_vector  = np.array([1.5 * max(self.wind_speed, 0.5), 0.0, 0.0])
@@ -299,16 +294,14 @@ class FlightDemo:
                 self.turbulence_type = controls["turbulence_type"]
                 # Reinitialize turbulence model with new type
                 if TURBULENCE_AVAILABLE:
-                    try:
-                        turb_params = TurbulenceParams(
-                            wind_speed_20ft=15.0,
-                            altitude_ft=50.0,
-                            wingspan_m=0.65
-                        )
-                        self.turbulence_sim = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
-                        self.turbulence_sim.set_mean_wind(self.wind)
-                    except Exception as e:
-                        print(f"Warning: Failed to switch turbulence model: {e}")
+                    turb_params = TurbulenceParams(
+                        wind_speed_20ft=15.0,
+                        altitude_ft=50.0,
+                        wingspan_m=0.65
+                    )
+                    candidate = TurbulenceSimulator(self.turbulence_type, turb_params, dt=DT)
+                    candidate.set_mean_wind(self.wind)
+                    self.turbulence_sim = candidate
 
 
     def advance(self):
@@ -317,17 +310,7 @@ class FlightDemo:
         # Wind model - traditional or turbulence
         if self.use_turbulence and hasattr(self, 'turbulence_sim') and self.turbulence_sim is not None:
             # Use advanced turbulence model
-            try:
-                true_wind = self.turbulence_sim.step()
-            except Exception as e:
-                print(f"Warning: Turbulence step failed: {e}")
-                # Fallback to traditional gust model
-                gust = np.zeros(3)
-                if self.gust_elapsed < 1.5:
-                    phase = self.gust_elapsed / 1.5
-                    gust  = self.gust_vector * math.sin(math.pi * phase)
-                    self.gust_elapsed += DT
-                true_wind = self.wind + gust
+            true_wind = self.turbulence_sim.step()
         else:
             # Traditional gust model
             gust = np.zeros(3)
@@ -462,9 +445,9 @@ class FlightDemo:
                 "turbulence_intensity": float(np.linalg.norm(true[-1] - self.wind)) if len(true) > 0 else 0.0,
                 "metrics": {
                     "wind_mag":        float(np.linalg.norm(true[-1])),
-                    "filtered_rmse":   float(np.linalg.norm((filtered[-window:] - true[-window:])) / np.sqrt(window)) if window > 0 else 0.0,
-                    "obs_rmse":        float(np.linalg.norm((observer[-window:] - true[-window:])) / np.sqrt(window)) if window > 0 else 0.0,
-                    "pinn_rmse":       float(np.linalg.norm((pinn_arr[-window:] - true[-window:])) / np.sqrt(window)) if window > 0 else 0.0,
+                    "filtered_rmse":   float(np.linalg.norm(filtered[-window:] - true[-window:]) / np.sqrt(window)) if window > 0 else 0.0,
+                    "obs_rmse":        float(np.linalg.norm(observer[-window:] - true[-window:]) / np.sqrt(window)) if window > 0 else 0.0,
+                    "pinn_rmse":       float(np.linalg.norm(pinn_arr[-window:] - true[-window:]) / np.sqrt(window)) if window > 0 else 0.0,
                     "speed":           float(np.linalg.norm(self.velocity)),
                     "relative_air_speed": float(np.linalg.norm(self.relative_air_velocity)),
                     "drag_acceleration":  float(np.linalg.norm(self.drag_acceleration)),
@@ -513,7 +496,7 @@ def control():
     controls = request.get_json(silent=True)
     try:
         _demo.set_controls(controls)
-    except ValueError as exc:
+    except (TypeError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
     # Return current turbulence state in response
     with _demo.lock:
@@ -529,8 +512,9 @@ def export_errors():
     """Export error log as CSV."""
     import csv
     import io
-    from flask import make_response
     from datetime import datetime
+
+    from flask import make_response
     
     with _demo.lock:
         if not _demo.error_log:

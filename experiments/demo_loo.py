@@ -1,17 +1,22 @@
 """
 Demo LOO - Just 3 folds for quick presentation results
 """
+import json
+import os
+import sys
+from pathlib import Path
+
 import numpy as np
 import torch
-import torch.nn as nn
-from pathlib import Path
-import json
-import sys
-import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from experiments.models import ImprovedResidualPINN, MLPBaseline, LSTMBaseline, TCNBaseline
+from experiments.models import (
+    ImprovedResidualPINN,
+    LSTMBaseline,
+    MLPBaseline,
+    TCNBaseline,
+)
 
 # Ultra-fast settings
 WINDOW_SIZE = 10

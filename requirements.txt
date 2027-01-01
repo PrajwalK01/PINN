@@ -32,6 +32,6 @@ flask-cors==4.0.0
 # flake8==6.1.0
 
 # System Info
-# Python: 3.8+
+# Supported Python: 3.9-3.11 for the pinned dependency versions
 # OS: Windows 10/11, Linux (Ubuntu 20.04+), macOS 10.15+
 # GPU: Optional (CUDA 11.8+ for torch 2.1.0)
