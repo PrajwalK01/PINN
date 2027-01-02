@@ -1,6 +1,6 @@
 # ARCHIVED: Historical Experiment Results
 
-These tables are retained for audit history only; their run configurations and metric reductions are not fully reproducible from the archived sources. Do not cite as current results. The authoritative draft and readiness status are [the manuscript](../paper/Prajwal_PINN_IEEE_ICRA.tex) and [the submission checklist](../paper/SUBMISSION_CHECKLIST.md).
+These tables are retained for audit history only; their run configurations and metric reductions are not fully reproducible from the archived sources. Do not cite as current results. The authoritative draft and readiness status are [the manuscript](../paper/Anonymous_IEEE_Draft.tex) and [the submission checklist](../paper/SUBMISSION_CHECKLIST.md).
 
 Rollout velocity RMSE (m/s) — strong wind + gusts, 10 min training data
 

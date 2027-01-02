@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import random
 from pathlib import Path
 from typing import Any
@@ -263,6 +264,49 @@ def _summary(values: list[float]) -> dict[str, float]:
     }
 
 
+def _synthetic_split_manifest(n_seeds: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "seed": seed,
+            "trajectory_counts": {
+                "train": 20,
+                "validation": 5,
+                "test": 10,
+            },
+            "generation_seeds": {
+                "train": seed,
+                "validation": seed + 10000,
+                "test": seed + 20000,
+            },
+            "model_seeds": {
+                name: seed * 100 + index
+                for index, name in enumerate(MODEL_NAMES)
+            },
+        }
+        for seed in range(n_seeds)
+    ]
+
+
+def _training_config() -> dict[str, Any]:
+    return {
+        "optimizer": "Adam",
+        "learning_rate": 1e-3,
+        "weight_decay": 1e-5,
+        "gradient_clip_norm": 1.0,
+        "loss": "mean squared error",
+        "pinn_residual_scale": [
+            CFG.RESIDUAL_SCALE_INIT,
+            CFG.RESIDUAL_SCALE_FINAL,
+        ],
+        "model_architectures": {
+            "pinn": "60-128-128-6 tanh; physics acceleration plus residual",
+            "mlp": "60-128-128-3 tanh",
+            "lstm": "input 6, hidden 64, one layer",
+            "tcn": "channels [64, 128, 128], kernel 3, dilations [1, 2, 4]",
+        },
+    }
+
+
 def run_synthetic(
     n_seeds: int = 5,
     epochs: int = 50,
@@ -323,8 +367,16 @@ def run_synthetic(
             "batch_size": 128,
             "nominal_kd": CFG.KD_TRUE,
             "nominal_kq": CFG.KQ_TRUE,
+            **_training_config(),
+            "early_stopping_patience": 12,
             "device": str(DEVICE),
         },
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "torch": str(torch.__version__),
+        },
+        "split_manifest": _synthetic_split_manifest(n_seeds),
     }
     _write_json(output_path, output)
     return output
@@ -375,11 +427,14 @@ def run_real_loo(
         for model_index, model_name in enumerate(MODEL_NAMES):
             seed_values = []
             epoch_values = []
+            model_seeds = []
             for seed in range(n_seeds):
+                model_seed = fold * 1000 + seed * 10 + model_index
+                model_seeds.append(model_seed)
                 model, epochs_run = fit_model(
                     model_name,
                     train_data,
-                    seed=fold * 1000 + seed * 10 + model_index,
+                    seed=model_seed,
                     kd=CFG.KD_TRUE,
                     kq=CFG.KQ_TRUE,
                     epochs=epochs,
@@ -391,6 +446,9 @@ def run_real_loo(
             fold_results[model_name].append(
                 {
                     "fold": fold,
+                    "test_trajectory_index": fold,
+                    "train_trajectory_indices": train_indices,
+                    "training_seeds": model_seeds,
                     "seed_rmse": seed_values,
                     "mean_rmse": float(np.mean(seed_values)),
                     "epochs_run": epoch_values,
@@ -420,8 +478,15 @@ def run_real_loo(
             "batch_size": 128,
             "nominal_kd": CFG.KD_TRUE,
             "nominal_kq": CFG.KQ_TRUE,
+            **_training_config(),
+            "early_stopping": False,
             "note": "The data archive's PX4 wind estimates are not treated as ground truth.",
             "device": str(DEVICE),
+        },
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "torch": str(torch.__version__),
         },
     }
     _write_json(output_path, output)

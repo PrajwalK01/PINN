@@ -1,0 +1,267 @@
+{
+  "experiment": "synthetic_windowed_acceleration",
+  "metric": "global RMSE over all predicted acceleration components",
+  "summary": {
+    "pinn": {
+      "mean": 0.52385660631681,
+      "population_std": 0.3278479392442587,
+      "n": 5
+    },
+    "mlp": {
+      "mean": 0.4319919946457803,
+      "population_std": 0.25919750953828397,
+      "n": 5
+    },
+    "lstm": {
+      "mean": 1.5391162903340707,
+      "population_std": 1.349758010483191,
+      "n": 5
+    },
+    "tcn": {
+      "mean": 1.2061031077352995,
+      "population_std": 0.728811439970305,
+      "n": 5
+    }
+  },
+  "runs": {
+    "pinn": [
+      {
+        "seed": 0,
+        "rmse": 0.11204155841092994,
+        "epochs_run": 37
+      },
+      {
+        "seed": 1,
+        "rmse": 0.16078634573640405,
+        "epochs_run": 50
+      },
+      {
+        "seed": 2,
+        "rmse": 0.7098775114497305,
+        "epochs_run": 50
+      },
+      {
+        "seed": 3,
+        "rmse": 0.9366638235564502,
+        "epochs_run": 50
+      },
+      {
+        "seed": 4,
+        "rmse": 0.6999137924305353,
+        "epochs_run": 50
+      }
+    ],
+    "mlp": [
+      {
+        "seed": 0,
+        "rmse": 0.1054656531894946,
+        "epochs_run": 43
+      },
+      {
+        "seed": 1,
+        "rmse": 0.13911606390978926,
+        "epochs_run": 50
+      },
+      {
+        "seed": 2,
+        "rmse": 0.5515430538821054,
+        "epochs_run": 50
+      },
+      {
+        "seed": 3,
+        "rmse": 0.7283013750843165,
+        "epochs_run": 50
+      },
+      {
+        "seed": 4,
+        "rmse": 0.635533827163196,
+        "epochs_run": 50
+      }
+    ],
+    "lstm": [
+      {
+        "seed": 0,
+        "rmse": 0.11136833493954183,
+        "epochs_run": 50
+      },
+      {
+        "seed": 1,
+        "rmse": 0.27956892484295404,
+        "epochs_run": 18
+      },
+      {
+        "seed": 2,
+        "rmse": 3.4315120552372607,
+        "epochs_run": 28
+      },
+      {
+        "seed": 3,
+        "rmse": 2.8274126491670164,
+        "epochs_run": 24
+      },
+      {
+        "seed": 4,
+        "rmse": 1.045719487483581,
+        "epochs_run": 50
+      }
+    ],
+    "tcn": [
+      {
+        "seed": 0,
+        "rmse": 0.2688092443712285,
+        "epochs_run": 16
+      },
+      {
+        "seed": 1,
+        "rmse": 0.40015602483088036,
+        "epochs_run": 16
+      },
+      {
+        "seed": 2,
+        "rmse": 1.5106960135485006,
+        "epochs_run": 34
+      },
+      {
+        "seed": 3,
+        "rmse": 1.9173910222142685,
+        "epochs_run": 20
+      },
+      {
+        "seed": 4,
+        "rmse": 1.9334632337116193,
+        "epochs_run": 25
+      }
+    ]
+  },
+  "config": {
+    "seeds": 5,
+    "train_trajectories": 20,
+    "validation_trajectories": 5,
+    "test_trajectories": 10,
+    "steps_per_trajectory": 600,
+    "window_size": 10,
+    "epochs_max": 50,
+    "batch_size": 128,
+    "nominal_kd": 0.5,
+    "nominal_kq": 0.02,
+    "device": "cpu",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "gradient_clip_norm": 1.0,
+    "loss": "mean squared error",
+    "pinn_residual_scale": [
+      0.1,
+      0.01
+    ],
+    "model_architectures": {
+      "pinn": "60-128-128-6 tanh; physics acceleration plus residual",
+      "mlp": "60-128-128-3 tanh",
+      "lstm": "input 6, hidden 64, one layer",
+      "tcn": "channels [64, 128, 128], kernel 3, dilations [1, 2, 4]"
+    },
+    "early_stopping_patience": 12
+  },
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "torch": "2.15.0+cpu"
+  },
+  "split_manifest": [
+    {
+      "seed": 0,
+      "trajectory_counts": {
+        "train": 20,
+        "validation": 5,
+        "test": 10
+      },
+      "generation_seeds": {
+        "train": 0,
+        "validation": 10000,
+        "test": 20000
+      },
+      "model_seeds": {
+        "pinn": 0,
+        "mlp": 1,
+        "lstm": 2,
+        "tcn": 3
+      }
+    },
+    {
+      "seed": 1,
+      "trajectory_counts": {
+        "train": 20,
+        "validation": 5,
+        "test": 10
+      },
+      "generation_seeds": {
+        "train": 1,
+        "validation": 10001,
+        "test": 20001
+      },
+      "model_seeds": {
+        "pinn": 100,
+        "mlp": 101,
+        "lstm": 102,
+        "tcn": 103
+      }
+    },
+    {
+      "seed": 2,
+      "trajectory_counts": {
+        "train": 20,
+        "validation": 5,
+        "test": 10
+      },
+      "generation_seeds": {
+        "train": 2,
+        "validation": 10002,
+        "test": 20002
+      },
+      "model_seeds": {
+        "pinn": 200,
+        "mlp": 201,
+        "lstm": 202,
+        "tcn": 203
+      }
+    },
+    {
+      "seed": 3,
+      "trajectory_counts": {
+        "train": 20,
+        "validation": 5,
+        "test": 10
+      },
+      "generation_seeds": {
+        "train": 3,
+        "validation": 10003,
+        "test": 20003
+      },
+      "model_seeds": {
+        "pinn": 300,
+        "mlp": 301,
+        "lstm": 302,
+        "tcn": 303
+      }
+    },
+    {
+      "seed": 4,
+      "trajectory_counts": {
+        "train": 20,
+        "validation": 5,
+        "test": 10
+      },
+      "generation_seeds": {
+        "train": 4,
+        "validation": 10004,
+        "test": 20004
+      },
+      "model_seeds": {
+        "pinn": 400,
+        "mlp": 401,
+        "lstm": 402,
+        "tcn": 403
+      }
+    }
+  ]
+}

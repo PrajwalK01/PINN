@@ -1,4 +1,4 @@
-"""Generate manuscript figures from archived project result files."""
+"""Generate manuscript figures from system architecture and saved results."""
 
 import json
 from pathlib import Path
@@ -99,7 +99,7 @@ def architecture_figure():
         color="#475569",
     )
     fig.tight_layout()
-    fig.savefig(OUT / "flightlab_system.png", dpi=300, bbox_inches="tight")
+    fig.savefig(OUT / "system_architecture.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 

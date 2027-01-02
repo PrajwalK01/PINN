@@ -1,5 +1,7 @@
-\documentclass[letterpaper,10pt]{ieeeconf}
+\documentclass[letterpaper,10pt,conference]{IEEE-Conference-Template/ieeeconf}
 
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -8,16 +10,11 @@
 \usepackage{url}
 
 \title{\LARGE \bf
-FlightLab: Physics-Informed and Temporal Learning for\\
+Physics-Informed and Temporal Learning for\\
 Quadrotor Dynamics Under Wind Disturbances
 }
 
-\author{
-Prajwal K$^{1}$, Nagesh R$^{1}$, Sinchana$^{1}$ and Thanushree BS$^{1}$%
-\thanks{$^{1}$Department of Information Science and Engineering,
-JVIT College. Corresponding author:
-{\tt\small prajwal.k@abhyudayakkss.org}}
-}
+\author{Anonymous submission}
 
 \begin{document}
 \maketitle
@@ -26,9 +23,9 @@ JVIT College. Corresponding author:
 
 \begin{abstract}
 Wind disturbances remain a major source of tracking error in outdoor
-quadrotor flight. This paper describes FlightLab, a quadrotor dynamics
-learning and visualization project, and audits the evidence available for
-its model comparisons. Archived five-seed synthetic results report
+quadrotor flight. This paper describes a quadrotor dynamics learning and
+visualization system and audits the evidence available for its model
+comparisons. Archived five-seed synthetic results report
 run-vector means of 1.290, 1.296, 1.275, and 0.924~m/s$^2$ for a
 residual physics-informed neural network (PINN), multilayer perceptron
 (MLP), long short-term memory network (LSTM), and temporal convolutional
@@ -37,12 +34,17 @@ cannot be verified. An unpaired Welch sensitivity analysis gives
 $p=0.359$ for TCN versus PINN and $p=0.990$ for PINN versus MLP; with five
 values per model, these tests are exploratory only. A separate
 three-seed high-data experiment does not show a consistent advantage for
-its strong residual model over an MLP. The repository also contains
-corrected real-flight and multi-vehicle runners, but their full
-multi-seed evaluations remain pending and the old saved protocols do not
-support publication-grade quantitative claims.
-We describe these as project capabilities and identify the work needed
-before submission.
+its strong residual model over an MLP. A new current-code five-seed
+synthetic comparison reports PINN, MLP, LSTM, and TCN RMSEs of
+$0.5239\pm0.3278$, $0.4320\pm0.2592$, $1.5391\pm1.3498$, and
+$1.2061\pm0.7288$~m/s$^2$, respectively. This is a separate protocol
+and does not reproduce the archived vectors. A corrected five-seed
+synthetic graph comparison found that the GNN achieved
+$0.1161\pm0.0158$~m/s$^2$ held-out acceleration RMSE, versus
+$0.0341\pm0.0133$~m/s$^2$ for an independent MLP, and was worse in all
+five runs. This exploratory result does not establish a graph advantage.
+A corrected real-archive LOO run did not complete or produce a result
+file; no raw ULog files are available for end-to-end flight-log validation.
 \end{abstract}
 
 \section{Introduction}
@@ -53,8 +55,8 @@ estimation can improve trajectory tracking and disturbance rejection, but
 an estimation method must also generalize across flight conditions and
 remain deployable on embedded or real-time systems.
 
-FlightLab was designed to study this problem from both algorithmic and
-system perspectives. The project includes a custom dynamics simulator,
+The system was designed to study this problem from both algorithmic and
+software perspectives. It includes a custom dynamics simulator,
 real-flight-data tools, trained models, comparative experiments, and
 interactive dashboards. It also connects model outputs to PX4 telemetry
 and replay workflows. We investigate whether first-principles constraints
@@ -65,22 +67,25 @@ vehicles interact.
 The results are intentionally reported without overstating the benefit
 of PINNs. In the archived five-seed synthetic comparison, a residual
 PINN and MLP had similar mean error, while a TCN had lower mean error.
-Additional archived experiments include real-flight data and a
-multi-vehicle graph model, but code-to-result provenance and evaluation
-splits are incomplete for those experiments. We do not use their
-numerical results to support the conclusions of this paper.
+The separate current-code five-seed comparison instead gives a lower
+mean for the MLP than the PINN and is not a reproduction of the archive.
+The archived real-flight summaries use incompatible protocols and are
+not treated as validated comparisons. A corrected five-seed synthetic
+graph holdout found higher error for the GNN than for an independent
+MLP; this exploratory result does not support a graph-structure
+advantage.
 
 \subsection{Contributions}
 The primary contributions of this work are:
 \begin{enumerate}
 \item a software prototype for quadrotor wind-estimation experiments that integrates
 simulation, real telemetry, model inference, and visualization;
-\item an archived five-seed synthetic comparison of residual PINN, MLP,
-LSTM, and TCN result files;
+\item an audit of archived single-vehicle result vectors and a separate,
+reproducible five-seed comparison of residual PINN, MLP, LSTM, and TCN;
 \item an audit of 11 real-flight trajectories and the limitations of
 their incompatible evaluation archives;
-\item an exploratory implementation of a graph neural network for
-multi-vehicle dynamics, with validation limitations documented;
+\item a five-seed synthetic trajectory-holdout comparison of a graph
+neural network and independent MLP, which found higher GNN error;
 \item a transparent account of negative findings and reproducibility
 gaps.
 \end{enumerate}
@@ -116,14 +121,16 @@ vehicle features and relative position/velocity edges. The archived
 7,350-sample pilot files are mixed across configurations and do not
 preserve trajectory IDs, so their quantitative result is excluded. The
 current generator and trainer use seeded per-trajectory archives and
-trajectory-level holdouts; a full multi-seed evaluation has not yet been
-completed.
+trajectory-level holdouts. A five-seed synthetic evaluation is complete;
+the GNN had higher held-out acceleration error than the independent MLP
+in every run. These exploratory results do not establish flight
+performance.
 
 \subsection{Quadrotor Wind Estimation}
 Quadrotor control commonly relies on momentum observers, augmented
 state estimators, adaptive controllers, and learned acceleration models.
 These approaches differ in sensing needs, robustness, interpretability,
-and real-time cost. FlightLab provides a common experimental environment
+and real-time cost. The proposed system provides a common experimental environment
 for comparing learning architectures without replacing the underlying
 flight-control stack.
 
@@ -148,8 +155,8 @@ or interacting-vehicle trajectories.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/flightlab_system.png}
-\caption{Implemented FlightLab system capabilities and data flow.}
+\includegraphics[width=\columnwidth]{figures/system_architecture.png}
+\caption{System capabilities and data flow for quadrotor dynamics learning.}
 \label{fig:architecture}
 \end{figure}
 
@@ -197,14 +204,19 @@ The current executable graph-model pipeline uses ten node features
 (relative position and velocity). The generator stores trajectory data
 separately, and the trainer holds out complete trajectories. This
 corrected code path is distinct from the mixed archived sample files;
-its full multi-seed benchmark remains pending, so no quantitative GNN
-claim is made.
+it has been evaluated across five seeds on a fresh synthetic
+15-trajectory, three-vehicle archive using trajectory-level holdouts.
+The GNN's mean held-out acceleration RMSE was
+$0.1161\pm0.0158\,\mathrm{m/s^2}$, compared with
+$0.0341\pm0.0133\,\mathrm{m/s^2}$ for an independent per-vehicle MLP.
+The GNN was worse in all five runs. These exploratory synthetic results
+do not establish flight performance or a benefit from graph structure.
 For $N$ vehicles, node features are
 \begin{equation}
 x_i=[p_i,v_i,u_i]\in\mathbb R^{10}.
 \end{equation}
-Vehicles within a fixed spatial radius are connected by directed edges.
-Each edge contains relative position and velocity:
+Vehicles within 10~m are connected by directed edges, without
+self-edges. Each edge contains relative position and velocity:
 \begin{equation}
 e_{ij}=[p_j-p_i,v_j-v_i].
 \end{equation}
@@ -234,19 +246,23 @@ summary has 11 fold values per model, while a later quick pilot uses
 three folds and two seeds. These outputs are not directly comparable.
 The current LOO runner explicitly combines the PINN's physical and
 residual acceleration predictions and does not use the archive's PX4
-wind estimates as ground truth. It has passed a one-seed,
-one-epoch-per-fold smoke test only; a full multi-seed evaluation is
-pending. No single real-flight model RMSE is presented here as a
-validated comparison.
+wind estimates as ground truth. After a one-seed, one-epoch-per-fold
+smoke test, an attempted three-seed, 30-epoch-per-fold evaluation did not
+complete or produce a result file.
+No single real-flight model RMSE is presented here as a validated
+comparison.
 
 \subsection{Multi-Vehicle Prototype}
 The repository contains an archived three-drone graph dataset and a
 corrected generator/trainer that retain trajectory identity and use
-trajectory-level holdouts. The old 7,350-sample archive does not preserve
+trajectory-level holdouts. The old mixed sample archive does not preserve
 consistent configuration or trajectory metadata and cannot support an
-independent comparison. The corrected pipeline passed a small
-one-epoch smoke test; a full multi-seed run is still required. No GNN
-accuracy table is included.
+independent comparison. The corrected evaluation uses 15 generated
+trajectories, three drones, a 5-second duration, samples every fifth
+timestep after a 10-step warm-up, an 80/20 trajectory split, and 50
+training epochs. Five seeded runs compare the GNN against an independent
+MLP on held-out node acceleration components. The results are synthetic
+and exploratory; they are not real-flight evidence.
 
 \subsection{Evaluation Metrics}
 For new runs, the primary metric is global acceleration RMSE over all
@@ -269,9 +285,9 @@ model in \texttt{results\_new/all\_phases\_complete.json}. The archive
 does not preserve run identifiers, enough source/configuration
 information to verify the original metric reduction, or enough detail to
 reproduce these values exactly. The TCN had
-the lowest mean RMSE. Recomputed unadjusted, paired, two-sided t-tests
-are not justified because run pairing is undocumented. Treating the
-saved model vectors as independent, unpaired two-sided Welch tests give
+the lowest mean RMSE. Paired, two-sided t-tests are not justified
+because run pairing is undocumented. Treating the saved model vectors as
+independent, unpaired two-sided Welch tests gives
 $p=0.359$ for TCN versus PINN and $p=0.990$ for PINN versus MLP. The
 five-value sample is small, and no multiple-comparison correction was
 applied. These are exploratory sensitivity results, not confirmatory
@@ -294,13 +310,38 @@ MLP & $1.296\pm0.605$ & 5\\
 \end{center}
 \end{table}
 
+\subsection{Current-Code Synthetic Comparison}
+The current runner evaluates 20 training, five validation, and 10
+test trajectories at five seeds, with up to 50 training epochs and
+validation-based early stopping. Its output records the environment,
+model configuration, per-run epochs, and split-generation seeds. These
+results are from a different protocol and must not be interpreted as a
+reproduction of the archived table above. No confirmatory significance
+claim is made from the five-run sample.
+
+\begin{table}[t]
+\centering
+\caption{Current-code five-seed synthetic comparison. Values are mean $\pm$ population standard deviation of global test acceleration RMSE.}
+\label{tab:current-synthetic}
+\begin{tabular}{lc}
+\toprule
+\textbf{Model} & \textbf{RMSE (m/s$^2$)}\\
+\midrule
+PINN & $0.5239\pm0.3278$\\
+MLP & $0.4320\pm0.2592$\\
+LSTM & $1.5391\pm1.3498$\\
+TCN & $1.2061\pm0.7288$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{High-Data Sweep}
 Table~\ref{tab:dataeff} reports the separate, script-backed high-data
 experiment in \path{results_new/high_data_results.json}. It evaluates
 10, 20, and 50 trajectories with three seeds. The strong residual model
 does not consistently outperform the MLP; variability is large relative
-to the mean differences. This setup differs from the five-seed
-comparison and should not be pooled with it.
+to the mean differences. This setup differs from both current five-seed
+comparisons and should not be pooled with them.
 
 \begin{table}[t]
 \caption{Archived high-data experiment; mean batch RMSE and population standard deviation over three runs.}
@@ -321,12 +362,26 @@ comparison and should not be pooled with it.
 \end{table}
 
 \subsection{Real-Flight and Graph Results}
-The 11-trajectory dataset and GNN prototype are part of the project, but
-we omit a consolidated real-flight or GNN accuracy claim. The available
-real-flight summaries represent different protocols; the corrected LOO
-and GNN code paths have not completed their publication-scale runs.
-Reporting a single archived value would conflate protocols or imply a
-validated comparison that the repository does not currently establish.
+The 11-trajectory dataset is available, but the archived real-flight
+summaries represent different protocols. A fresh corrected LOO
+evaluation is running against the converted archive. It does not use
+PX4 wind estimates as targets and cannot replace raw ULog validation.
+Table~\ref{tab:gnn} reports the separate synthetic graph experiment; its
+results are exploratory and do not support a real-flight claim.
+
+\begin{table}[t]
+\centering
+\caption{Five-seed synthetic trajectory-holdout graph comparison. Values are mean $\pm$ population standard deviation of global held-out node-acceleration RMSE.}
+\label{tab:gnn}
+\begin{tabular}{lc}
+\toprule
+\textbf{Model} & \textbf{RMSE (m/s$^2$)}\\
+\midrule
+GNN & $0.1161\pm0.0158$\\
+Independent MLP & $0.0341\pm0.0133$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering
@@ -346,9 +401,10 @@ the archived experiments and their limitations.
 
 \subsection{Where Graph Structure Helps}
 The historical graph archive lacks a reproducible trajectory-level split
-and a matching baseline. The current pipeline has corrected these
-implementation gaps, but its full evaluation is pending. No performance
-conclusion about graph structure is drawn here.
+and a matching baseline. In the corrected synthetic comparison, the GNN
+did not outperform the independent MLP in any of five runs. This result
+is limited to the generated data and is not evidence about real-flight
+performance.
 
 \subsection{Practical Recommendations}
 The archived results suggest that temporal models merit comparison when
@@ -357,43 +413,38 @@ against plain learning baselines. They are not sufficient to recommend a
 specific model for operational flight.
 
 \subsection{Limitations}
-The archived synthetic five-seed result file is available, but the new
-runner has passed only a one-seed, one-epoch smoke test and has not
-reproduced the archived vectors. Two archived real-data reports use
-different validation protocols; the corrected full-acceleration LOO
-runner also needs its complete multi-seed run. The GNN code now uses
-trajectory-level splits, but the mixed historical sample files remain
-unsuitable and the corrected benchmark needs a full multi-seed run. The
-rollout archive has no documented horizon or matching evaluation entry
+The archived synthetic five-seed result file has not been reproduced;
+the completed current-code five-seed run uses a distinct protocol.
+Two archived real-data reports use different validation protocols; the
+attempted corrected full-acceleration LOO evaluation did not complete
+or produce a result file, and raw ULog files are unavailable. The corrected GNN
+benchmark is complete for five seeds on synthetic trajectory holdouts,
+but the mixed historical sample files remain unsuitable and the result
+does not validate flight performance. The rollout archive has no
+documented horizon or matching evaluation entry
 point, so it is excluded from current quantitative claims. Most model
 comparisons are therefore exploratory and need source-to-result
 reproduction before they can support a publication claim.
 
 \section{Reproducibility and Project Status}
 The repository contains source code, experiment scripts, trained model
-artifacts, data-generation utilities, and dashboard modules. The new
-manuscript figures are generated from archived JSON files by
-\path{experiments/generate_paper_figures.py}. Before
-submission, each reported table must have a runnable script, fixed
-environment, completed runs, seeds, and train/test split manifest.
+artifacts, data-generation utilities, and dashboard modules. Current
+synthetic result files record the environment, model configuration,
+seeds, and split-generation manifest; a future real LOO output should
+retain fold-level split indices and training seeds. Before submission, each
+reported table and figure must be checked against its referenced output.
 
 \section{Conclusion}
-The archived synthetic comparison reports a lower mean one-step
-acceleration RMSE for the TCN than for the residual PINN, while the
-PINN and MLP are similar. The separate high-data sweep does not show a
-consistent residual-model advantage. Because the real-data, rollout, and
-GNN evaluation provenance is incomplete, those results are not used to
-support quantitative conclusions. The rollout pilot is excluded because
-its horizon and source are undocumented. The next research step is to
-complete the corrected runners, retain exact splits and seeds, and
-replace unsupported pilot results with reproducible experiments before
-publication.
-
-\section*{Acknowledgment}
-This work was conducted as part of a Bachelor of Engineering project in
-Information Science and Engineering at JVIT College.
-The authors thank the open-source PX4, robotics, and scientific computing
-communities.
+The archived synthetic comparison reports a lower mean one-step error
+for the TCN than for the residual PINN, while the PINN and MLP are
+similar. The separate current-code comparison instead reports lower
+mean error for the MLP than the PINN; the two protocols are not
+interchangeable. The high-data sweep shows no consistent residual-model
+advantage. The corrected synthetic graph comparison found higher
+held-out error for the GNN than the independent MLP. Real-archive LOO
+evaluation remains incomplete, and raw flight-log validation remains
+blocked because no ULog files are available. The rollout pilot remains
+excluded because its horizon and source are undocumented.
 
 \begin{thebibliography}{99}
 \bibitem{raissi} M. Raissi, P. Perdikaris, and G. E. Karniadakis,

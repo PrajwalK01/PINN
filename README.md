@@ -1,9 +1,11 @@
 # FlightLab: Physics-Informed Neural Networks for Quadrotor Wind Estimation
 
-**Bachelor of Engineering project - Prajwal K**
+**Project team:** Nagesh R, Prajwal K, Sinchana R, Thanushree B S
 **Status: Research prototype; manuscript results under reproducibility review**
 
 FlightLab is a research prototype for quadrotor dynamics and wind estimation. It combines physics-informed and data-driven models, flight-log tools, visualization dashboards, and exploratory multi-vehicle graph-learning code. Some saved experiments are not reproducible from the current source; do not treat every archived metric as a validated result.
+
+**Manuscript status:** The anonymous IEEE-style draft has no selected venue. ICUAS 2027 was considered, but its official rules require an in-person presenter and the user reports that no author can attend. Any future target must be compatible with remote presentation; see the [publication checklist](paper/SUBMISSION_CHECKLIST.md).
 
 ---
 
@@ -12,13 +14,19 @@ FlightLab is a research prototype for quadrotor dynamics and wind estimation. It
 ### 1. Exploratory Multi-Vehicle GNN
 - The repository includes a three-vehicle graph-learning prototype.
 - An archived result reports 0.6234 m/s²; its mixed sample files do not establish trajectory-independent splits, so that result remains invalid for comparison.
-- The current pipeline generates seeded per-trajectory archives and holds out entire trajectories. A smoke test passed, but the full multi-seed comparison has not yet been run and no GNN performance claim is made.
+- The corrected five-seed evaluation holds out entire trajectories on a fresh 15-trajectory synthetic archive (3 drones, 5 s per trajectory, directed proximity edges under 10 m; SHA-256 `49891319732133501c7b984dfbb98828ea0b3a3f857fcd077a61bbe6e107fca5`).
+- Mean GNN RMSE was **0.1161 ± 0.0158 m/s²** (population SD), versus **0.0341 ± 0.0133 m/s²** for the independent MLP; the GNN was worse in all five runs. Per-seed metrics and an exploratory comparison are in [the revalidation summary](results_new/revalidation_gnn_summary.json). This synthetic result does not support a GNN performance advantage or establish flight performance.
 
-Recreate the trajectory archives and run a single-seed comparison:
+Generate archives in a separate output directory (existing archives are never overwritten) and run the same five seeds:
 
 ```powershell
-python -m experiments.generate_multi_vehicle_data
-python -m experiments.train_gnn --seed 0 --epochs 50
+python -m experiments.generate_multi_vehicle_data --output-dir results_new\multi_vehicle_reproduced
+for ($seed = 0; $seed -lt 5; $seed++) {
+    $output = "results_new\multi_vehicle_reproduced\gnn_seed_$seed.json"
+    if (Test-Path $output) { throw "Refusing to overwrite $output" }
+    python -m experiments.train_gnn --data results_new\multi_vehicle_reproduced\multi_vehicle_3drones_15traj.npz --seed $seed --epochs 50 --output $output
+    if ($LASTEXITCODE -ne 0) { throw "GNN run failed for seed $seed" }
+}
 ```
 
 ### 2. Research and Visualization Tools
@@ -31,12 +39,30 @@ python -m experiments.train_gnn --seed 0 --epochs 50
 ### 3. Real-Flight Data
 - The repository contains 11 real flight trajectories and multiple evaluation archives.
 - Saved RMSE summaries (0.321/0.373 and 0.5472/0.5538 m/s²) come from different protocols and are not interchangeable.
-- A corrected full-acceleration LOO runner is available; a fresh complete run is still pending, so no consolidated real-flight comparison is claimed.
+- A corrected full-acceleration LOO runner is available; the attempted three-seed, 30-epoch-per-fold run did not finish or write an output file, so no consolidated real-flight comparison is claimed.
 
 ### 4. Archived Synthetic Experiments
 - Multiple architectures tested: MLP, PINN, Residual PINN, GNN
-- Five-seed synthetic comparison and a separate three-seed high-data experiment
-- Results and their limitations are described in [the manuscript draft](paper/Prajwal_PINN_IEEE_ICRA.tex)
+- An archived five-seed comparison and a separate three-seed high-data experiment
+- Results and their limitations are described in [the anonymous IEEE manuscript draft](paper/Anonymous_IEEE_Draft.tex)
+
+### Reproduce the corrected single-vehicle evaluations
+The full synthetic comparison uses five seeds and up to 50 epochs. The real-data
+command uses the converted 11-trajectory archive and does not validate raw ULog
+conversion or wind ground truth. Use fresh output filenames; these runs can take
+substantial time on CPU.
+
+```powershell
+$synthetic = "results_new\synthetic_5seeds_50epochs.json"
+if (Test-Path $synthetic) { throw "Refusing to overwrite $synthetic" }
+python -m experiments.paper_experiments --experiment synthetic --seeds 5 --epochs 50 --output $synthetic
+if ($LASTEXITCODE -ne 0) { throw "Synthetic evaluation failed" }
+
+$real = "results_new\real_loo_3seeds_30epochs.json"
+if (Test-Path $real) { throw "Refusing to overwrite $real" }
+python -m experiments.paper_experiments --experiment real --seeds 3 --epochs 30 --data data\real\combined.npz --output $real
+if ($LASTEXITCODE -ne 0) { throw "Real-archive evaluation failed" }
+```
 
 ---
 
@@ -44,6 +70,7 @@ python -m experiments.train_gnn --seed 0 --epochs 50
 
 **What Is Supported:**
 - ✅ Archived five-seed synthetic comparison: TCN 0.924±0.458, PINN 1.290±0.593, MLP 1.296±0.605 m/s² (not yet reproduced with the current runner)
+- ✅ New five-seed current-code comparison: PINN 0.524±0.328, MLP 0.432±0.259, LSTM 1.539±1.350, and TCN 1.206±0.729 m/s². This is a separate protocol, with environment and split manifest in [the result file](results_new/revalidation_synthetic_5seeds_50epochs.json).
 - ✅ The manuscript figures are generated from saved experiment JSON files
 - ✅ Flight-log parsing, dashboard, and model prototypes are present
 
@@ -51,7 +78,7 @@ python -m experiments.train_gnn --seed 0 --epochs 50
 - ⚖️ PINN achieves **comparable** performance to MLP (not consistently better)
 - ⚖️ These archives do not establish a general advantage from physics priors
 - ⚖️ High variance across random seeds requires careful evaluation
-- ⚠️ The GNN pilot result remains unvalidated until a multi-seed run is completed on the corrected pipeline
+- ⚖️ The corrected GNN comparison does not outperform its independent-MLP baseline on this synthetic holdout.
 
 **Academic Positioning:**
 Publication readiness is not established. The manuscript is a generic IEEE-style draft, not a confirmed venue submission. See [the submission checklist](paper/SUBMISSION_CHECKLIST.md) for unresolved experiment, authorship, similarity-check, and venue requirements.
@@ -60,7 +87,8 @@ Publication readiness is not established. The manuscript is a generic IEEE-style
 ## Recent Updates (Jan 2027)
 
 ### Current Validation Status
-- The current synthetic, real-flight, and graph-learning runners have passed bounded smoke tests, not complete research evaluations.
+- The corrected GNN comparison has completed five seeded trajectory-level holdout runs on a fresh synthetic archive. The GNN had higher held-out acceleration RMSE than the independent MLP in every run; this is exploratory synthetic evidence, not flight validation.
+- The full single-vehicle synthetic comparison is complete; the corrected real-archive run was interrupted before it produced an output file.
 - Earlier archives have unresolved provenance and are not confirmed comparative results.
 - See [the project status](FINAL_STATUS.md) and [the tests](tests/test_experiment_pipelines.py) for current evidence.
 
@@ -185,7 +213,7 @@ Existing output files are preserved unless `--overwrite` is supplied.
 
 **Separate high-data sweep (three seeds):** 10, 20, and 50 trajectories; the archived strong-residual model does not consistently outperform the MLP and has high variance.
 
-The real-flight files report different protocols, and the repaired GNN runner still needs a full multi-seed evaluation. Neither is presented here as a confirmed model comparison. See the [submission checklist](paper/SUBMISSION_CHECKLIST.md) for publication blockers.
+The real-flight files report different protocols, and the corrected real-archive evaluation remains incomplete. The corrected GNN runner has completed five synthetic trajectory-held-out runs; it performed worse than its independent-MLP baseline in each run and does not establish flight performance. See the [submission checklist](paper/SUBMISSION_CHECKLIST.md) for publication blockers.
 
 ## API Endpoints
 

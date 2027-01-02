@@ -1,6 +1,6 @@
 # ARCHIVED: Superseded, Contains Unverified Claims
 
-Do not use these claims. See [the current manuscript](Prajwal_PINN_IEEE_ICRA.tex).
+Do not use these claims. See [the current manuscript](Anonymous_IEEE_Draft.tex).
 
 # Conclusion and Future Work
 

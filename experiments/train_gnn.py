@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -193,6 +194,7 @@ def run(
     torch.manual_seed(seed)
     np.random.seed(seed)
     samples, sample_trajectory_ids = load_multi_vehicle_data(data_path, sample_stride)
+    data_digest = hashlib.sha256(Path(data_path).read_bytes()).hexdigest()
     trajectory_ids = sorted(set(sample_trajectory_ids))
     if len(trajectory_ids) < 2:
         raise ValueError("at least two trajectories are required for a holdout split")
@@ -219,6 +221,7 @@ def run(
         "metric": "global RMSE over all held-out node acceleration components",
         "config": {
             "data_path": str(Path(data_path)),
+            "data_sha256": data_digest,
             "seed": seed,
             "epochs": epochs,
             "sample_stride": sample_stride,

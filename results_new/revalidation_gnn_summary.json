@@ -1,0 +1,55 @@
+{
+  "experiment": "five-seed synthetic trajectory-holdout GNN comparison",
+  "metric": "global RMSE over held-out node acceleration components (m/s^2)",
+  "data_path": "results_new\\revalidation_gnn_data\\multi_vehicle_3drones_15traj.npz",
+  "data_sha256": "49891319732133501c7b984dfbb98828ea0b3a3f857fcd077a61bbe6e107fca5",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_trajectories": 15,
+  "num_drones": 3,
+  "duration_s": 5.0,
+  "sample_stride": 5,
+  "epochs": 50,
+  "graph": {
+    "node_features": "position, velocity, and four control values",
+    "edge_features": "relative position and relative velocity",
+    "connectivity": "directed edges for distinct vehicles less than 10 m apart",
+    "gnn_hidden_dim": 64,
+    "gnn_layers": 3,
+    "independent_mlp_hidden_dim": 64
+  },
+  "models": {
+    "gnn": {
+      "mean_rmse": 0.11612075548520333,
+      "population_std_rmse": 0.015815501584553398,
+      "seed_rmse": [
+        0.13098588316419277,
+        0.12789773904180324,
+        0.08727493625900418,
+        0.11190887077948644,
+        0.12253634818152997
+      ]
+    },
+    "independent_mlp": {
+      "mean_rmse": 0.03413693787083599,
+      "population_std_rmse": 0.01333734013246402,
+      "seed_rmse": [
+        0.053595872094833436,
+        0.0201872155755239,
+        0.04404284770491369,
+        0.01938529093540502,
+        0.03347346304350391
+      ]
+    }
+  },
+  "paired_comparison": {
+    "mean_rmse_difference_gnn_minus_independent_mlp": 0.08198381761436734,
+    "unadjusted_paired_t_test_p": 0.001632582431787355,
+    "interpretation": "Exploratory only: five synthetic runs; not flight evidence or confirmatory inference."
+  }
+}

@@ -1,6 +1,6 @@
 # ARCHIVED: Superseded, Contains Unverified Claims
 
-Do not use these results. See [the current manuscript](Prajwal_PINN_IEEE_ICRA.tex) and [current status](../FINAL_STATUS.md).
+Do not use these results. See [the current manuscript](Anonymous_IEEE_Draft.tex) and [current status](../FINAL_STATUS.md).
 
 # Results: Empirical Comparison
 

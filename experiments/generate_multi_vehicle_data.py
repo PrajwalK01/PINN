@@ -5,6 +5,7 @@ Generates synthetic data for multiple quadrotors flying in formation
 to train and evaluate the GNN model.
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -302,6 +303,10 @@ def generate_dataset(num_trajectories: int = 20,
   }
   
   save_path = output_path / f"multi_vehicle_{num_drones}drones_{num_trajectories}traj.npz"
+  if save_path.exists():
+    raise FileExistsError(
+      f"refusing to overwrite existing trajectory archive: {save_path}"
+    )
   archive = {
     'num_drones': np.asarray(num_drones),
     'num_trajectories': np.asarray(num_trajectories),
@@ -325,6 +330,14 @@ def generate_dataset(num_trajectories: int = 20,
 
 
 if __name__ == '__main__':
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument(
+    '--output-dir',
+    default='results_new/multi_vehicle_reproduced',
+    help='directory for new trajectory archives (existing files are never overwritten)',
+  )
+  args = parser.parse_args()
+
   # Generate datasets for different configurations
   print("="*80)
   print("MULTI-VEHICLE DATA GENERATION")
@@ -332,15 +345,24 @@ if __name__ == '__main__':
   
   # 2 drones
   print("\n1. Generating 2-drone dataset...")
-  generate_dataset(num_trajectories=10, num_drones=2, duration=5.0, seed=20)
+  generate_dataset(
+    num_trajectories=10, num_drones=2, duration=5.0,
+    output_dir=args.output_dir, seed=20
+  )
   
   # 3 drones
   print("\n2. Generating 3-drone dataset...")
-  generate_dataset(num_trajectories=15, num_drones=3, duration=5.0, seed=30)
+  generate_dataset(
+    num_trajectories=15, num_drones=3, duration=5.0,
+    output_dir=args.output_dir, seed=30
+  )
   
   # 4 drones
   print("\n3. Generating 4-drone dataset...")
-  generate_dataset(num_trajectories=10, num_drones=4, duration=5.0, seed=40)
+  generate_dataset(
+    num_trajectories=10, num_drones=4, duration=5.0,
+    output_dir=args.output_dir, seed=40
+  )
   
   print("\n" + "="*80)
   print("DATA GENERATION COMPLETE")
